@@ -191,6 +191,13 @@ export default class OmniRhythm {
   }
   activeTargets () { return [...this._anims.keys()] }
 
+  /** V294: play ONE animation on a node right now, with no rhythm node and no binding (used by OmniFX). The node is put back exactly when it ends. Returns true when it started. */
+  oneShot (target, anim = 'pulse', opts = {}) {
+    if (!R.ANIMS.includes(anim)) return false
+    const b = R.sanitizeBinding({ target, anim, amount: opts.amount, attack: opts.attack, decay: opts.decay, ease: opts.ease }); if (!b) return false
+    return this._addAnim(b, nowS(), opts.dir < 0 ? -1 : 1, 1)
+  }
+
   // ── bindings ──
   bind (id, target, anim = 'pulse', opts = {}) {
     const r = this._need(id); const t = String(target ?? ''); if (!t || t === id) throw new Error('Pick another node to move to the beat.')

@@ -9,18 +9,19 @@
 import * as THREE from 'three'
 import gsap from 'gsap'
 import * as M from '../utils/OmniSenseModel.js'
+import * as TP from '../utils/OmniVoxelTopModel.js'
 import { SERVICES } from '../utils/OmniExtraKinds.js'
 
 export const STORE_KEY = 'omni:omnisense:v1'
 const ROOM_SIZE = 20
 const send = (n, d) => { try { window.dispatchEvent(new CustomEvent(n, { detail: d })) } catch (_) { /* no window */ } }
 const KEY_OK = /^-?\d{1,4},-?\d{1,4},-?\d{1,4}$/
-const COL = { tile: 0x7aa2ff, picked: 0xffd36b, ground: 0xdfe6f5, edge: 0x3a4a7a }
+const COL = { tile: 0xa9b4cc, picked: 0xffd36b, ground: 0xc9ccd3, edge: 0x7d828e }
 
 export default class OmniSense {
   constructor (context, omniNode = null) {
     this.ctx = context; this.omniNode = omniNode ?? context?.omniNode ?? null; this._bound = []; this._inited = false; this._dirty = true
-    this._prefs = { on: false, view: 'orbit', users: {} }; this._group = null; this._tiles = []; this._inst = null; this._tw = null; this._down = null; this._saveT = 0; this._picked = null
+    this._prefs = { on: false, view: 'orbit', users: {}, tops: {} }; this._tex = new Map(); this._moving = []; this._clock = 0; this._group = null; this._tiles = []; this._inst = null; this._tw = null; this._down = null; this._saveT = 0; this._picked = null
   }
   init () {
     if (this._inited) return; this._inited = true
@@ -39,7 +40,9 @@ export default class OmniSense {
   _clean (s) {
     const users = {}; const src = s.users && typeof s.users === 'object' ? s.users : {}
     for (const k of Object.keys(src).slice(0, M.LIMITS.rooms)) if (KEY_OK.test(k)) { const u = M.sanitizeUserVon(src[k]); if (u.terms.length || u.level) users[k] = u }
-    return { on: s.on === true, view: M.VIEWS.includes(s.view) ? s.view : 'orbit', users }
+    const tops = {}; const ts = s.tops && typeof s.tops === 'object' ? s.tops : {}
+    for (const k of Object.keys(ts).slice(0, M.LIMITS.rooms)) if (KEY_OK.test(k) && !/^blob:/i.test(String(ts[k]?.src ?? ''))) { const t = TP.sanitizeTop(ts[k]); if (t.kind !== 'auto') tops[k] = t }   // a blob: link does not outlive the page
+    return { on: s.on === true, view: M.VIEWS.includes(s.view) ? s.view : 'orbit', users, tops }
   }
   _save () { clearTimeout(this._saveT); this._saveT = setTimeout(() => this._flush(), 300) }
   _flush () { try { localStorage.setItem(STORE_KEY, JSON.stringify(this._prefs)) } catch (_) { /* private */ } }
@@ -68,6 +71,18 @@ export default class OmniSense {
     this._dirty = true; this._save(); send('omni:omnisense-changed', { reason: 'terms', key }); return { ok: true, problems: r.problems, text: M.roomText(c, this._prefs.users[key]) }
   }
   clearUser (key) { delete this._prefs.users[key]; this._dirty = true; this._save(); send('omni:omnisense-changed', { reason: 'terms', key }); return { ok: true } }
+  // ── tops: the primary definition of a room, read from above ──
+  top (key) { return TP.sanitizeTop(this._prefs.tops[key]) }
+  /** set the top of a room: { kind, src, symbol, fit }. Returns { ok, top } */
+  setTop (key, raw) {
+    if (!this._cell(key)) return { ok: false, error: 'There is no room ' + key + '.' }
+    const t = TP.sanitizeTop(raw); if (raw && raw.kind && raw.kind !== 'auto' && raw.kind !== 'none' && t.kind === 'auto') return { ok: false, error: 'That top needs a usable source (a link, a path or a small picture) or a symbol.' }
+    if (t.kind === 'auto') delete this._prefs.tops[key]; else this._prefs.tops[key] = t
+    this._dirty = true; this._save(); send('omni:omnisense-changed', { reason: 'top', key }); return { ok: true, top: t }
+  }
+  clearTop (key) { delete this._prefs.tops[key]; this._dirty = true; this._save(); send('omni:omnisense-changed', { reason: 'top', key }); return { ok: true } }
+  /** what the top draws now: { type, text?, kind?, src?, fit } */
+  topPlan (key) { const c = this._cell(key); if (!c) return null; return TP.drawPlan(this._prefs.tops[key], M.roomVon(c, this._prefs.users[key]).terms[0]?.symbol ?? '') }
   select (key) {
     const c = this._cell(key); if (!c) return { ok: false, error: 'There is no room ' + key + '.' }
     this._picked = key; try { SERVICES.voxel?.selectRoom(key) } catch (_) { /* voxel not running */ }
@@ -76,12 +91,13 @@ export default class OmniSense {
   }
 
   // ── drawing ──
-  update () {
+  update (delta = 0.016) {
     if (!this._prefs.on) { if (this._group) this._group.visible = false; return }
     if (this._dirty) this._rebuild()
+    this._tick(delta)
     if (this._group) this._group.visible = true
   }
-  _clear () { if (this._group) { this._group.removeFromParent(); this._group.traverse(o => { o.geometry?.dispose?.(); o.material?.dispose?.() }) } this._group = null; this._inst = null }
+  _clear () { for (const v of this._tex.values()) { v.tex?.dispose?.(); if (v.el) { try { v.el.pause?.(); v.el.removeAttribute?.('src'); v.el.remove?.() } catch (_) { /* gone */ } } } this._tex.clear(); this._moving = []; if (this._group) { this._group.removeFromParent(); this._group.traverse(o => { o.geometry?.dispose?.(); o.material?.dispose?.() }) } this._group = null; this._inst = null }
   _rebuild () {
     this._dirty = false; this._clear(); const scene = this.ctx?.scene; if (!scene) return
     const rooms = this._rooms(); this._tiles = M.tiles(rooms, ROOM_SIZE, this._prefs.users); if (!rooms.length) return
@@ -98,7 +114,44 @@ export default class OmniSense {
     })
     inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; inst.userData.keys = list.map(r => r.key); g.add(inst)
     const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(edges, 3)); const lines = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: COL.edge })); lines.name = 'OmniSenseEdges'; g.add(lines)
+    for (const r of list) { const t = this._topMesh(r, tl.get(r.key).size, floorY + 0.8 + 0.06); if (t) g.add(t) }
     g.traverse(o => { o.frustumCulled = false }); scene.add(g); this._group = g; this._inst = inst; this._bounds = b
+  }
+  _topMesh (r, size, y) {
+    const plan = this.topPlan(r.key); if (!plan || plan.type === 'none') return null
+    const v = plan.type === 'text' ? this._textTex(plan.text) : this._mediaTex(plan, r.key); if (!v) return null
+    const side = size * 0.9; const m = new THREE.Mesh(new THREE.PlaneGeometry(side, side), new THREE.MeshBasicMaterial({ map: v.tex, transparent: true, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(r.world[0], y, r.world[2]); m.name = 'OmniSenseTop:' + r.key
+    if (v.moving) this._moving.push({ key: r.key, v }); return m
+  }
+  _textTex (text) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = 'rgba(255,255,255,0.0)'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#10204a'; x.textAlign = 'center'; x.textBaseline = 'middle'
+    const chars = Array.from(String(text)).length; x.font = Math.round(chars > 1 ? 150 / Math.min(chars, 3) * 1.6 : 170) + 'px system-ui, sans-serif'; x.fillText(String(text), 128, 134)
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const v = { tex, moving: false }; this._tex.set('t' + this._tex.size + text, v); return v
+  }
+  _mediaTex (plan, key) {
+    const k = plan.kind + '|' + plan.src; const had = this._tex.get(k); if (had) return had
+    let v
+    if (plan.kind === 'video') {
+      const el = document.createElement('video'); el.muted = true; el.loop = true; el.playsInline = true; el.crossOrigin = 'anonymous'; el.preload = 'metadata'; el.src = plan.src; el.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9px'; document.body.appendChild(el)
+      const tex = new THREE.VideoTexture(el); tex.colorSpace = THREE.SRGBColorSpace; v = { tex, el, moving: true, kind: 'video' }
+    } else if (plan.kind === 'gif') {
+      const el = new Image(); el.crossOrigin = 'anonymous'; el.src = plan.src; el.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9px'; document.body.appendChild(el)
+      const c = document.createElement('canvas'); c.width = c.height = 256; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; v = { tex, el, canvas: c, moving: true, kind: 'gif', fit: plan.fit }
+    } else {
+      const tex = new THREE.TextureLoader().setCrossOrigin('anonymous').load(plan.src, undefined, undefined, () => { /* a broken link leaves the top empty */ }); tex.colorSpace = THREE.SRGBColorSpace; v = { tex, moving: false }
+    }
+    this._tex.set(k, v); return v
+  }
+  /** videos and gifs play only near the camera (and for the picked room) */
+  _tick (dt) {
+    this._clock += dt; if (!this._moving.length) return
+    const cam = this.ctx?.camera?.position; const rooms = this._rooms().filter(r => this._moving.some(m => m.key === r.key))
+    const keep = TP.playing(rooms, cam ? [cam.x, cam.y, cam.z] : [0, 0, 0], 4, 6000, this._picked ? [this._picked] : [])
+    for (const m of this._moving) {
+      const on = keep.has(m.key); const v = m.v
+      if (v.kind === 'video') { if (on && v.el.paused) v.el.play?.().catch?.(() => {}); else if (!on && !v.el.paused) v.el.pause?.() }
+      else if (v.kind === 'gif' && on && v.el.complete && v.el.naturalWidth) { const x = v.canvas.getContext('2d'); x.clearRect(0, 0, 256, 256); const w = v.el.naturalWidth, h = v.el.naturalHeight; const sc = (v.fit === 'cover' ? Math.max : Math.min)(256 / w, 256 / h); x.drawImage(v.el, 128 - w * sc / 2, 128 - h * sc / 2, w * sc, h * sc); v.tex.needsUpdate = true }
+    }
   }
   _pick (e) {
     if (!this._inst || !this._prefs.on) return; const cam = this.ctx.camera, el = this.ctx.renderer.domElement; const r = el.getBoundingClientRect()

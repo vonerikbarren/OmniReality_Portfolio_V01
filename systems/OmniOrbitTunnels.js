@@ -31,6 +31,7 @@ export default class OmniOrbitTunnels {
   init () {
     if (this._inited) return; this._inited = true
     try { this._prefs = M.sanitizePrefs(JSON.parse(localStorage.getItem(STORE_KEY))) } catch (_) { this._prefs = M.defaultPrefs() }
+    for (const id of ['horizontal', 'vertical']) if (this._prefs.tunnels?.[id]?.color === 0) this._prefs.tunnels[id].color = M.TUNNEL_GREY   // V291: the old default was black; pick #010101 for near black
     const on = (n, f) => { window.addEventListener(n, f); this._bound.push([n, f]) }
     on('omni:orbit-tunnel-enter', (e) => this.enter(e.detail?.id))
     on('omni:orbit-tunnel-exit', () => this.exit())

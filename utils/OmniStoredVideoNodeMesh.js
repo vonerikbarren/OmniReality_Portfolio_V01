@@ -7,14 +7,23 @@ import * as THREE from 'three'
 import { hexToRgb, planeSize } from './OmniStoredVideoModel.js'
 
 export const SV_LIVE = new Set()
-const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }'
+// V292: the renderer uses a logarithmic depth buffer (scene/BaseScene.js), so a custom shader has to write depth the same way, or its plane fails the depth test and is never seen
+const VERT = `#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec2 vUv;
+void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+#include <logdepthbuf_vertex>
+}`
 const FRAG = `
 precision mediump float;
+#include <common>
+#include <logdepthbuf_pars_fragment>
 varying vec2 vUv;
 uniform sampler2D map; uniform float hasMap; uniform float keyOn; uniform vec3 keyRgb;
 uniform float similarity; uniform float smoothness; uniform float spill; uniform float flipX; uniform float opacity;
 vec2 chroma(vec3 c){ return vec2(-0.168736*c.r - 0.331264*c.g + 0.5*c.b, 0.5*c.r - 0.418688*c.g - 0.081312*c.b); }
 void main(){
+  #include <logdepthbuf_fragment>
   vec2 uv = vec2(flipX > 0.5 ? 1.0 - vUv.x : vUv.x, vUv.y);
   vec3 c = hasMap > 0.5 ? texture2D(map, uv).rgb : vec3(0.18, 0.2, 0.26) + 0.04 * step(0.5, fract((uv.x + uv.y) * 6.0));
   float a = 1.0;

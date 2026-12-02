@@ -94,6 +94,12 @@ export default class OmniDrawModePicker {
         <button class="odmp-btn" data-mode="source" title="where a claim came from, kept once so many claims can cite it (select a claim first to lift its source)" aria-pressed="false"><span class="odmp-glyph">❡</span><span class="odmp-label">Source node</span></button>
         <button class="odmp-btn" data-mode="storedvideo" title="a library video on a flat plane, with a chroma key to remove a green backdrop" aria-pressed="false"><span class="odmp-glyph">▭</span><span class="odmp-label">Stored video</span></button>
         <button class="odmp-btn" data-mode="multivideo" title="clips cut together on a timeline, with key coordinates that move the node and camera in step, and a text layer" aria-pressed="false"><span class="odmp-glyph">▤</span><span class="odmp-label">MultiVideo</span></button>
+        <button class="odmp-btn" data-mode="morph" title="one body that changes between two solid shapes and a colour, driven by a command, a key or a loop" aria-pressed="false"><span class="odmp-glyph">\u25c8</span><span class="odmp-label">Morph</span></button>
+        <button class="odmp-btn" data-mode="loop" title="do safe steps to many nodes at once, with a preview first and a receipt after" aria-pressed="false"><span class="odmp-glyph">\u27f3</span><span class="odmp-label">Loop</span></button>
+        <button class="odmp-btn" data-mode="metric" title="a cube or bar that shows a live reading from this device" aria-pressed="false"><span class="odmp-glyph">\u25a3</span><span class="odmp-label">Metric</span></button>
+        <button class="odmp-btn" data-mode="take" title="a keymap and a recorded performance of key presses, replayed for visitors" aria-pressed="false"><span class="odmp-glyph">\u25cf</span><span class="odmp-label">Take</span></button>
+        <button class="odmp-btn" data-mode="orbit" title="a path of circular arcs the camera or a node rides around a node" aria-pressed="false"><span class="odmp-glyph">\u25cb</span><span class="odmp-label">Orbit</span></button>
+        <button class="odmp-btn" data-mode="sky" title="a small sky with its own fast day and night and its own light" aria-pressed="false"><span class="odmp-glyph">\u263c</span><span class="odmp-label">Sky</span></button>
         <button class="odmp-btn" data-mode="storedreality" title="a whole course kept in one box: store nodes in it, expand it back out" aria-pressed="false"><span class="odmp-glyph">▣</span><span class="odmp-label">Stored reality</span></button>
         <button class="odmp-btn" data-mode="claim" title="a ClaimNode (DimensionalScripting): a claim that is true, false and undefined at the same time, with testimonies from people, bots, AI and sensors; public, or private behind a key" aria-pressed="false"><span class="odmp-glyph">⟐</span><span class="odmp-label">Claim</span></button>
         <button class="odmp-btn" data-mode="path" title="an OmniPathNode: an ordered path of nodes, linked or from the hierarchy; opens the node order panel" aria-pressed="false"><span class="odmp-glyph">⤳</span><span class="odmp-label">Path</span></button>
@@ -117,7 +123,7 @@ export default class OmniDrawModePicker {
     this._el.querySelector('[data-mode="mix"]').addEventListener('click', () => this._choose('mix'))        // V201
     this._el.querySelector('[data-mode="doc"]').addEventListener('click', () => this._choose('doc'))        // V203
     this._el.querySelector('[data-mode="poly"]').addEventListener('click', () => this._choose('poly'))      // V204
-    for (const m of ['time', 'claim', 'sticky', 'flash', 'rhythm', 'epistemics', 'storedvideo', 'multivideo', 'storedreality', 'edgenode', 'source', 'note', 'voxel', 'dimtext']) this._el.querySelector(`[data-mode="${m}"]`).addEventListener('click', () => this._choose(m))   // V260
+    for (const m of ['time', 'claim', 'sticky', 'flash', 'rhythm', 'epistemics', 'storedvideo', 'multivideo', 'morph', 'loop', 'metric', 'take', 'orbit', 'sky', 'storedreality', 'edgenode', 'source', 'note', 'voxel', 'dimtext']) this._el.querySelector(`[data-mode="${m}"]`).addEventListener('click', () => this._choose(m))   // V260
     for (const m of ['path', 'terminal', 'floor']) this._el.querySelector(`[data-mode="${m}"]`).addEventListener('click', () => this._choose(m))   // V197
 
     this._onNavSelect = (e) => {
@@ -242,6 +248,36 @@ export default class OmniDrawModePicker {
     }
     if (mode === 'edgenode') {   // V278
       window.dispatchEvent(new CustomEvent('omni:edgenode-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'sky') {   // V300: the SkyboxNode
+      window.dispatchEvent(new CustomEvent('omni:sky-node-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'orbit') {   // V299: the OrbitNode
+      window.dispatchEvent(new CustomEvent('omni:orbit-node-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'take') {   // V298: the TakeNode
+      window.dispatchEvent(new CustomEvent('omni:take-node-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'metric') {   // V297: the MetricNode
+      window.dispatchEvent(new CustomEvent('omni:metric-node-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'loop') {   // V296: the LoopNode
+      window.dispatchEvent(new CustomEvent('omni:loop-node-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'morph') {   // V295: the MorphNode
+      window.dispatchEvent(new CustomEvent('omni:morph-node-create', { detail: { select: true } }))
       this.close()
       return
     }

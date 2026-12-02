@@ -2124,7 +2124,7 @@ export default class OmniInspector {
       mesh.material.needsUpdate = true
     }
     const currentType = mesh.material.constructor?.name
-    if (ext.material && ext.material !== currentType) {
+    if (ext.material && ext.material !== currentType && !mesh.userData?.keepMaterial) {   // V300: a node that draws itself (the Sky) keeps its own material
       const prevMesh = this._currentMesh
       this._currentMesh = mesh   // _applyMaterial reads this
       this._applyMaterial(ext.material)

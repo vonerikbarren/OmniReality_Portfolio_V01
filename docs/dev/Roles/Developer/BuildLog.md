@@ -3721,3 +3721,79 @@ Verified: node --check on every .js, jsdom suite `v170_test` (single instances, 
 - Three views: top down (straight above, plane fits the screen), isometric, wide orbit. The orbit controls stay on after the camera arrives, so the user can look around.
 - Click a tile to select the room; its equation comes up on the OmniTeleprompt. The panel edits the equation; the place always stays the room's.
 - Pure `utils/OmniSenseModel.js` (tests/51), `systems/OmniSense.js` (SERVICES.omnisense), `ui/OmniSensePanel.js`, ribbon button, `Omni Sense open|close|view|von`; tests/52; smoke block. Saved in 'omni:omnisense:v1'.
+
+## V291 — OmniSense: the top face of a voxel room
+- Each room has a top: its primary definition, read from above in OmniSense. Whatever the user picks: auto (the room symbol), a symbol, vector image, image, GIF, video, or plain.
+- Pure `utils/OmniVoxelTopModel.js` (sanitizeTop, cleanSrc drops script/file links, kindOfSource, drawPlan, playing); tests/53. Drawn as a plane on each block in systems/OmniSense.js; videos and GIFs only play near the camera or for the picked room.
+- Panel: Top section with preview, kind, link or path, symbol, fit, choose file (small pictures are kept in the browser; big files and videos only until reload). `Omni Sense top room(...) kind(...) src(...)`.
+- Not yet: the other faces, items placed from code in the OmniIDE.
+
+## V292 — MultiVideo and StoredVideo planes were invisible (log depth buffer)
+- Cause: the renderer uses `logarithmicDepthBuffer` (scene/BaseScene.js). The custom shaders of the MultiVideo plane and the StoredVideo plane did not write depth that way, so the plane failed the depth test and was never drawn (a plain MeshBasic plane at the same place was fine).
+- Fix: the `logdepthbuf_*` chunks in both shaders (utils/OmniMultiVideoMesh.js, utils/OmniStoredVideoNodeMesh.js); the MultiVideo plane and text also draw after the wallpaper (renderOrder 10 / 11). tests/54 guards it.
+- Found by looking in a real browser: the placeholder panel (dark blue-grey) now shows.
+
+## V293 — Warp: in-scene objects break into tiles and glowing particles
+- `utils/OmniWarpModel.js` (pure, deterministic by seed; tests/55): options (tiles, size, spread, spin, swirl, stagger, dur, particles, glow, seed), tilePlan / particlePlan / tileState / particleState / phaseAt.
+- `systems/OmniWarp.js` (SERVICES.warp): samples the object's surface (MeshSurfaceSampler) so the tiles start on its shape; an InstancedMesh of tiles plus additive Points; 'out' = leaves, 'in' = the same backwards; reduced motion (or calm) = no tiles. Event `omni:warp-done`. Saved 'omni:warp:v1'.
+- `Omni Warp out|in id(...)`, `Omni Warp set ... auto(on|off)`. Auto (new nodes warp in) is OFF by default until tried; tests/56 and a smoke block.
+- Only in-scene objects; DOM panels are exempt by design.
+
+## V294 — housekeeping
+- Removed a stray duplicate `inst.frustumCulled = false` line in systems/OmniWarp.js (harmless).
+- docs/core-systems now carries OMNICONSTANTS_DESIGN.md, ROOT_IMPROVEMENTS.md and OMNILOOP_DESIGN.md (design only, nothing built).
+- Z-Targeting: the glow halo texture is 128 px (was 64) with a tighter falloff so it stays sharper when scaled up. This is a guess at the blur the owner saw (not reproduced); the owner is to say which part looked blurry and on which device.
+- Version label A00_V294 (index.html, tests/33, smoke).
+
+## V294 — OmniFX library
+- `utils/OmniFXModel.js` (pure; tests/57): a registry of effects (id, category, params with limits, cost, calm policy). LIVE: the nine Rhythm animations and Warp out / in. PLANNED (listed, refuse to run): dissolve, colourShift, morph, sky, fog, lightPulse, particleBurst, cameraNudge, fovPulse, teleportStep. `sanitizeCall`, `targetsFor` (sorted, capped at 64, deterministic), `planBatch` (cost budget 120, max 24 running, drops with reasons), `calmCall`, `seedFor`, `durationOf`, `costOf`.
+- `systems/OmniFX.js` (`SERVICES.fx`): `run(call|[calls])`, `list`, `get`, `world`, `active`, `stopAll`. Rhythm animations go through the new `SERVICES.rhythm.oneShot(target, anim, opts)` (one animation, no rhythm node, node restored exactly). Warp goes through `SERVICES.warp.play`.
+- `Omni FX list|run` commands; tests/58 (wiring); smoke block (list, run pulse, node back exactly, planned effect refused, missing node runs nothing, world).
+- Next: OmniMorphNode (look morph) as an `morph` entry; reality and camera effects.
+
+## V295 — MorphNode (look morph)
+- `utils/OmniMorphModel.js` (pure; tests/59): sanitizeMorph, SHAPES (sphere, cube, octahedron, tetrahedron, icosahedron, dodecahedron, cylinder), easeValue, progressAt (loops), tweenAt (by the clock), mixColor, shapePoint (ray from the centre to the surface, exact circumradius per solid), unitDirs (icosphere detail 1..5), buildMorphArrays / blendInto (same vertex count for every shape).
+- `utils/OmniMorphNodeMesh.js`: one indexed mesh, standard material; geometry rebuilt only when the shapes or detail change. `systems/OmniMorph.js` (SERVICES.morph): create, get, set, go, start, stop, shown, list, flush; reduced motion = jump / no loop.
+- Wired: KIND_MORPH 'morphNode' / GEO_MORPH in OmniExtraKinds, scan model name, Inspector block (ui/OmniMorphInspector.js), picker tile and ribbon button, `Omni Morph create|set|go|start|stop|list`, `morph` is LIVE in the effect library. tests/60 (wiring), smoke block, guide page 70.
+- Found in the smoke: a glide that stepped by frame time ran slower than the clock on a slow frame rate; now it follows the clock.
+- Checked by screenshot in headless Chromium: all seven shapes render and blend. Edges are a little rough (grid not aligned to edges). Not built: kind morph, dissolve and tile modes.
+- Smoke: the FX run-pulse check was timing-sensitive; it now checks right after the run and uses a longer decay. The cross-origin video texture console error appears now and then (MultiVideo test fixture) and was there before the morph.
+
+## V296 — LoopNode
+- `utils/OmniLoopModel.js` (pure; tests/61): sanitizeLoop, SAFE_STEPS whitelist (warp, fx run, morph; no deletes), cleanStep (rejects chaining and shell characters), renderStep (plain ids only), parseWhere and parseEvery, selectItems (deterministic, capped at 200), planRun, makeReceipt, importLoop (preview forced on, schedule dropped), aliasStep, nextDue, loopState.
+- `utils/OmniLoopNodeMesh.js` (torus, colour by state), `systems/OmniLoop.js` (SERVICES.loop: create, get, set, addStep, clearSteps, preview, run, receipts, exportJson, importJson). A run sends the planned commands through runOmniLine; preview never runs; a run without confirm while preview is on only previews; one run at a time per loop.
+- Wired: KIND_LOOP 'loopNode' / GEO_LOOP in OmniExtraKinds, scan model name, Inspector block (ui/OmniLoopInspector.js), picker tile and ribbon button, `Omni Loop create|set|step|preview|run|list|export`, tests/62, smoke block, guide page 71.
+- Not built: scheduling (when.mode every is saved, nothing fires it), undo (needs the command bus), shared-loop library, the teleprompt display.
+- Open: does a loop belong to a reality, a user, or both. v1 keeps it on the node, so it belongs to the reality.
+- Smoke: 775/775 on the rerun; the first run had one flake in an existing check ("comes back EXACTLY"), not repeated.
+
+## V297 — MetricNode and the first slice of OmniMonitor
+- `utils/OmniMetricModel.js` (pure; tests/63): METRICS registry (fps, frameMs, heapMB, nodes, drawCalls, triangles, battery, netDown, cores, deviceMemory) with direction of good and warn/bad thresholds, sanitizeMetric, normalize, levelOf, smoothStep, pushSample (capped history), summarize, formatValue, bodyFor (cube or bar), envKeysFor, describeMetric. A reading the device cannot give is null and reads "not available".
+- `utils/OmniMetricNodeMesh.js` (box; cube grows evenly, bar grows from its base, eased by the clock), `systems/OmniMonitor.js` (SERVICES.monitor: env, read, history, summary, create, get, set, value, list, hud). Sampler every 0.5 s from frame deltas, renderer.info, performance.memory, getBattery and navigator.connection. HUD is built with DOM nodes, no innerHTML. No network, no storage.
+- Wired: KIND_METRIC 'metricNode' / GEO_METRIC, scan model name, Inspector block (ui/OmniMetricInspector.js), picker tile and ribbon button, `Omni Metric create|set|list`, `Omni Monitor read|hud`, tests/64, smoke block, guide page 72. Per-frame work only touches a cached list of Metric nodes.
+- Smoke: 790/791, 0 page errors on the last run. The Rhythm check "comes back EXACTLY" (32 vs 32) fails here on V296 as well as V297, so it is not from this change. It passed once on V296 earlier today. It needs a look (the check polls 6 s for the beat to end).
+- Not built: outside data sources, alerts, history charts, component rooms.
+
+## V298 — TakeNode and Expression Mode (stages 0-3)
+- `utils/OmniPerformanceModel.js` (pure; tests/65): sanitizeLayer, sanitizePerformance (keymap of OmniFX calls per key, 4 per key, 40 total), sanitizeTake (events + seed, 5000 events, 10 min), compact (sort, de-dupe, 30 per second cap), quantize, eventsBetween (exclusive start, inclusive end), fireCalls (deterministic seed per event index; velocity scales amount), appendEvent, stepClock, describe and format helpers. No wall clock, no randomness (test checks).
+- `systems/OmniExpressionMode.js` (SERVICES.expressionmode): perform, record, stopRecord, play, pause, resume, seek, setSpeed, setCalm, stop, exit; create, get, set, addKey, removeKey, list. Capture-phase key listener (Esc exits; Ctrl/Cmd/Alt and typing in fields pass through; keys with no effect are held back but not recorded); playback follows the delta clock; panel built from DOM nodes. `utils/OmniTakeNodeMesh.js` (disc; colour by state).
+- Wired: KIND_TAKE 'takeNode' / GEO_TAKE, scan model name, Inspector block (ui/OmniTakeInspector.js), picker tile and ribbon button, `Omni Take create|key|unkey|play|pause|seek|speed|stop|list`, `Omni Expression perform|record|exit`, tests/66, smoke block, guide page 73, design status doc.
+- Smoke (823 checks): records two key presses, replays at 4x and checks the effect calls and seeds match the live ones exactly, pause holds the clock, Esc exits record and replay, hotkeys are held back only while in the mode. The smoke caught that unmapped keys were being recorded; they are now not kept.
+- The Rhythm check "comes back EXACTLY" is timing-sensitive: it failed on runs of V296, V297 and V298 and passed on others. Its message now prints the scale and active targets so the cause shows next time it fails.
+- Not built: director camera track, sound, timing windows, video export, MIDI, hold-to-control, SequenceNode placement.
+
+## V299 — OrbitNode
+- `utils/OmniOrbitRideModel.js` (pure; tests/67): the ride phases (in, ride, out), stepRide (frame-rate independent, capped delta, pause, speed, Calm skips the glides, finite orbits end), requestExit, riderPoint, clampLook, describeOrbit. The path maths is the existing `utils/OmniOrbitModel.js` (V199).
+- `utils/OmniOrbitNodeMesh.js` (ring body), `systems/OmniOrbitNode.js` (SERVICES.orbitnode: create, get, set, preset, addArc, removeArc, list, start, stop, pause, resume, setSpeed, state, riding). Camera mode: the camera rides around the attached node (or this node), faces the centre, controls off via omni:orbit-disable, drag-look inside an 80 degree cone, Let go button and Esc, hands control back with omni:orbit-enable. Node mode: the target rides, its saved position is never changed. Rides use the frame delta, never the wall clock.
+- Wired: KIND_ORBIT 'orbitNode' / GEO_ORBIT, scan model name, Inspector block (ui/OmniOrbitInspector.js), picker tile and ribbon button, `Omni OrbitNode create|set|arc|start|stop|pause|list` (keyword OrbitNode, since OrbitTunnel exists), tests/68, smoke block (22 checks), guide page 74.
+- Found in the smoke: a plain Object3D.lookAt points +Z at the target, so the camera faced away; a THREE.Camera is used for the aim now.
+- Found the cause of the flaky Rhythm check "comes back EXACTLY": the smoke read the node's baseline scale (1.00388) before its arrival animation had settled. The smoke now waits for the scale to stop changing. Not a product bug.
+- Not built: timeline panel for arcs, banking and spirals, the TimeTunnel and Skybox links, orbiting a moving attached node smoothly across scene changes.
+
+## V300 — SkyboxNode
+- `utils/OmniSkyModel.js` (pure; tests/69): sanitizeSky (wraps the V199 sim clock), timeOf (clock or hold), skyAt (palette by sun height, sun and moon position, daylight, star alpha, light colour and level), starsFor (seeded), isInside, lightTarget, stepFade, lightBudget (at most 4 lit, nearest first), formatHour, describeSky.
+- `utils/OmniSkyNodeMesh.js` (double-sided sphere painted from a 256x128 canvas, no shaders; its own PointLight kept in the scene with intensity 0 = off so lights never recompile shaders; raycast lets clicks through from inside), `systems/OmniSkybox.js` (SERVICES.skybox: create, get, set, setClock, addKey, removeKey, hold, now, inside, list). Each sky has its own clock (own real time or Primary Time), repaints at 4 Hz only when within 8 radii of the camera.
+- Wired: KIND_SKY 'skyNode' / GEO_SKY, scan model name, Inspector block (ui/OmniSkyInspector.js), picker tile and ribbon button, `Omni Sky create|set|key|unkey|now|list`, tests/70, smoke block (24 checks, including a pixel check that noon is bright blue and midnight is dark), guide page 75.
+- Fixed in OmniInspector._reapplyExtToMesh: selecting a node swapped any node's material for the saved material type (default MeshStandardMaterial), which made the sky single-sided and lit. A mesh can now set `userData.keepMaterial = true` to keep its own material. Found by the smoke (side 0 vs 2).
+- Choices (change if you disagree): "a scale of 25" = radius 25 world units (the default size, adjustable); "double sided" = seen from outside and inside; rate 0 (a true hold) is not a rate, use hold(hour) instead; each sky keeps its own clock by default.
+- Not built: weather, moon phases, speed-point timeline panel, TimeTunnel driving skies, calendar units.

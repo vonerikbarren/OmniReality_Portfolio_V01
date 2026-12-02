@@ -268,12 +268,12 @@ export default class OmniTargeting {
   _haloMat () {
     if (!this._haloTex && !this._haloTried && typeof document !== 'undefined') {
       this._haloTried = true
-      const c = document.createElement('canvas'); c.width = c.height = 64
+      const c = document.createElement('canvas'); c.width = c.height = 128   // 128 px (was 64): a larger source stays crisper when the sprite is scaled up
       const g = c.getContext?.('2d')
       if (g?.createRadialGradient) {
-        const r = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-        r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.45)'); r.addColorStop(1, 'rgba(255,255,255,0)')
-        g.fillStyle = r; g.fillRect(0, 0, 64, 64)
+        const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+        r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.2, 'rgba(255,255,255,0.5)'); r.addColorStop(0.55, 'rgba(255,255,255,0.08)'); r.addColorStop(1, 'rgba(255,255,255,0)')
+        g.fillStyle = r; g.fillRect(0, 0, 128, 128)
         this._haloTex = new THREE.CanvasTexture(c)
       }
     }

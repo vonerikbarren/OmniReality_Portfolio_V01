@@ -22,6 +22,7 @@ export const LIMITS = {
 const num = (v, d, lo, hi) => { const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d }
 const bool = (v, d) => typeof v === 'boolean' ? v : d
 const own = (o, k) => o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined
+export const TUNNEL_GREY = 0x8a8f9a   // V291: the default ring colour (was black)
 const hexColor = (v, d) => { if (typeof v === 'number' && Number.isFinite(v)) return Math.max(0, Math.min(0xffffff, v | 0)); if (typeof v === 'string' && /^#?[0-9a-fA-F]{6}$/.test(v.trim())) return parseInt(v.trim().replace('#', ''), 16); return d }
 export const colorHex = (n) => '#' + (Math.max(0, Math.min(0xffffff, n | 0))).toString(16).padStart(6, '0')
 
@@ -36,7 +37,7 @@ export function safeMediaUrl (v) {
 export function defaultTunnel (id = 'horizontal') {
   const v = id === 'vertical'
   return {
-    id: v ? 'vertical' : 'horizontal', visible: true, mode: 'wire', color: 0x000000, opacity: 0.35,   // V283: black (the reality's wallpaper is white)
+    id: v ? 'vertical' : 'horizontal', visible: true, mode: 'wire', color: TUNNEL_GREY, opacity: 0.35,   // V291: grey, softer than black on the white wallpaper
     radius: TUNNEL_REACH, tube: 520, yaw: 0,
     media: { kind: 'none', url: '', repeatU: 40, repeatV: 4 },
     particles: { on: true, speed: 1, count: 360 },

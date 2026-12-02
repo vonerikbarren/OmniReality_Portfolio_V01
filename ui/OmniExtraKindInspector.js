@@ -32,6 +32,12 @@ import { edgeNodeKindBlockHTML, wireEdgeNodeKindBlock } from './OmniEdgeNodeInsp
 import { sourceKindBlockHTML, wireSourceKindBlock } from './OmniSourceInspector.js'   // V281
 import { storedVideoKindBlockHTML, wireStoredVideoKindBlock } from './OmniStoredVideoInspector.js'   // V277
 import { multiVideoKindBlockHTML, wireMultiVideoKindBlock } from './OmniMultiVideoInspector.js'   // V286
+import { morphKindBlockHTML, wireMorphKindBlock } from './OmniMorphInspector.js'   // V295
+import { loopKindBlockHTML, wireLoopKindBlock } from './OmniLoopInspector.js'   // V296
+import { metricKindBlockHTML, wireMetricKindBlock } from './OmniMetricInspector.js'   // V297
+import { takeKindBlockHTML, wireTakeKindBlock } from './OmniTakeInspector.js'   // V298
+import { orbitKindBlockHTML, wireOrbitKindBlock } from './OmniOrbitInspector.js'   // V299
+import { skyKindBlockHTML, wireSkyKindBlock } from './OmniSkyInspector.js'   // V300
 import { storedRealityKindBlockHTML, wireStoredRealityKindBlock } from './OmniStoredRealityInspector.js'   // V277
 import { rhythmKindBlockHTML, wireRhythmKindBlock } from './OmniRhythmInspector.js'   // V270: Rhythm node
 import { flashKindBlockHTML, wireFlashKindBlock } from './OmniFlashInspector.js'   // V269: Flashcards node
@@ -168,6 +174,12 @@ export function extraOptionsHTML (data) {
   if (data.nodeKind === Extra.KIND_SOURCE) return sourceKindBlockHTML(data)   // V281
   if (data.nodeKind === Extra.KIND_STORED_VIDEO) return storedVideoKindBlockHTML(data)   // V277
   if (data.nodeKind === Extra.KIND_MULTI_VIDEO) return multiVideoKindBlockHTML(data)   // V286
+  if (data.nodeKind === Extra.KIND_MORPH) return morphKindBlockHTML(data)   // V295
+  if (data.nodeKind === Extra.KIND_LOOP) return loopKindBlockHTML(data)   // V296
+  if (data.nodeKind === Extra.KIND_METRIC) return metricKindBlockHTML(data)   // V297
+  if (data.nodeKind === Extra.KIND_TAKE) return takeKindBlockHTML(data)   // V298
+  if (data.nodeKind === Extra.KIND_ORBIT) return orbitKindBlockHTML(data)   // V299
+  if (data.nodeKind === Extra.KIND_SKY) return skyKindBlockHTML(data)   // V300
   if (data.nodeKind === Extra.KIND_STORED_REALITY) return storedRealityKindBlockHTML(data)   // V277
   if (data.nodeKind === Extra.KIND_RHYTHM) return rhythmKindBlockHTML(data)   // V270
   if (data.nodeKind === Extra.KIND_DIMENSIONAL) return dimKindBlockHTML(data)   // V217
@@ -264,6 +276,12 @@ export function wireExtraOptions (root, data) {
   if (data.nodeKind === Extra.KIND_SOURCE) { wireSourceKindBlock(root, data); return }   // V281
   if (data.nodeKind === Extra.KIND_STORED_VIDEO) { wireStoredVideoKindBlock(root, data); return }   // V277
   if (data.nodeKind === Extra.KIND_MULTI_VIDEO) { wireMultiVideoKindBlock(root, data); return }   // V286
+  if (data.nodeKind === Extra.KIND_MORPH) { wireMorphKindBlock(root, data); return }   // V295
+  if (data.nodeKind === Extra.KIND_LOOP) { wireLoopKindBlock(root, data); return }   // V296
+  if (data.nodeKind === Extra.KIND_METRIC) { wireMetricKindBlock(root, data); return }   // V297
+  if (data.nodeKind === Extra.KIND_TAKE) { wireTakeKindBlock(root, data); return }   // V298
+  if (data.nodeKind === Extra.KIND_ORBIT) { wireOrbitKindBlock(root, data); return }   // V299
+  if (data.nodeKind === Extra.KIND_SKY) { wireSkyKindBlock(root, data); return }   // V300
   if (data.nodeKind === Extra.KIND_STORED_REALITY) { wireStoredRealityKindBlock(root, data); return }   // V277
   if (data.nodeKind === Extra.KIND_RHYTHM) { wireRhythmKindBlock(root, data); return }   // V270
   if (data.nodeKind === Extra.KIND_DIMENSIONAL) { wireDimKindBlock(root, data); return }   // V217

@@ -9,9 +9,17 @@ import { hexToRgb } from './OmniStoredVideoModel.js'
 
 export const MV_LIVE = new Set()
 const KIND_INDEX = { cut: 0, fade: 1, dip: 2, wipe: 3, slide: 4 }
-const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }'
+// V292: the renderer uses a logarithmic depth buffer (scene/BaseScene.js), so a custom shader has to write depth the same way, or its plane fails the depth test and is never seen
+const VERT = `#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec2 vUv;
+void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+#include <logdepthbuf_vertex>
+}`
 const FRAG = `
 precision mediump float;
+#include <common>
+#include <logdepthbuf_pars_fragment>
 varying vec2 vUv;
 uniform sampler2D mapA; uniform sampler2D mapB; uniform float hasA; uniform float hasB; uniform float alphaA; uniform float alphaB;
 uniform float p; uniform float kind; uniform float blankA; uniform float blankB;
@@ -28,6 +36,7 @@ vec4 pick(sampler2D m, float has, float blank, vec2 uv, vec4 k, vec3 kr){
   return vec4(c, a);
 }
 void main(){
+  #include <logdepthbuf_fragment>
   vec2 uvA = vUv, uvB = vUv; float wa = alphaA, wb = alphaB; float dipK = 1.0;
   if (kind > 3.5) { uvA.x = vUv.x + p; uvB.x = vUv.x - (1.0 - p); }                       // slide: B pushes A out to the left
   else if (kind > 2.5) { wb = vUv.x < p ? alphaB : 0.0; }                                  // wipe: B appears from the left
@@ -46,13 +55,13 @@ export function buildMultiVideoMesh (mv) {
   const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: {
     mapA: { value: null }, mapB: { value: null }, hasA: { value: 0 }, hasB: { value: 0 }, alphaA: { value: 1 }, alphaB: { value: 1 }, p: { value: 0 }, kind: { value: 0 }, blankA: { value: 1 }, blankB: { value: 0 },
     keyA: { value: new THREE.Vector4(0, 0.4, 0.08, 0.1) }, keyRgbA: { value: new THREE.Vector3(0, 1, 0) }, keyB: { value: new THREE.Vector4(0, 0.4, 0.08, 0.1) }, keyRgbB: { value: new THREE.Vector3(0, 1, 0) } } })
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); plane.name = 'MultiVideoPlane'; group.add(plane)
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); plane.name = 'MultiVideoPlane'; plane.renderOrder = 10; group.add(plane)
   // the text layer: a canvas on its own plane, a child of the group (so it moves with the node)
   const cv = typeof document !== 'undefined' ? document.createElement('canvas') : null
   if (cv) { cv.width = 1024; cv.height = 256 }
   const ttex = cv ? new THREE.CanvasTexture(cv) : null; if (ttex) ttex.colorSpace = THREE.SRGBColorSpace
   const tmat = new THREE.MeshBasicMaterial({ map: ttex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 })
-  const tplane = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.25), tmat); tplane.name = 'MultiVideoText'; tplane.visible = false; tplane.renderOrder = 2; group.add(tplane)
+  const tplane = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.25), tmat); tplane.name = 'MultiVideoText'; tplane.visible = false; tplane.renderOrder = 11; group.add(tplane)
   const st = { aspect: 9 / 16, width: 6, texA: null, texB: null, elA: null, elB: null, textSig: '', texCache: new Map() }
   const texFor = (el) => { if (!el) return null; let t = st.texCache.get(el); if (!t) { t = new THREE.VideoTexture(el); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; st.texCache.set(el, t) } return t }
   const size = () => { plane.scale.set(st.width, st.width * st.aspect, 1) }
@@ -64,7 +73,8 @@ export function buildMultiVideoMesh (mv) {
       u.hasA.value = A && st.elA ? 1 : 0; u.hasB.value = B && st.elB ? 1 : 0; u.blankA.value = A ? 1 : 0; u.blankB.value = B ? 1 : 0
       u.alphaA.value = A ? A.alpha : 0; u.alphaB.value = B ? B.alpha : 0; u.p.value = f?.p ?? 0; u.kind.value = KIND_INDEX[f?.kind] ?? 0
       for (const [k, kr, c] of [[u.keyA.value, u.keyRgbA.value, A?.key], [u.keyB.value, u.keyRgbB.value, B?.key]]) { if (c) { k.set(c.enabled ? 1 : 0, c.similarity, c.smoothness, c.spill); kr.set(...hexToRgb(c.color)) } else k.set(0, 0.4, 0.08, 0.1) }
-      plane.visible = !!(A || B)
+      if (!A && !B) { u.blankA.value = 1; u.alphaA.value = 0.3 }   // V293: an empty node shows a dim placeholder screen, so a new MultiVideo is not invisible
+      plane.visible = true
     },
     setVideos (elA, elB) {
       if (elA !== st.elA) { st.elA = elA; mat.uniforms.mapA.value = texFor(elA); if (elA?.videoWidth > 0) st.aspect = elA.videoHeight / elA.videoWidth; size() }

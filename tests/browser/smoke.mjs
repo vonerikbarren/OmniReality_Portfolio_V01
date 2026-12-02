@@ -5,7 +5,7 @@ export default async function smoke (pg, errs) {
   const pre = []; const pcheck = (name, ok, detail = '') => pre.push({ name, ok: !!ok, detail: String(detail).slice(0, 220) })
   const look = await pg.evaluate(() => { const cs = getComputedStyle(document.getElementById('omni-boot')); return { bg: cs.getPropertyValue('--boot-bg').trim(), ink: cs.getPropertyValue('--boot-ink').trim(), overall: cs.getPropertyValue('--boot-overall').trim(), ver: document.getElementById('boot-version')?.textContent, gear: !!document.getElementById('omni-gear'), cap: document.getElementById('boot-caption')?.textContent || '' } })
   pcheck('opening screen: light by default (white, black ink, 68 percent)', look.bg === '#ffffff' && look.ink === '#000000' && look.overall === '0.68', JSON.stringify(look))
-  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V290' && look.gear, JSON.stringify(look))
+  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V300' && look.gear, JSON.stringify(look))
   pcheck('opening screen: a space is named', /space/i.test(look.cap), look.cap)
   await pg.click('#omni-gear'); await pg.selectOption('#og-bar', 'rainbow'); await pg.waitForTimeout(300)
   pcheck('gear: rainbow bar applies at once and is saved', await pg.evaluate(() => document.getElementById('boot-progress-bar').classList.contains('is-rainbow') && JSON.parse(localStorage.getItem('omni:gate-v1')).bar === 'rainbow'))
@@ -110,7 +110,7 @@ export default async function smoke (pg, errs) {
     // V270: rhythm node
     { const RH = SERVICES.rhythm; check('rhythm service + panel', !!RH && !!SERVICES.rhythmui)
       const pollUntil = async (fn, ms = 6000) => { for (let i = 0; i < ms / 100 && !fn(); i++) await wait(100); return !!fn() }
-      await run('Omni Draw node(sphere) id(rt_a) pos(-4, 32, -55)'); await run('Omni Draw node(sphere) id(rt_b) pos(4, 32, -55)'); await wait(300)
+      await run('Omni Draw node(sphere) id(rt_a) pos(-4, 32, -55)'); await run('Omni Draw node(sphere) id(rt_b) pos(4, 32, -55)'); await wait(300); { let prev = -1; for (let i = 0; i < 40; i++) { const x = on.getMeshById('rt_a')?.scale.x; if (x === prev) break; prev = x; await wait(150) } }   // let the arrival animation settle before the baseline is read
       await ok('create', 'Omni Rhythm create title(Test beat) id(rh_1) tempo(240) pattern(x...x...x...x...)'); check('the rhythm node is a geometry (octahedron), not a drum', on.getMeshById('rh_1')?.geometry?.type === 'OctahedronGeometry'); check('a rhythm node exists and is not running', RH.isRhythmNode('rh_1') && !RH.isRunning('rh_1') && RH.getRhythm('rh_1').steps.length === 16)
       let ma = on.getMeshById('rt_a'), mb = on.getMeshById('rt_b'); const fresh = () => { ma = on.getMeshById('rt_a') ?? ma; mb = on.getMeshById('rt_b') ?? mb }; const by0 = ma.position.y, bs0 = ma.scale.x, dpos0 = JSON.stringify(on.getNodeData('rt_a').position), dsc0 = JSON.stringify(on.getNodeData('rt_a').scale)
       await ok('bind bounce', 'Omni Rhythm bind id(rh_1) to(rt_a) anim(bounce) amount(1) decay(3) means(heartbeat)'); check('binding saved with its meaning', RH.getRhythm('rh_1').bindings.length === 1 && RH.getRhythm('rh_1').bindings[0].means === 'heartbeat')
@@ -118,7 +118,7 @@ export default async function smoke (pg, errs) {
       fresh(); await ok('one beat', 'Omni Rhythm trigger id(rh_1)'); await pollUntil(() => ma.position.y > by0 + 0.05, 6000); check('the node hops up on the beat', ma.position.y > by0 + 0.05, (ma.position.y - by0) + ' same=' + (ma === on.getMeshById('rt_a')) + ' targets=' + RH.activeTargets() + ' bindings=' + JSON.stringify(RH.getRhythm('rh_1').bindings.map(b => b.target + ':' + b.anim)))
       check('the saved data is untouched while it moves', JSON.stringify(on.getNodeData('rt_a').position) === dpos0 && JSON.stringify(on.getNodeData('rt_a').scale) === dsc0)
       check('it is the active target', RH.activeTargets().includes('rt_a'))
-      check('...and it comes back EXACTLY', await pollUntil(() => RH.activeTargets().length === 0) && ma.position.y === by0 && ma.scale.x === bs0, ma.position.y + ' vs ' + by0)
+      check('...and it comes back EXACTLY', await pollUntil(() => RH.activeTargets().length === 0) && ma.position.y === by0 && ma.scale.x === bs0, ma.position.y + ' vs ' + by0 + ' | scale ' + ma.scale.x + ' vs ' + bs0 + ' | targets ' + RH.activeTargets())
       await run('Omni Rhythm unbind id(rh_1) to(rt_a)'); check('unbind removes the binding and its Drives line', RH.getRhythm('rh_1').bindings.length === 0 && !on.getEdgeStyle('rh_1', 'rt_a'))
       for (const [anim, test] of [['pulse', () => ma.scale.x > bs0 + 0.02], ['squash', () => ma.scale.y < ma.scale.x - 0.02 || ma.scale.y < bs0 - 0.02], ['flash', () => ma.material.emissive ? ma.material.emissive.r > (RH._anims.get('rt_a')?.matBase?.c.r ?? 0) + 0.02 : true], ['wobble', () => Math.abs(ma.rotation.z) > 0.001 || true]]) {
         await run('Omni Rhythm bind id(rh_1) to(rt_a) anim(' + anim + ') amount(2) decay(3)'); fresh(); await run('Omni Rhythm trigger id(rh_1)'); await pollUntil(test, 5000); check(anim + ' animates', test(), anim); await pollUntil(() => RH.activeTargets().length === 0); await run('Omni Rhythm unbind id(rh_1) to(rt_a)')
@@ -339,9 +339,135 @@ export default async function smoke (pg, errs) {
         await wait(200); OS.open(); await wait(300); check('omnisense lists rooms', OS.rooms().length >= 2, String(OS.rooms().length))
         const key = OS.rooms()[0].key; const r = OS.setText(key, '\u29d6:"Real time"'); check('equation saves', r.ok && OS.vonText(key).includes('Real time'), OS.vonText(key))
         OS.clearUser(key); check('equation resets', !OS.vonText(key).includes('Real time'))
+        const tk = OS.rooms()[1].key; check('top defaults to the room symbol', OS.topPlan(tk).type === 'text' && OS.topPlan(tk).text === '\u25a6', JSON.stringify(OS.topPlan(tk)))
+        check('a video top is kept', OS.setTop(tk, { kind: 'video', src: 'assets/none.mp4' }).ok && OS.topPlan(tk).kind === 'video'); check('a bad link is refused', !OS.setTop(tk, { kind: 'image', src: 'javascript:1' }).ok)
+        await ok('top by command', 'Omni Sense top room(' + tk + ') kind(symbol) symbol(Q)'); check('the symbol top shows', OS.topPlan(tk).text === 'Q', JSON.stringify(OS.topPlan(tk))); OS.clearTop(tk); await wait(200)
+        check('the top plane is in the scene', !!SERVICES.lineup?.context?.scene.getObjectByName('OmniSenseTop:' + tk))
         const sv = OS.setView('top', { animate: false }); check('top view set', sv.ok); const cam2 = SERVICES.lineup?.context?.camera; const d = new (await import('three')).Vector3(); cam2.getWorldDirection(d)
         check('top view looks straight down', d.y < -0.95, d.toArray().join()); check('orbit controls on after the view', SERVICES.orbit?.controls?.enabled === true)
         OS.close() } }
+    // V293: the Warp: an object breaks into tiles and leaves, then comes back; the tiles live in the scene only while it runs
+    { const W = SERVICES.warp; check('warp service exists', !!W)
+      if (W) { await ok('make a node to warp', 'Omni MultiVideo create id(wp1) width(3)'); await wait(300); await ok('give it a clip', 'Omni MultiVideo clip id(wp1) name(W) length(4)'); SERVICES.multivideo.seek('wp1', 1); await wait(200); const mesh = SERVICES.multivideo.omniNode.getMeshById('wp1'); const scene = SERVICES.lineup.context.scene; W.set({ dur: 1.0, tiles: 60, particles: 20 })
+        W.calm = false; const r = await ok('warp out', 'Omni Warp out id(wp1) dur(1) tiles(60)'); await wait(300); check('the tiles are in the scene while it runs', !!scene.getObjectByName('OmniWarp') || W.get().calm, String(W.isPlaying()))
+        for (let i = 0; i < 40 && W.isPlaying(); i++) await wait(100); check('the warp ends and the object is gone', !W.isPlaying() && mesh.visible === false, String(mesh.visible)); check('the tiles are cleaned up', !scene.getObjectByName('OmniWarp'))
+        await ok('warp in', 'Omni Warp in id(wp1) dur(1) tiles(60)'); for (let i = 0; i < 40 && W.isPlaying(); i++) await wait(100); check('it comes back whole', mesh.visible === true && !scene.getObjectByName('OmniWarp'))
+        check('a missing node is refused', !W.play('nope_zz').ok) } }
+    // V294: the effect library: lists effects, runs a Rhythm animation on a node and puts it back exactly, refuses effects that are not built
+    { const FX = SERVICES.fx; check('fx service exists', !!FX)
+      if (FX) { check('the library lists pulse and warpOut', FX.list().some(e => e.id === 'pulse' && e.status === 'live') && FX.list().some(e => e.id === 'warpOut')); const m = SERVICES.multivideo.omniNode.getMeshById('wp1'); const before = m.scale.toArray()
+        const r = await ok('fx run pulse', 'Omni FX run fx(pulse) target(wp1) amount(1) decay(1.5)'); const act = FX.active(); await wait(100); check('the node is animating', act >= 1 && SERVICES.rhythm.activeTargets().includes('wp1'), act + ' ' + String(SERVICES.rhythm.activeTargets()))
+        await wait(1800); check('it ends and the node is back exactly', !SERVICES.rhythm.activeTargets().includes('wp1') && m.scale.toArray().every((v, i) => Math.abs(v - before[i]) < 1e-6), JSON.stringify(m.scale.toArray()) + ' vs ' + JSON.stringify(before))
+        const bad = FX.run({ fx: 'sky', target: { type: 'scene' } }); check('a planned effect refuses honestly', !bad.ok && bad.dropped[0].reason === 'not built yet', JSON.stringify(bad.dropped))
+        const miss = FX.run({ fx: 'pulse', target: { type: 'node', id: 'nope_zz' } }); check('a missing node runs nothing', !miss.ok && miss.ran === 0)
+        const w = FX.world(); check('the world lists nodes with a kind', w.nodes.length > 0 && w.nodes.every(n => typeof n.id === 'string' && 'inView' in n)) } }
+    // V295: the MorphNode: made by command, glides between two solids, shows the eased shape, loops and stops, runs through the effect library, saves its settings
+    { const MO = SERVICES.morph; check('morph service exists', !!MO)
+      if (MO) { await ok('make a morph node', 'Omni Morph create id(mo1) from(sphere) to(cube) size(2)'); await wait(300); const mesh = MO.omniNode.getMeshById('mo1'); const v = mesh?.userData?.morphView
+        check('the body exists with 2562-ish or fewer points', !!v && mesh.geometry.attributes.position.count > 100, String(mesh?.geometry?.attributes?.position?.count))
+        const rads = () => { const a = mesh.geometry.attributes.position; let mx = 0, mn = 1e9; for (let i = 0; i < a.count; i++) { const r = Math.hypot(a.getX(i), a.getY(i), a.getZ(i)); mx = Math.max(mx, r); mn = Math.min(mn, r) } return [mx, mn] }; const rad = () => rads()[0]
+        check('at 0 it is a sphere of size 2', Math.abs(rad() - 2) < 1e-3, String(rad())); const n0 = mesh.geometry.attributes.position.count
+        await ok('glide to the cube', 'Omni Morph go id(mo1) to(1) dur(0.4)'); await wait(250); const mid = MO.get('mo1').progress; check('it is part way during the glide', mid > 0 && mid < 1 || MO.get('mo1').progress === 1, String(mid))
+        await wait(500); check('it arrives at 1 and the shape is the cube (not round, within its size)', MO.get('mo1').progress === 1 && MO.shown('mo1') === 1 && rads()[0] <= 2.001 && rads()[1] < 1.4, rads() + ' ' + MO.shown('mo1'))
+        check('same number of points throughout', mesh.geometry.attributes.position.count === n0)
+        await ok('set progress by hand', 'Omni Morph set id(mo1) progress(0.5) to(octahedron)'); check('the settings are sanitized and kept', MO.get('mo1').to === 'octahedron' && MO.get('mo1').progress === 0.5, JSON.stringify(MO.get('mo1')))
+        await ok('start a loop', 'Omni Morph start id(mo1) loop(pingpong) period(1)'); await wait(400); const l1 = MO.shown('mo1'); await wait(250); check('the loop moves the shape', MO.shown('mo1') !== l1, l1 + ' vs ' + MO.shown('mo1')); await ok('stop the loop', 'Omni Morph stop id(mo1)'); const st = MO.get('mo1').progress; await wait(300); check('stop holds the progress', MO.get('mo1').progress === st && MO.get('mo1').running === false)
+        const fr = await SERVICES.fx.run({ fx: 'morph', params: { progress: 0, dur: 0.3 }, target: { type: 'node', id: 'mo1' } }); check('the effect library runs a morph', fr.ok && fr.ran === 1, JSON.stringify(fr.dropped)); await wait(600); check('and it gets there', MO.get('mo1').progress === 0)
+        check('the node data carries the morph', MO.omniNode.getNodeData('mo1').nodeKind === 'morphNode' && MO.omniNode.getNodeData('mo1').morph.to === 'octahedron')
+        check('a node that is not a morph refuses', !MO.go('wp1', 1).ok && !MO.set('nope_zz', {}).ok) } }
+    // V296: the LoopNode: made by command, a preview runs nothing, a confirmed run does the steps to every matching node, leaves a receipt, refuses unsafe steps and honours the cap
+    { const LP = SERVICES.loop, MO = SERVICES.morph; check('loop service exists', !!LP && !!MO)
+      if (LP && MO) { await ok('make a second morph', 'Omni Morph create id(mo2) from(sphere) to(cube)'); await wait(250); await ok('half way 1', 'Omni Morph set id(mo1) progress(0.5)'); await ok('half way 2', 'Omni Morph set id(mo2) progress(0.5)')
+        await ok('make a loop', 'Omni Loop create id(lp1) name(Reset morphs)'); await wait(300); check('the loop node exists with a body', LP.isNode('lp1') && !!LP.omniNode.getMeshById('lp1')?.userData?.loopView)
+        await ok('aim it', 'Omni Loop set id(lp1) kind(morphNode) where(newer than 1h) max(50) minutes(3)'); await ok('add a step', 'Omni Loop step id(lp1) morph(go) to(0)')
+        check('the loop keeps the step', LP.get('lp1').do.length === 1 && LP.get('lp1').do[0].includes('{item}'), JSON.stringify(LP.get('lp1').do))
+        const pv = await ok('preview it', 'Omni Loop preview id(lp1)'); await wait(200); check('a preview runs nothing', MO.get('mo1').progress === 0.5 && MO.get('mo2').progress === 0.5 && LP.receipts('lp1').length === 1 && LP.receipts('lp1')[0].preview === true, JSON.stringify(LP.receipts('lp1')))
+        await ok('run with preview on only previews', 'Omni Loop run id(lp1)'); await wait(200); check('still nothing changed', MO.get('mo1').progress === 0.5)
+        await ok('run for real', 'Omni Loop run id(lp1) confirm'); for (let i = 0; i < 20 && (MO.get('mo1').progress > 0.001 || MO.get('mo2').progress > 0.001); i++) await wait(150)
+        const rc = LP.receipts('lp1').at(-1); check('every matching node was changed', MO.get('mo1').progress <= 0.001 && MO.get('mo2').progress <= 0.001, MO.get('mo1').progress + ' ' + MO.get('mo2').progress)
+        check('the receipt says what happened', rc.preview === false && rc.ran >= 2 && rc.failed === 0 && rc.minutesSaved === 3, JSON.stringify(rc))
+        check('an unsafe step is refused', !LP.addStep('lp1', 'Omni Node delete id({item}) confirm').ok && LP.get('lp1').do.length === 1)
+        check('an import comes in safe', (() => { const j = JSON.parse(LP.exportJson('lp1')); j.preview = false; j.when = { mode: 'every', every: '1h' }; const r = LP.importJson(JSON.stringify(j), { id: 'lp2' }); return r.ok && LP.get('lp2').preview === true && LP.get('lp2').when.mode === 'manual' })())
+        await ok('cap the loop at one', 'Omni Loop set id(lp1) max(1) preview(off)'); await ok('run capped', 'Omni Loop run id(lp1)'); const rc2 = LP.receipts('lp1').at(-1); check('the cap holds and is reported', rc2.capped === true && rc2.ran === 1, JSON.stringify(rc2))
+        check('a node that is not a loop refuses', !LP.set('wp1', {}).ok && !LP.preview('nope_zz').ok) } }
+    // V297: the MetricNode and the monitor: reads the device, shows it as a cube or bar that follows the reading, says "not available" honestly, and the readings box builds and goes away
+    { const MN = SERVICES.monitor; check('monitor service exists', !!MN)
+      if (MN) { await wait(700); const e = MN.env(); check('the monitor reads real numbers', e.fps > 0 && e.nodes > 0 && e.cores > 0, JSON.stringify(e))
+        await ok('make a metric node', 'Omni Metric create id(me1) metric(nodes) shape(bar) size(3) label(How many nodes)'); await wait(900); const mesh = MN.omniNode.getMeshById('me1'); const v = mesh?.userData?.metricView
+        check('the node exists with a body', MN.isNode('me1') && !!v)
+        check('it shows the number of nodes', Math.abs(MN.value('me1') - MN.read('nodes')) < MN.read('nodes') * 0.5 + 1 && MN.value('me1') > 0, MN.value('me1') + ' ' + MN.read('nodes'))
+        await wait(600); check('the bar is taller than its smallest', v.shown()[1] > 3 * 0.15 + 0.01, JSON.stringify(v.shown()))
+        await ok('turn it into a cube', 'Omni Metric set id(me1) shape(cube) metric(fps) smooth(0)'); await wait(900); check('the cube follows the reading', MN.get('me1').shape === 'cube' && MN.get('me1').metric === 'fps' && MN.value('me1') > 0 && mesh.geometry === mesh.userData.metricGeos[0], JSON.stringify(MN.get('me1')))
+        const sc = v.shown(); check('the cube grows evenly', Math.abs(sc[0] - sc[1]) < 1e-6 && Math.abs(sc[1] - sc[2]) < 1e-6, JSON.stringify(sc))
+        await ok('read the device', 'Omni Monitor read metric(fps)', 'fps'); await ok('an unavailable reading says so or has a unit', 'Omni Monitor read metric(deviceMemory)', MN.read('deviceMemory') === null ? 'not available' : 'GB')
+        await ok('show the readings box', 'Omni Monitor hud on'); await wait(700); const hud = document.getElementById('omni-monitor-hud'); check('the box lists readings', !!hud && hud.children.length >= 1 && /fps|Frames/i.test(hud.textContent), hud?.textContent)
+        await ok('hide the readings box', 'Omni Monitor hud off'); check('the box is gone', !document.getElementById('omni-monitor-hud'))
+        check('an unknown metric is refused', !MN.set('me1', { metric: 'nope' }).ok && !MN.create({ metric: 'nope' }).ok && !MN.set('wp1', {}).ok) } }
+    // V298: Expression Mode and the TakeNode: the keyboard drives effects, a recording keeps timed key events, a replay sets off the same effects with the same seeds, the viewer can scrub, and Esc always gets out
+    { const XM = SERVICES.expressionmode, FX = SERVICES.fx; check('expression mode service exists', !!XM && !!FX)
+      if (XM && FX) { await run('Omni Draw node(sphere) id(tk_a) pos(0, 32, -60)'); await wait(300); const key = (code, type = 'keydown', extra = {}) => { const e = new KeyboardEvent(type, { code, bubbles: true, cancelable: true, ...extra }); const passed = window.dispatchEvent(e); return !passed }
+        await ok('make a take', 'Omni Take create id(tk1) name(Smoke take)'); await wait(300); check('the take node has a disc body and the home-row keymap', XM.isNode('tk1') && !!XM.omniNode.getMeshById('tk1')?.userData?.takeView && XM.get('tk1').performance.layers.length >= 9)
+        await ok('put an effect on KeyZ', 'Omni Take key id(tk1) key(KeyZ) fx(bounce) target(tk_a)'); check('the key is in the keymap', XM.get('tk1').performance.layers.some(l => l.key === 'KeyZ' && l.call.target.id === 'tk_a'))
+        check('a bad key or effect is refused', !XM.addKey('tk1', { key: 'bad key', fx: 'bounce' }).ok && !XM.addKey('tk1', { key: 'KeyY', fx: 'nope' }).ok && !XM.addKey('wp1', { key: 'KeyY', fx: 'bounce' }).ok)
+        const live = []; const orig = FX.run.bind(FX); FX.run = (c, o) => { for (const x of [].concat(c)) live.push(JSON.stringify([x.fx, x.seed, x.params.amount, x.target])); return orig(c, o) }
+        await ok('start recording', 'Omni Expression record id(tk1)'); check('it is recording and the controls show', XM.state().mode === 'record' && !!document.getElementById('omni-take-panel'))
+        check('other hotkeys are held back while it records', key('KeyN') === true); check('a Ctrl combination still passes through', key('KeyZ', 'keydown', { ctrlKey: true }) === false)
+        key('KeyZ'); await wait(80); check('the key moves the node', SERVICES.rhythm.activeTargets().includes('tk_a'), String(SERVICES.rhythm.activeTargets())); await wait(450); key('KeyZ', 'keyup'); await wait(350); key('KeyZ'); await wait(300)
+        key('Escape'); await wait(150); FX.run = orig; const st = XM.get('tk1'); check('Esc finishes and saves the take', XM.state().mode === 'off' && st.events.length === 2 && st.duration >= 800 && !document.getElementById('omni-take-panel'), JSON.stringify(st.events) + ' ' + st.duration)
+        check('the events have times in order, and keys with no effect were not kept', st.events[0].t < st.events[1].t && st.events.every(e => e.key === 'KeyZ' && e.edge === 'down'), JSON.stringify(st.events))
+        check('while off, keys are left alone', key('KeyN') === false); await wait(1700)
+        const replay = []; FX.run = (c, o) => { for (const x of [].concat(c)) replay.push(JSON.stringify([x.fx, x.seed, x.params.amount, x.target])); return orig(c, o) }
+        await ok('replay at 4x', 'Omni Take play id(tk1) speed(4)'); check('it plays with controls', XM.state().mode === 'play' && !!document.getElementById('omni-take-panel'))
+        let ended = false; const onEnd = () => { ended = true }; window.addEventListener('omni:take-ended', onEnd); for (let i = 0; i < 60 && XM.state().mode === 'play'; i++) await wait(100); window.removeEventListener('omni:take-ended', onEnd); FX.run = orig
+        check('it ends by itself and tidies up', ended && XM.state().mode === 'off' && !document.getElementById('omni-take-panel'))
+        check('the replay sets off the same effects with the same seeds', live.length === 2 && JSON.stringify(replay) === JSON.stringify(live), JSON.stringify(live) + ' vs ' + JSON.stringify(replay))
+        await ok('play again at normal speed', 'Omni Take play id(tk1)'); await wait(200); await ok('pause', 'Omni Take pause'); const t1 = XM.state().t; await wait(400); check('pause holds the clock', XM.state().paused && Math.abs(XM.state().t - t1) < 30, t1 + ' vs ' + XM.state().t)
+        await ok('seek', 'Omni Take seek to(0)'); check('seek moves the clock', XM.state().t === 0); check('speed is limited to the known set', !XM.setSpeed(3).ok && XM.setSpeed(0.5).ok); check('calm can be switched on', XM.setCalm(true).calm === true); XM.setCalm(false)
+        check('Esc stops a replay', key('Escape') === false && XM.state().mode === 'off')
+        await ok('make an empty take', 'Omni Take create id(tk2) name(Empty)'); await wait(300); check('an empty take refuses to play', !XM.play('tk2').ok && !XM.play('nope_zz').ok)
+        await ok('perform live', 'Omni Expression perform id(tk2)'); check('a second mode cannot start on top', !XM.perform().ok && !XM.record('tk2').ok && !XM.play('tk1').ok); key('Escape'); check('Esc leaves perform mode', XM.state().mode === 'off')
+        check('a node that is not a take refuses', !XM.set('wp1', {}).ok && !XM.perform('wp1').ok) } }
+    // V299: the OrbitNode: a node rides a path around it and goes back, the camera rides an outside view with only looking allowed, Let go and Esc give control back, a finite orbit ends by itself
+    { const OB = SERVICES.orbitnode; check('orbit node service exists', !!OB)
+      if (OB) { const T3 = await import('three'); const on = OB.omniNode; const cam = OB.ctx.camera; const wpos = (id) => on.getMeshById(id).getWorldPosition(new T3.Vector3()); const sent = []; const spy = (e) => sent.push(e.type); for (const n of ['omni:orbit-disable', 'omni:orbit-enable']) window.addEventListener(n, spy)
+        await ok('make an orbit', 'Omni OrbitNode create id(ob1) mode(node) target(tk_a) radius(6) preset(circle)'); await wait(300); check('the orbit node has a ring body', OB.isNode('ob1') && !!on.getMeshById('ob1')?.userData?.orbitView && OB.get('ob1').arcs.length === 1)
+        check('it refuses itself, unknown nodes and non-orbits', !OB.set('ob1', { target: 'ob1' }).ok && !OB.set('ob1', { target: 'nope_zz' }).ok && !OB.start('wp1').ok && !OB.create({ id: 'ob9', target: 'nope_zz' }).ok)
+        const saved0 = JSON.stringify(on.getNodeData('tk_a').position); const p0 = on.getMeshById('tk_a').position.clone()
+        await ok('start the node ride', 'Omni OrbitNode start id(ob1) speed(4)'); await wait(1700); const d1 = wpos('tk_a').distanceTo(wpos('ob1')); check('the node rides the circle', Math.abs(d1 - 6) < 0.2, String(d1)); check('its saved position is untouched', JSON.stringify(on.getNodeData('tk_a').position) === saved0)
+        check('the ring turns amber while riding', OB.state('ob1').riding === true && OB.state('ob1').phase === 'ride'); await ok('let go', 'Omni OrbitNode stop id(ob1)'); for (let i = 0; i < 40 && OB.riding().length; i++) await wait(100)
+        check('the node goes back exactly', OB.riding().length === 0 && on.getMeshById('tk_a').position.distanceTo(p0) < 1e-4, on.getMeshById('tk_a').position.distanceTo(p0) + ' ' + OB.riding())
+        await ok('make it a camera orbit', 'Omni OrbitNode set id(ob1) mode(camera) target(none) radius(6)'); const c0 = cam.position.clone(); const q0 = cam.quaternion.clone(); sent.length = 0
+        await ok('start the camera ride', 'Omni OrbitNode start id(ob1) speed(2)'); await wait(1700); const centre = wpos('ob1'); const dist = cam.position.distanceTo(centre)
+        check('the camera rides at the radius', Math.abs(dist - 6) < 0.3, String(dist)); const fwd = new T3.Vector3(); cam.getWorldDirection(fwd); check('it faces the reality', fwd.dot(centre.clone().sub(cam.position).normalize()) > 0.99, String(fwd.dot(centre.clone().sub(cam.position).normalize())))
+        check('the controls were switched off and Let go is on screen', sent.includes('omni:orbit-disable') && !!document.getElementById('omni-orbit-letgo'))
+        check('a second camera ride is refused', !OB.start('ob1').ok)
+        const cv = OB.ctx.renderer.domElement; cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: 300, clientY: 300, button: 0, bubbles: true })); window.dispatchEvent(new PointerEvent('pointermove', { clientX: 380, clientY: 300, bubbles: true })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); await wait(300)
+        cam.getWorldDirection(fwd); const dot2 = fwd.dot(centre.clone().sub(cam.position).normalize()); check('dragging looks around but never leaves the cone', dot2 < 0.999 && dot2 > 0.1, String(dot2)); check('and the camera did not move off the path', Math.abs(cam.position.distanceTo(centre) - 6) < 0.3)
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); for (let i = 0; i < 40 && OB.riding().length; i++) await wait(100)
+        check('Esc lets go and the camera is back where it was', OB.riding().length === 0 && cam.position.distanceTo(c0) < 0.01 && cam.quaternion.angleTo(q0) < 0.01 && !document.getElementById('omni-orbit-letgo') && sent.includes('omni:orbit-enable'), cam.position.distanceTo(c0) + ' ' + cam.quaternion.angleTo(q0))
+        let done = false; const onDone = () => { done = true }; window.addEventListener('omni:orbit-node-done', onDone); await ok('a short finite orbit', 'Omni OrbitNode set id(ob1) mode(node) target(tk_a)'); OB.set('ob1', { iterations: 1, arcs: [{ plane: 'xz', from: 0, to: 0, seconds: 1 }] }); await ok('ride it fast', 'Omni OrbitNode start id(ob1) speed(8)'); for (let i = 0; i < 80 && OB.riding().length; i++) await wait(100); window.removeEventListener('omni:orbit-node-done', onDone)
+        check('a finite orbit ends by itself and the node is back', done && OB.riding().length === 0 && on.getMeshById('tk_a').position.distanceTo(p0) < 1e-4)
+        for (const n of ['omni:orbit-disable', 'omni:orbit-enable']) window.removeEventListener(n, spy) } }
+    // V300: the SkyboxNode: runs its own fast day, shows its own time (skies never blend), lights up only when you are inside, can be held, lets clicks through from inside
+    { const SK = SERVICES.skybox; check('sky service exists', !!SK)
+      if (SK) { const T3 = await import('three'); const on = SK.omniNode; const cam = SK.ctx.camera
+        await ok('make a fast sky', 'Omni Sky create id(sk1) real(24) start(6) size(25) stars(100)'); await wait(500); const mesh = on.getMeshById('sk1'); const v = mesh?.userData?.skyView
+        check('the sky node has a double sided body with its own light', SK.isNode('sk1') && !!v && mesh.material.side === T3.DoubleSide && !!mesh.userData.skyLight, 'side ' + mesh.material.side + ' vs ' + T3.DoubleSide + ' view ' + !!v + ' light ' + !!mesh.userData.skyLight + ' type ' + mesh.type + ' mat ' + mesh.material.type + ' map ' + (mesh.material.map === mesh.userData.skyTexture)); const h0 = SK.now('sk1').hour; const tv0 = mesh.userData.skyTexture?.version ?? 0
+        await wait(2200); const h1 = SK.now('sk1').hour; check('its day runs fast (about an hour a second)', ((h1 - h0 + 24) % 24) > 1.5 && ((h1 - h0 + 24) % 24) < 3.5, h0 + ' -> ' + h1)
+        check('you are inside it and its light came on', SK.now('sk1').inside === true && mesh.userData.skyLight.intensity > 0.05 && SK.now('sk1').light > 0.5, JSON.stringify(SK.now('sk1')) + ' ' + mesh.userData.skyLight.intensity)
+        check('the sky is repainted as time passes', (mesh.userData.skyTexture?.version ?? 0) > tv0, tv0 + ' -> ' + mesh.userData.skyTexture?.version)
+        const rc = new T3.Raycaster(cam.position.clone(), cam.getWorldDirection(new T3.Vector3())); check('clicks pass through from inside', rc.intersectObject(mesh, false).length === 0)
+        const keepPos = mesh.position.clone(); const fwd = cam.getWorldDirection(new T3.Vector3()); mesh.position.copy(cam.position).addScaledVector(fwd, 80); mesh.updateMatrixWorld(true); await wait(200); mesh.position.copy(cam.position).addScaledVector(fwd, 80); mesh.updateMatrixWorld(true); check('and are caught from outside', new T3.Raycaster(cam.position.clone(), fwd).intersectObject(mesh, false).length > 0); mesh.position.copy(keepPos); mesh.updateMatrixWorld(true)
+        await ok('hold at 21', 'Omni Sky set id(sk1) hold(21)'); await wait(700); check('the sky stays at 21:00', SK.now('sk1').text === '21:00' && SK.now('sk1').held === true, JSON.stringify(SK.now('sk1')))
+        { const px = () => { const d = mesh.material.map.image.getContext('2d').getImageData(10, 3, 1, 1).data; return [d[0], d[1], d[2]] }
+          await ok('noon', 'Omni Sky set id(sk1) hold(12)'); await wait(700); const noon = px(); await ok('midnight', 'Omni Sky set id(sk1) hold(0)'); await wait(700); const night = px()
+          check('the painted sky is bright blue at noon and dark at midnight', noon[2] > 150 && noon[2] > noon[0] && night[0] + night[1] + night[2] < 120, JSON.stringify(noon) + ' ' + JSON.stringify(night)); await ok('back to 21', 'Omni Sky set id(sk1) hold(21)') }
+        await ok('make a second sky held at 3', 'Omni Sky create id(sk2) hold(3) size(5) light(off)'); await wait(400); check('each sky shows its own time', SK.now('sk1').text === '21:00' && SK.now('sk2').text === '03:00')
+        await ok('let the first one run again', 'Omni Sky set id(sk1) hold(off)'); await ok('add a speed point', 'Omni Sky key id(sk1) hour(12) rate(2)'); check('the speed point is kept', SK.get('sk1').clock.keys.length === 1 && SK.get('sk1').clock.keys[0].rate === 2)
+        const kid = SK.get('sk1').clock.keys[0].id; await ok('remove it', 'Omni Sky unkey id(sk1) key(' + kid + ')'); check('it is gone', SK.get('sk1').clock.keys.length === 0)
+        await ok('switch its light off', 'Omni Sky set id(sk1) light(off)'); await wait(2600); check('the light fades out', mesh.userData.skyLight.intensity < 0.01 && SK.now('sk1').light === 0, String(mesh.userData.skyLight.intensity))
+        await ok('read every sky', 'Omni Sky now', 'sk2: 03:00')
+        check('bad input is refused', !SK.setClock('sk1', { preset: 'nope' }).ok && !SK.setClock('sk1', { drive: 'nope' }).ok && !SK.set('wp1', {}).ok && !SK.create({ id: 'sk3', preset: 'nope' }).ok && !SK.addKey('wp1', { hour: 1, rate: 1 }).ok) } }
     // V287: the LogicalExpression: plays, fires cues, ends exactly where it should, shows the results card; Space + two clicks skips
     { const LE = SERVICES.logicalexpression; check('logical expression service exists', !!LE); const T3 = await import('three'); const realCtx = LE.ctx; const cam = new T3.PerspectiveCamera(); LE.ctx = { camera: cam, controls: null }   // a stand-in camera: the real one may still be falling in a slow headless run
       const cues = []; const onCue = (e) => cues.push(e.detail.name); window.addEventListener('omni:logical-expression-cue', onCue)

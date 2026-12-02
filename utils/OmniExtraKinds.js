@@ -48,6 +48,18 @@ import { sanitizeStoredVideo } from './OmniStoredVideoModel.js'                 
 import { buildStoredVideoNodeMesh, applyStoredVideoLook, releaseStoredVideoMesh } from './OmniStoredVideoNodeMesh.js'
 import { sanitizeMultiVideo } from './OmniMultiVideoModel.js'                                         // V286: data.multiVideo
 import { buildMultiVideoMesh, releaseMultiVideoMesh } from './OmniMultiVideoMesh.js'
+import { sanitizeMorph } from './OmniMorphModel.js'   // V295: data.morph
+import { sanitizeLoop } from './OmniLoopModel.js'   // V296: data.loop
+import { buildLoopMesh, releaseLoopMesh } from './OmniLoopNodeMesh.js'
+import { sanitizeMetric, bodyFor } from './OmniMetricModel.js'   // V297: data.metric
+import { buildMetricMesh, releaseMetricMesh } from './OmniMetricNodeMesh.js'
+import { sanitizeTake } from './OmniPerformanceModel.js'   // V298: data.take
+import { buildTakeMesh, releaseTakeMesh } from './OmniTakeNodeMesh.js'
+import { sanitizeOrbit } from './OmniOrbitModel.js'   // V299: data.orbit
+import { buildOrbitNodeMesh, releaseOrbitNodeMesh } from './OmniOrbitNodeMesh.js'
+import { sanitizeSky } from './OmniSkyModel.js'   // V300: data.sky
+import { buildSkyMesh, releaseSkyMesh } from './OmniSkyNodeMesh.js'
+import { buildMorphMesh, releaseMorphMesh } from './OmniMorphNodeMesh.js'
 import { sanitizeStoredReality } from './OmniStoredRealityModel.js'                                        // V277: data.storedReality
 import { buildStoredRealityNodeMesh, applyStoredRealityLook, releaseStoredRealityMesh } from './OmniStoredRealityNodeMesh.js'
 import { buildEpistemicsNodeMesh, applyEpistemicsLook, releaseEpistemicsMesh } from './OmniEpistemicsNodeMesh.js'
@@ -81,6 +93,18 @@ export const KIND_STORED_VIDEO = 'storedVideoNode'   // V277: StoredVideoNode �
 export const GEO_STORED_VIDEO = 'StoredVideoNode'
 export const KIND_MULTI_VIDEO = 'multiVideoNode'   // V286: MultiVideoNode (the first OmniMetaNode) — data = { nodeKind:'multiVideoNode', multiVideo } (clips on a timeline, key coordinates, a text layer; utils/OmniMultiVideoModel.js)
 export const GEO_MULTI_VIDEO = 'MultiVideoNode'
+export const KIND_MORPH = 'morphNode'   // V295: MorphNode — data = { nodeKind:'morphNode', morph } (one body that changes between two solid shapes and a colour; utils/OmniMorphModel.js)
+export const GEO_MORPH = 'MorphNode'
+export const KIND_LOOP = 'loopNode'   // V296: LoopNode - data = { nodeKind:'loopNode', loop } (do safe steps to many nodes, with a preview and a receipt; utils/OmniLoopModel.js)
+export const GEO_LOOP = 'LoopNode'
+export const KIND_METRIC = 'metricNode'   // V297: MetricNode - data = { nodeKind:'metricNode', metric } (a live device reading shown as a cube or a bar; utils/OmniMetricModel.js, systems/OmniMonitor.js)
+export const GEO_METRIC = 'MetricNode'
+export const KIND_TAKE = 'takeNode'   // V298: TakeNode - data = { nodeKind:'takeNode', take } (a keymap and a recorded performance as timed key events; utils/OmniPerformanceModel.js, systems/OmniExpressionMode.js)
+export const GEO_TAKE = 'TakeNode'
+export const KIND_ORBIT = 'orbitNode'   // V299: OrbitNode - data = { nodeKind:'orbitNode', orbit } (a path of circular arcs the camera rides around a node, or a node rides around this one; utils/OmniOrbitModel.js, utils/OmniOrbitRideModel.js)
+export const GEO_ORBIT = 'OrbitNode'
+export const KIND_SKY = 'skyNode'   // V300: SkyboxNode - data = { nodeKind:'skyNode', sky } (a small sky with its own accelerated day and its own light; utils/OmniSkyModel.js, systems/OmniSkybox.js)
+export const GEO_SKY = 'SkyNode'
 export const KIND_STORED_REALITY = 'storedRealityNode'   // V277: StoredRealityNode — data = { nodeKind:'storedRealityNode', storedReality } (a whole course kept small in one voxel; expand to lay it out; utils/OmniStoredRealityModel.js)
 export const GEO_STORED_REALITY = 'StoredRealityNode'
 export const KIND_RHYTHM = 'rhythmNode'   // V270: RhythmNode — data = { nodeKind:'rhythmNode', rhythm } (a beat source; the beat animates any node bound to it: utils/OmniRhythmModel.js)
@@ -89,7 +113,7 @@ export const GEO_DIMENSIONAL = 'DimensionalNode'
 export const KIND_CLAIM = 'claimNode'   // V260: ClaimNode (DimensionalScripting) — data = { nodeKind:'claimNode', claim } (public) or { nodeKind, claimSealed } (private: utils/OmniClaimVault.js)
 export const GEO_CLAIM = 'ClaimNode'
 export const isClaimNodeData = (d) => !!d && d.nodeKind === KIND_CLAIM
-export const EXTRA_KINDS = [KIND_PATH, KIND_FLOOR_PANEL, KIND_TERMINAL_SHELL, KIND_SOUND, KIND_MUSIC, KIND_SONG, KIND_MIX, KIND_DOC, KIND_POLY, KIND_VOXEL, KIND_NOTE, KIND_FLASH, KIND_RHYTHM, KIND_EPISTEMICS, KIND_STORED_VIDEO, KIND_MULTI_VIDEO, KIND_STORED_REALITY, KIND_EDGE, KIND_SOURCE, KIND_DIMENSIONAL, KIND_CLAIM]
+export const EXTRA_KINDS = [KIND_PATH, KIND_FLOOR_PANEL, KIND_TERMINAL_SHELL, KIND_SOUND, KIND_MUSIC, KIND_SONG, KIND_MIX, KIND_DOC, KIND_POLY, KIND_VOXEL, KIND_NOTE, KIND_FLASH, KIND_RHYTHM, KIND_EPISTEMICS, KIND_STORED_VIDEO, KIND_MULTI_VIDEO, KIND_MORPH, KIND_LOOP, KIND_METRIC, KIND_TAKE, KIND_ORBIT, KIND_SKY, KIND_STORED_REALITY, KIND_EDGE, KIND_SOURCE, KIND_DIMENSIONAL, KIND_CLAIM]
 export const GEO_NOTE = 'NoteNode'
 export const GEO_FLASH = 'FlashcardsNode'
 export const GEO_RHYTHM = 'RhythmNode'
@@ -109,9 +133,9 @@ export const PANEL_GAP = 0.04   // fraction of a cell left between neighbouring 
 export const MAX_PANELS_HARD = 1000
 
 /** The two runtimes register themselves here in init() so the Inspector block and the panels can reach them without importing systems/ (set to null in destroy()). */
-export const SERVICES = { paths: null, panels: null, shells: null, sound: null, music: null, sequencer: null, song: null, mix: null, doc: null, poly: null, voxel: null, scan: null, note: null, vibration: null, avatar: null, axioms: null, dimensional: null, timenodes: null, timepad: null, timepadboard: null, claimview: null, tooltips: null, selectmode: null, sticky: null, transform: null, lines: null, flash: null, flashui: null, rhythm: null, rhythmui: null, epistemics: null, storedvideo: null, multivideo: null, multivideoui: null, teleprompt: null, logicalexpression: null, orbit: null, omnisense: null, storedreality: null, profiler: null, edgenodes: null, sources: null, claims: null, spaces: null, fs: null, scenefile: null, demo: null, lineup: null, docwindow: null }
+export const SERVICES = { paths: null, panels: null, shells: null, sound: null, music: null, sequencer: null, song: null, mix: null, doc: null, poly: null, voxel: null, scan: null, note: null, vibration: null, avatar: null, axioms: null, dimensional: null, timenodes: null, timepad: null, timepadboard: null, claimview: null, tooltips: null, selectmode: null, sticky: null, transform: null, lines: null, flash: null, flashui: null, rhythm: null, rhythmui: null, epistemics: null, storedvideo: null, multivideo: null, multivideoui: null, teleprompt: null, logicalexpression: null, orbit: null, omnisense: null, warp: null, fx: null, morph: null, loop: null, monitor: null, expressionmode: null, orbitnode: null, skybox: null, storedreality: null, profiler: null, edgenodes: null, sources: null, claims: null, spaces: null, fs: null, scenefile: null, demo: null, lineup: null, docwindow: null }
 
-export const isExtraKind = (d) => !!d && (d.nodeKind === KIND_PATH || d.nodeKind === KIND_FLOOR_PANEL || d.nodeKind === KIND_TERMINAL_SHELL || d.nodeKind === KIND_SOUND || d.nodeKind === KIND_MUSIC || d.nodeKind === KIND_SONG || d.nodeKind === KIND_MIX || d.nodeKind === KIND_DOC || d.nodeKind === KIND_POLY || d.nodeKind === KIND_VOXEL || d.nodeKind === KIND_NOTE || d.nodeKind === KIND_FLASH || d.nodeKind === KIND_RHYTHM || d.nodeKind === KIND_EPISTEMICS || d.nodeKind === KIND_STORED_VIDEO || d.nodeKind === KIND_MULTI_VIDEO || d.nodeKind === KIND_STORED_REALITY || d.nodeKind === KIND_EDGE || d.nodeKind === KIND_SOURCE || d.nodeKind === KIND_DIMENSIONAL || d.nodeKind === KIND_CLAIM)
+export const isExtraKind = (d) => !!d && (d.nodeKind === KIND_PATH || d.nodeKind === KIND_FLOOR_PANEL || d.nodeKind === KIND_TERMINAL_SHELL || d.nodeKind === KIND_SOUND || d.nodeKind === KIND_MUSIC || d.nodeKind === KIND_SONG || d.nodeKind === KIND_MIX || d.nodeKind === KIND_DOC || d.nodeKind === KIND_POLY || d.nodeKind === KIND_VOXEL || d.nodeKind === KIND_NOTE || d.nodeKind === KIND_FLASH || d.nodeKind === KIND_RHYTHM || d.nodeKind === KIND_EPISTEMICS || d.nodeKind === KIND_STORED_VIDEO || d.nodeKind === KIND_MULTI_VIDEO || d.nodeKind === KIND_MORPH || d.nodeKind === KIND_LOOP || d.nodeKind === KIND_METRIC || d.nodeKind === KIND_TAKE || d.nodeKind === KIND_ORBIT || d.nodeKind === KIND_SKY || d.nodeKind === KIND_STORED_REALITY || d.nodeKind === KIND_EDGE || d.nodeKind === KIND_SOURCE || d.nodeKind === KIND_DIMENSIONAL || d.nodeKind === KIND_CLAIM)
 export const isEpistemicsNodeData = (d) => !!d && d.nodeKind === KIND_EPISTEMICS
 export const isRhythmNodeData = (d) => !!d && d.nodeKind === KIND_RHYTHM
 export const isFlashNodeData = (d) => !!d && d.nodeKind === KIND_FLASH
@@ -225,6 +249,24 @@ export function extraCreateFields (spec) {
   }
   if (spec.nodeKind === KIND_MULTI_VIDEO) {
     return { geometry: GEO_MULTI_VIDEO, label: clip(spec.label || 'MultiVideo', 40), data: { nodeKind: KIND_MULTI_VIDEO, multiVideo: sanitizeMultiVideo(spec.multiVideo) } }
+  }
+  if (spec.nodeKind === KIND_SKY) {
+    return { geometry: GEO_SKY, label: clip(spec.label || 'Sky', 40), data: { nodeKind: KIND_SKY, sky: sanitizeSky(spec.sky) } }
+  }
+  if (spec.nodeKind === KIND_ORBIT) {
+    return { geometry: GEO_ORBIT, label: clip(spec.label || 'Orbit', 40), data: { nodeKind: KIND_ORBIT, orbit: sanitizeOrbit(spec.orbit) } }
+  }
+  if (spec.nodeKind === KIND_TAKE) {
+    return { geometry: GEO_TAKE, label: clip(spec.label || 'Take', 40), data: { nodeKind: KIND_TAKE, take: sanitizeTake({ ...spec.take, id: spec.id }) } }
+  }
+  if (spec.nodeKind === KIND_METRIC) {
+    return { geometry: GEO_METRIC, label: clip(spec.label || 'Metric', 40), data: { nodeKind: KIND_METRIC, metric: sanitizeMetric(spec.metric) } }
+  }
+  if (spec.nodeKind === KIND_LOOP) {
+    return { geometry: GEO_LOOP, label: clip(spec.label || 'Loop', 40), data: { nodeKind: KIND_LOOP, loop: sanitizeLoop({ ...spec.loop, id: spec.id }) } }
+  }
+  if (spec.nodeKind === KIND_MORPH) {
+    return { geometry: GEO_MORPH, label: clip(spec.label || 'Morph', 40), data: { nodeKind: KIND_MORPH, morph: sanitizeMorph(spec.morph) } }
   }
   if (spec.nodeKind === KIND_STORED_REALITY) {
     return { geometry: GEO_STORED_REALITY, label: clip(spec.label || 'Stored reality', 40), data: { nodeKind: KIND_STORED_REALITY, storedReality: sanitizeStoredReality(spec.storedReality) } }
@@ -385,6 +427,54 @@ export function buildExtraMesh (data, color) {
     LIVE.add(mesh)
     return mesh
   }
+  if (data.nodeKind === KIND_SKY) {
+    data.sky = sanitizeSky(data.sky)
+    const mesh = buildSkyMesh(data.sky.size)
+    mesh.userData.extraKind = { kind: KIND_SKY, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_ORBIT) {
+    data.orbit = sanitizeOrbit(data.orbit)
+    const mesh = buildOrbitNodeMesh('idle')
+    mesh.userData.extraKind = { kind: KIND_ORBIT, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_TAKE) {
+    data.take = sanitizeTake(data.take)
+    const mesh = buildTakeMesh(data.take.events.length ? 'idle' : 'empty')
+    mesh.userData.extraKind = { kind: KIND_TAKE, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_METRIC) {
+    data.metric = sanitizeMetric(data.metric)
+    const mesh = buildMetricMesh(bodyFor(null, data.metric), data.metric.shape)
+    mesh.userData.extraKind = { kind: KIND_METRIC, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_LOOP) {
+    data.loop = sanitizeLoop(data.loop)
+    const mesh = buildLoopMesh(data.loop)
+    mesh.userData.extraKind = { kind: KIND_LOOP, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_MORPH) {
+    data.morph = sanitizeMorph(data.morph)
+    const mesh = buildMorphMesh(data.morph)
+    mesh.userData.extraKind = { kind: KIND_MORPH, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
   if (data.nodeKind === KIND_MULTI_VIDEO) {
     data.multiVideo = sanitizeMultiVideo(data.multiVideo)
     const mesh = buildMultiVideoMesh(data.multiVideo)
@@ -516,6 +606,12 @@ export function releaseExtraMesh (mesh) {
   if (ek.kind === KIND_SOURCE) releaseSourceMesh(mesh)
   if (ek.kind === KIND_STORED_VIDEO) releaseStoredVideoMesh(mesh)
   if (ek.kind === KIND_MULTI_VIDEO) releaseMultiVideoMesh(mesh)
+  if (ek.kind === KIND_MORPH) releaseMorphMesh(mesh)
+  if (ek.kind === KIND_LOOP) releaseLoopMesh(mesh)
+  if (ek.kind === KIND_METRIC) releaseMetricMesh(mesh)
+  if (ek.kind === KIND_TAKE) releaseTakeMesh(mesh)
+  if (ek.kind === KIND_ORBIT) releaseOrbitNodeMesh(mesh)
+  if (ek.kind === KIND_SKY) releaseSkyMesh(mesh)
   if (ek.kind === KIND_STORED_REALITY) releaseStoredRealityMesh(mesh)
   if (ek.kind === KIND_SONG) releaseSongMesh(mesh)
   if (ek.kind === KIND_MIX) releaseMixMesh(mesh)
