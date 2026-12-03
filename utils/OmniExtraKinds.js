@@ -59,6 +59,20 @@ import { sanitizeOrbit } from './OmniOrbitModel.js'   // V299: data.orbit
 import { buildOrbitNodeMesh, releaseOrbitNodeMesh } from './OmniOrbitNodeMesh.js'
 import { sanitizeSky } from './OmniSkyModel.js'   // V300: data.sky
 import { buildSkyMesh, releaseSkyMesh } from './OmniSkyNodeMesh.js'
+import { sanitizeTunnel } from './OmniTimeTunnelModel.js'   // V301: data.tunnel
+import { buildTunnelMesh, releaseTunnelMesh } from './OmniTimeTunnelMesh.js'
+import { sanitizeMeta } from './OmniMetaModel.js'   // V302: data.meta
+import { buildMetaMesh, releaseMetaMesh } from './OmniMetaNodeMesh.js'
+import { sanitizeField } from './OmniEpistemicsRunModel.js'   // V304: data.field
+import { buildFieldMesh, releaseFieldMesh } from './OmniEpistemicsFieldMesh.js'
+import { sanitizeMap } from './OmniMapModel.js'   // V305: data.map
+import { buildMapMesh, releaseMapMesh } from './OmniMapNodeMesh.js'
+import { sanitizeContainer } from './OmniContainerModel.js'   // V306: data.container
+import { buildContainerMesh, releaseContainerMesh } from './OmniContainerMesh.js'
+import { sanitizeFront } from './OmniStorefrontModel.js'   // V307: data.storefront
+import { buildStorefrontMesh, releaseStorefrontMesh } from './OmniStorefrontMesh.js'
+import { sanitizeDataset } from './OmniDataModel.js'   // V308: data.dataset
+import { buildDataMesh, releaseDataMesh } from './OmniDataMesh.js'
 import { buildMorphMesh, releaseMorphMesh } from './OmniMorphNodeMesh.js'
 import { sanitizeStoredReality } from './OmniStoredRealityModel.js'                                        // V277: data.storedReality
 import { buildStoredRealityNodeMesh, applyStoredRealityLook, releaseStoredRealityMesh } from './OmniStoredRealityNodeMesh.js'
@@ -105,6 +119,20 @@ export const KIND_ORBIT = 'orbitNode'   // V299: OrbitNode - data = { nodeKind:'
 export const GEO_ORBIT = 'OrbitNode'
 export const KIND_SKY = 'skyNode'   // V300: SkyboxNode - data = { nodeKind:'skyNode', sky } (a small sky with its own accelerated day and its own light; utils/OmniSkyModel.js, systems/OmniSkybox.js)
 export const GEO_SKY = 'SkyNode'
+export const KIND_TUNNEL = 'timeTunnelNode'   // V301: TimeTunnelNode - data = { nodeKind:'timeTunnelNode', tunnel } (one sim clock drawn as a tunnel with speed points; skies can show its time; utils/OmniTimeTunnelModel.js, systems/OmniTimeTunnel.js)
+export const GEO_TUNNEL = 'TimeTunnelNode'
+export const KIND_META = 'metaNode'   // V302: OmniMetaNode - data = { nodeKind:'metaNode', meta } (layers on a timeline: nodes, text, other Meta nodes; keys move nodes or the camera; utils/OmniMetaModel.js, systems/OmniMeta.js)
+export const GEO_META = 'MetaNode'
+export const KIND_MAP = 'mapNode'   // V305: OmniMapNode - data = { nodeKind:'mapNode', map } (a whole landscape: areas on levels, neon paths, a limit, a parent map; utils/OmniMapModel.js, systems/OmniMap.js)
+export const GEO_MAP = 'MapNode'
+export const KIND_CONTAINER = 'containerNode'   // V306: OmniContainer - data = { nodeKind:'containerNode', container } (a sandbox object made of voxel cells with smaller containers inside; utils/OmniContainerModel.js, systems/OmniContainers.js)
+export const GEO_CONTAINER = 'ContainerNode'
+export const KIND_STOREFRONT = 'storefrontNode'   // V307: OmniStorefront - data = { nodeKind:'storefrontNode', storefront } (a whole store as a small building; only references a store; utils/OmniStorefrontModel.js, systems/OmniStorefronts.js)
+export const GEO_STOREFRONT = 'StorefrontNode'
+export const KIND_DATA = 'dataNode'   // V308: OmniData - data = { nodeKind:'dataNode', dataset } (a small table of numbers and text shown as bars, points or a table; utils/OmniDataModel.js, systems/OmniDatasets.js)
+export const GEO_DATA = 'DataNode'
+export const KIND_EPI_FIELD = 'epistemicsField'   // V304: an Epistemics field - data = { nodeKind:'epistemicsField', field } (a sphere of influence: herd, emotional gravity, incentive, authority, identity; utils/OmniEpistemicsRunModel.js, systems/OmniEpistemicsRun.js)
+export const GEO_EPI_FIELD = 'EpistemicsField'
 export const KIND_STORED_REALITY = 'storedRealityNode'   // V277: StoredRealityNode — data = { nodeKind:'storedRealityNode', storedReality } (a whole course kept small in one voxel; expand to lay it out; utils/OmniStoredRealityModel.js)
 export const GEO_STORED_REALITY = 'StoredRealityNode'
 export const KIND_RHYTHM = 'rhythmNode'   // V270: RhythmNode — data = { nodeKind:'rhythmNode', rhythm } (a beat source; the beat animates any node bound to it: utils/OmniRhythmModel.js)
@@ -113,7 +141,7 @@ export const GEO_DIMENSIONAL = 'DimensionalNode'
 export const KIND_CLAIM = 'claimNode'   // V260: ClaimNode (DimensionalScripting) — data = { nodeKind:'claimNode', claim } (public) or { nodeKind, claimSealed } (private: utils/OmniClaimVault.js)
 export const GEO_CLAIM = 'ClaimNode'
 export const isClaimNodeData = (d) => !!d && d.nodeKind === KIND_CLAIM
-export const EXTRA_KINDS = [KIND_PATH, KIND_FLOOR_PANEL, KIND_TERMINAL_SHELL, KIND_SOUND, KIND_MUSIC, KIND_SONG, KIND_MIX, KIND_DOC, KIND_POLY, KIND_VOXEL, KIND_NOTE, KIND_FLASH, KIND_RHYTHM, KIND_EPISTEMICS, KIND_STORED_VIDEO, KIND_MULTI_VIDEO, KIND_MORPH, KIND_LOOP, KIND_METRIC, KIND_TAKE, KIND_ORBIT, KIND_SKY, KIND_STORED_REALITY, KIND_EDGE, KIND_SOURCE, KIND_DIMENSIONAL, KIND_CLAIM]
+export const EXTRA_KINDS = [KIND_PATH, KIND_FLOOR_PANEL, KIND_TERMINAL_SHELL, KIND_SOUND, KIND_MUSIC, KIND_SONG, KIND_MIX, KIND_DOC, KIND_POLY, KIND_VOXEL, KIND_NOTE, KIND_FLASH, KIND_RHYTHM, KIND_EPISTEMICS, KIND_EPI_FIELD, KIND_STORED_VIDEO, KIND_MULTI_VIDEO, KIND_MORPH, KIND_LOOP, KIND_METRIC, KIND_TAKE, KIND_ORBIT, KIND_SKY, KIND_TUNNEL, KIND_META, KIND_MAP, KIND_CONTAINER, KIND_STOREFRONT, KIND_DATA, KIND_STORED_REALITY, KIND_EDGE, KIND_SOURCE, KIND_DIMENSIONAL, KIND_CLAIM]
 export const GEO_NOTE = 'NoteNode'
 export const GEO_FLASH = 'FlashcardsNode'
 export const GEO_RHYTHM = 'RhythmNode'
@@ -133,9 +161,9 @@ export const PANEL_GAP = 0.04   // fraction of a cell left between neighbouring 
 export const MAX_PANELS_HARD = 1000
 
 /** The two runtimes register themselves here in init() so the Inspector block and the panels can reach them without importing systems/ (set to null in destroy()). */
-export const SERVICES = { paths: null, panels: null, shells: null, sound: null, music: null, sequencer: null, song: null, mix: null, doc: null, poly: null, voxel: null, scan: null, note: null, vibration: null, avatar: null, axioms: null, dimensional: null, timenodes: null, timepad: null, timepadboard: null, claimview: null, tooltips: null, selectmode: null, sticky: null, transform: null, lines: null, flash: null, flashui: null, rhythm: null, rhythmui: null, epistemics: null, storedvideo: null, multivideo: null, multivideoui: null, teleprompt: null, logicalexpression: null, orbit: null, omnisense: null, warp: null, fx: null, morph: null, loop: null, monitor: null, expressionmode: null, orbitnode: null, skybox: null, storedreality: null, profiler: null, edgenodes: null, sources: null, claims: null, spaces: null, fs: null, scenefile: null, demo: null, lineup: null, docwindow: null }
+export const SERVICES = { paths: null, panels: null, shells: null, sound: null, music: null, sequencer: null, song: null, mix: null, doc: null, poly: null, voxel: null, scan: null, note: null, vibration: null, avatar: null, axioms: null, dimensional: null, timenodes: null, timepad: null, timepadboard: null, claimview: null, tooltips: null, selectmode: null, sticky: null, transform: null, lines: null, flash: null, flashui: null, rhythm: null, rhythmui: null, epistemics: null, epirun: null, storedvideo: null, multivideo: null, multivideoui: null, teleprompt: null, logicalexpression: null, orbit: null, omnisense: null, warp: null, fx: null, morph: null, loop: null, monitor: null, expressionmode: null, orbitnode: null, skybox: null, timetunnel: null, meta: null, map: null, containers: null, storefronts: null, datasets: null, semchange: null, storedreality: null, profiler: null, edgenodes: null, sources: null, claims: null, spaces: null, fs: null, scenefile: null, demo: null, lineup: null, docwindow: null }
 
-export const isExtraKind = (d) => !!d && (d.nodeKind === KIND_PATH || d.nodeKind === KIND_FLOOR_PANEL || d.nodeKind === KIND_TERMINAL_SHELL || d.nodeKind === KIND_SOUND || d.nodeKind === KIND_MUSIC || d.nodeKind === KIND_SONG || d.nodeKind === KIND_MIX || d.nodeKind === KIND_DOC || d.nodeKind === KIND_POLY || d.nodeKind === KIND_VOXEL || d.nodeKind === KIND_NOTE || d.nodeKind === KIND_FLASH || d.nodeKind === KIND_RHYTHM || d.nodeKind === KIND_EPISTEMICS || d.nodeKind === KIND_STORED_VIDEO || d.nodeKind === KIND_MULTI_VIDEO || d.nodeKind === KIND_MORPH || d.nodeKind === KIND_LOOP || d.nodeKind === KIND_METRIC || d.nodeKind === KIND_TAKE || d.nodeKind === KIND_ORBIT || d.nodeKind === KIND_SKY || d.nodeKind === KIND_STORED_REALITY || d.nodeKind === KIND_EDGE || d.nodeKind === KIND_SOURCE || d.nodeKind === KIND_DIMENSIONAL || d.nodeKind === KIND_CLAIM)
+export const isExtraKind = (d) => !!d && (d.nodeKind === KIND_PATH || d.nodeKind === KIND_FLOOR_PANEL || d.nodeKind === KIND_TERMINAL_SHELL || d.nodeKind === KIND_SOUND || d.nodeKind === KIND_MUSIC || d.nodeKind === KIND_SONG || d.nodeKind === KIND_MIX || d.nodeKind === KIND_DOC || d.nodeKind === KIND_POLY || d.nodeKind === KIND_VOXEL || d.nodeKind === KIND_NOTE || d.nodeKind === KIND_FLASH || d.nodeKind === KIND_RHYTHM || d.nodeKind === KIND_EPISTEMICS || d.nodeKind === KIND_EPI_FIELD || d.nodeKind === KIND_STORED_VIDEO || d.nodeKind === KIND_MULTI_VIDEO || d.nodeKind === KIND_MORPH || d.nodeKind === KIND_LOOP || d.nodeKind === KIND_METRIC || d.nodeKind === KIND_TAKE || d.nodeKind === KIND_ORBIT || d.nodeKind === KIND_SKY || d.nodeKind === KIND_TUNNEL || d.nodeKind === KIND_META || d.nodeKind === KIND_MAP || d.nodeKind === KIND_CONTAINER || d.nodeKind === KIND_STOREFRONT || d.nodeKind === KIND_DATA || d.nodeKind === KIND_STORED_REALITY || d.nodeKind === KIND_EDGE || d.nodeKind === KIND_SOURCE || d.nodeKind === KIND_DIMENSIONAL || d.nodeKind === KIND_CLAIM)
 export const isEpistemicsNodeData = (d) => !!d && d.nodeKind === KIND_EPISTEMICS
 export const isRhythmNodeData = (d) => !!d && d.nodeKind === KIND_RHYTHM
 export const isFlashNodeData = (d) => !!d && d.nodeKind === KIND_FLASH
@@ -249,6 +277,32 @@ export function extraCreateFields (spec) {
   }
   if (spec.nodeKind === KIND_MULTI_VIDEO) {
     return { geometry: GEO_MULTI_VIDEO, label: clip(spec.label || 'MultiVideo', 40), data: { nodeKind: KIND_MULTI_VIDEO, multiVideo: sanitizeMultiVideo(spec.multiVideo) } }
+  }
+  if (spec.nodeKind === KIND_EPI_FIELD) {
+    const f = sanitizeField(spec.field)
+    return { geometry: GEO_EPI_FIELD, label: clip(spec.label || f.label, 40), data: { nodeKind: KIND_EPI_FIELD, field: f } }
+  }
+  if (spec.nodeKind === KIND_CONTAINER) {
+    const ct = sanitizeContainer(spec.container)
+    return { geometry: GEO_CONTAINER, label: clip(spec.label || ct.name, 40), data: { nodeKind: KIND_CONTAINER, container: ct } }
+  }
+  if (spec.nodeKind === KIND_DATA) {
+    const ds = sanitizeDataset(spec.dataset)
+    return { geometry: GEO_DATA, label: clip(spec.label || ds.name || 'Data', 60), data: { nodeKind: KIND_DATA, dataset: ds } }
+  }
+  if (spec.nodeKind === KIND_STOREFRONT) {
+    const sf = sanitizeFront(spec.storefront)
+    return { geometry: GEO_STOREFRONT, label: clip(spec.label || sf.name || 'Store', 40), data: { nodeKind: KIND_STOREFRONT, storefront: sf } }
+  }
+  if (spec.nodeKind === KIND_MAP) {
+    const mp = sanitizeMap(spec.map)
+    return { geometry: GEO_MAP, label: clip(spec.label || mp.name, 40), data: { nodeKind: KIND_MAP, map: mp } }
+  }
+  if (spec.nodeKind === KIND_META) {
+    return { geometry: GEO_META, label: clip(spec.label || 'Meta', 40), data: { nodeKind: KIND_META, meta: sanitizeMeta(spec.meta) } }
+  }
+  if (spec.nodeKind === KIND_TUNNEL) {
+    return { geometry: GEO_TUNNEL, label: clip(spec.label || 'Time tunnel', 40), data: { nodeKind: KIND_TUNNEL, tunnel: sanitizeTunnel(spec.tunnel) } }
   }
   if (spec.nodeKind === KIND_SKY) {
     return { geometry: GEO_SKY, label: clip(spec.label || 'Sky', 40), data: { nodeKind: KIND_SKY, sky: sanitizeSky(spec.sky) } }
@@ -423,6 +477,62 @@ export function buildExtraMesh (data, color) {
     const mesh = buildStoredVideoNodeMesh(data.storedVideo.width)
     applyStoredVideoLook(mesh, data.storedVideo)
     mesh.userData.extraKind = { kind: KIND_STORED_VIDEO, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_EPI_FIELD) {
+    data.field = sanitizeField(data.field)
+    const mesh = buildFieldMesh(data.field.kind, data.field.radius, data.field.strength)
+    mesh.userData.extraKind = { kind: KIND_EPI_FIELD, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_CONTAINER) {
+    data.container = sanitizeContainer(data.container)
+    const mesh = buildContainerMesh(data.container)
+    mesh.userData.extraKind = { kind: KIND_CONTAINER, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_DATA) {
+    data.dataset = sanitizeDataset(data.dataset)
+    const mesh = buildDataMesh(data.dataset)
+    mesh.userData.extraKind = { kind: KIND_DATA, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_STOREFRONT) {
+    data.storefront = sanitizeFront(data.storefront)
+    const mesh = buildStorefrontMesh(data.storefront, SERVICES.storefronts?.storeInfo?.(data.storefront.storeId) ?? null)
+    mesh.userData.extraKind = { kind: KIND_STOREFRONT, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_MAP) {
+    data.map = sanitizeMap(data.map)
+    const mesh = buildMapMesh(data.map)
+    mesh.userData.extraKind = { kind: KIND_MAP, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_META) {
+    data.meta = sanitizeMeta(data.meta)
+    const mesh = buildMetaMesh()
+    mesh.userData.extraKind = { kind: KIND_META, data }
+    mesh.userData.omniRelease = releaseExtraMesh
+    LIVE.add(mesh)
+    return mesh
+  }
+  if (data.nodeKind === KIND_TUNNEL) {
+    data.tunnel = sanitizeTunnel(data.tunnel)
+    const mesh = buildTunnelMesh(data.tunnel.length, data.tunnel.radius)
+    mesh.userData.extraKind = { kind: KIND_TUNNEL, data }
     mesh.userData.omniRelease = releaseExtraMesh
     LIVE.add(mesh)
     return mesh
@@ -612,6 +722,13 @@ export function releaseExtraMesh (mesh) {
   if (ek.kind === KIND_TAKE) releaseTakeMesh(mesh)
   if (ek.kind === KIND_ORBIT) releaseOrbitNodeMesh(mesh)
   if (ek.kind === KIND_SKY) releaseSkyMesh(mesh)
+  if (ek.kind === KIND_TUNNEL) releaseTunnelMesh(mesh)
+  if (ek.kind === KIND_META) releaseMetaMesh(mesh)
+  if (ek.kind === KIND_MAP) releaseMapMesh(mesh)
+  if (ek.kind === KIND_CONTAINER) releaseContainerMesh(mesh)
+  if (ek.kind === KIND_STOREFRONT) releaseStorefrontMesh(mesh)
+  if (ek.kind === KIND_DATA) releaseDataMesh(mesh)
+  if (ek.kind === KIND_EPI_FIELD) releaseFieldMesh(mesh)
   if (ek.kind === KIND_STORED_REALITY) releaseStoredRealityMesh(mesh)
   if (ek.kind === KIND_SONG) releaseSongMesh(mesh)
   if (ek.kind === KIND_MIX) releaseMixMesh(mesh)

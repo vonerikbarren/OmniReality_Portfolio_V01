@@ -45,5 +45,17 @@ Examples:
 - `Omni Epistemics derive id(r1) to(gossip) seed(7)`
 - `Omni Epistemics report id(r1)`
 
+## Run a story forward
+Pick an Event and run it: `Omni Epistemics run start from(eventId) seed(7) steps(6) witnesses(3)`, then `run step` (one step at a time), `run play` (a step every 1.6 seconds, change with every(...)), `run pause`, `run stop`, `run status`, and `run undo`.
+- Each step, every node that has not passed its story on rolls against a chance. The Event gets `witnesses` Observations. A winner makes the next layer (observe, remember, propagate, gossip, narrate) the same way Derive does, so each new node keeps its lineage and a line joins it to its source; the line lights up as the story passes.
+- A node passes its story on once. Narratives, Documentaries, Absences and What-ifs end a chain.
+- The chances are model output with chosen coefficients, squashed to 0..1: a memory spreads with emotional gravity, herd and incentive; a rumour with its strength and herd; gossip becomes a narrative with herd, identity, trust and authority.
+- The same seed gives the same run (the nodes are named from the seed). A different seed rolls different dice under the same rules.
+- When the steps are used up, or nothing more can happen, the run makes ONE Documentary that sums it up (what it started as, how many nodes, the strongest story, how many fields acted) and says it is model output. It never says what is true.
+- A run makes at most 60 nodes and 12 per step. `run undo` deletes the nodes the run made and keeps the Event.
+
+## Fields
+A field is a sphere of influence you place in the space: `Omni Epistemics field create kind(herd) radius(8) strength(0.6)`. Kinds: herd, emotionalGravity, incentive, authority, identity. A node inside feels the field most at the centre, fading to nothing at the edge. Many fields add up by closing the gap to 1, so they never pass 1. `field set id(...) kind(...) radius(...) strength(...)`, `field list`, and `Omni Epistemics pressure id(node)` shows what the fields are doing to a node. Fields change the chances, never the rules. The ribbon button "Story field" and the draw-mode tile make one; the Inspector has the kind, radius, strength and the run buttons.
+
 ## Not yet
-Running the model forward (play, step, light travelling along lines), fields as spheres and containers as cubes around groups of nodes, and the tunnel lens come in later builds.
+Containers as cubes (up to six perspectives) and the tunnel lens are still to come.

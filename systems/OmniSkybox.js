@@ -40,14 +40,17 @@ export default class OmniSkybox {
   flush (id) { clearTimeout(this._persist.get(id)); this._persist.delete(id); const d = this._data(id); if (!d) return false; send('omni:force-save', {}); send('omni:node-updated', { id, data: d }); return true }
   _fixNode (d) { if (!d || d.nodeKind !== KIND_SKY) return; d.sky = S.sanitizeSky(d.sky); if (!this._t0.has(d.id)) this._t0.set(d.id, nowS()); if (!this._ids.includes(d.id)) this._ids.push(d.id); this._mesh(d.id)?.userData?.skyView?.setSize(d.sky.size); this._drawn.set(d.id, -1) }
   _syncAll () { try { for (const d of this.omniNode?.getAllNodes?.() ?? []) this._fixNode(d) } catch (_) { /* none yet */ } }
+  /** the time a sky shows: its tunnel's (V301) when attached to a live one, else its own clock */
+  _timeFor (id, s) { const tt = SERVICES.timetunnel; if (s.tunnel && tt?.isNode(s.tunnel) && s.hold === null) { const n = tt.now(s.tunnel); if (n) return { hour: n.hour, dayFraction: n.dayFraction, held: n.held, rate: n.rate, done: false, loops: 0 } } return S.timeOf(s, this._elapsed(id, s)) }
   _elapsed (id, sky) { return sky.clock.drive === 'primary' ? getCurrentSeconds() : nowS() - (this._t0.get(id) ?? nowS()) }
   /** the time this sky shows right now */
-  now (id) { const s = this.get(id); if (!s) return null; const t = S.timeOf(s, this._elapsed(id, s)); return { ...t, text: S.formatHour(t.hour), inside: this.inside(id), light: Math.round((this._fade.get(id) ?? 0) * 100) / 100 } }
+  now (id) { const s = this.get(id); if (!s) return null; const t = this._timeFor(id, s); return { ...t, text: S.formatHour(t.hour), inside: this.inside(id), light: Math.round((this._fade.get(id) ?? 0) * 100) / 100 } }
   inside (id) { const m = this._mesh(id), s = this.get(id), cam = this.ctx?.camera; if (!m || !s || !cam) return false; m.getWorldPosition(this._v); cam.getWorldPosition(this._cp); return S.isInside(this._v.distanceTo(this._cp), s.size) }
 
   set (id, patch = {}) {
     const d = this._data(id); if (!d || d.nodeKind !== KIND_SKY) return { ok: false, error: 'That is not a Sky node.' }
     const cur = this.get(id); const p = patch && typeof patch === 'object' ? patch : {}
+    if (p.tunnel) { if (!SERVICES.timetunnel?.isNode(p.tunnel)) return { ok: false, error: 'That is not a Time tunnel node.' } }
     d.sky = S.sanitizeSky({ ...cur, ...p, light: { ...cur.light, ...(p.light ?? {}) }, clock: p.clock ?? cur.clock }); this._mesh(id)?.userData?.skyView?.setSize(d.sky.size); this._drawn.set(id, -1)
     send('omni:sky-changed', { nodeId: id }); this._persistSoon(id); return { ok: true, sky: d.sky }
   }
@@ -91,7 +94,7 @@ export default class OmniSkybox {
     for (const it of infos) {
       const { id, s, m } = it; const view = m.userData.skyView; const inside = S.isInside(it.distance, s.size); view.setInside(inside)
       const f = S.stepFade(this._fade.get(id) ?? 0, S.lightTarget(inside && allowed.has(id), s.light.on), d); this._fade.set(id, f)
-      const t = S.timeOf(s, this._elapsed(id, s)); const look = S.skyAt(t.dayFraction); view.setLight(look.lightColor, f * s.light.intensity * look.lightLevel * 2)
+      const t = this._timeFor(id, s); const look = S.skyAt(t.dayFraction); view.setLight(look.lightColor, f * s.light.intensity * look.lightLevel * 2)
       if ((draw && it.distance < s.size * DRAW_RANGE) || this._drawn.get(id) === -1) { view.draw(look, S.starsFor(s.seed, s.stars), nowS()); this._drawn.set(id, 1) }
     }
   }

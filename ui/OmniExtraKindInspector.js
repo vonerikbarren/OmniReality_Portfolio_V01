@@ -38,6 +38,13 @@ import { metricKindBlockHTML, wireMetricKindBlock } from './OmniMetricInspector.
 import { takeKindBlockHTML, wireTakeKindBlock } from './OmniTakeInspector.js'   // V298
 import { orbitKindBlockHTML, wireOrbitKindBlock } from './OmniOrbitInspector.js'   // V299
 import { skyKindBlockHTML, wireSkyKindBlock } from './OmniSkyInspector.js'   // V300
+import { tunnelKindBlockHTML, wireTunnelKindBlock } from './OmniTimeTunnelInspector.js'   // V301
+import { metaKindBlockHTML, wireMetaKindBlock } from './OmniMetaInspector.js'   // V302
+import { fieldKindBlockHTML, wireFieldKindBlock } from './OmniEpistemicsFieldInspector.js'   // V304
+import { mapKindBlockHTML, wireMapKindBlock } from './OmniMapInspector.js'   // V305
+import { containerKindBlockHTML, wireContainerKindBlock } from './OmniContainerInspector.js'   // V306
+import { storefrontKindBlockHTML, wireStorefrontKindBlock } from './OmniStorefrontInspector.js'   // V307
+import { dataKindBlockHTML, wireDataKindBlock } from './OmniDataInspector.js'   // V308
 import { storedRealityKindBlockHTML, wireStoredRealityKindBlock } from './OmniStoredRealityInspector.js'   // V277
 import { rhythmKindBlockHTML, wireRhythmKindBlock } from './OmniRhythmInspector.js'   // V270: Rhythm node
 import { flashKindBlockHTML, wireFlashKindBlock } from './OmniFlashInspector.js'   // V269: Flashcards node
@@ -180,6 +187,13 @@ export function extraOptionsHTML (data) {
   if (data.nodeKind === Extra.KIND_TAKE) return takeKindBlockHTML(data)   // V298
   if (data.nodeKind === Extra.KIND_ORBIT) return orbitKindBlockHTML(data)   // V299
   if (data.nodeKind === Extra.KIND_SKY) return skyKindBlockHTML(data)   // V300
+  if (data.nodeKind === Extra.KIND_TUNNEL) return tunnelKindBlockHTML(data)   // V301
+  if (data.nodeKind === Extra.KIND_META) return metaKindBlockHTML(data)   // V302
+  if (data.nodeKind === Extra.KIND_EPI_FIELD) return fieldKindBlockHTML(data)   // V304
+  if (data.nodeKind === Extra.KIND_MAP) return mapKindBlockHTML(data)   // V305
+  if (data.nodeKind === Extra.KIND_CONTAINER) return containerKindBlockHTML(data)   // V306
+  if (data.nodeKind === Extra.KIND_STOREFRONT) return storefrontKindBlockHTML(data)   // V307
+  if (data.nodeKind === Extra.KIND_DATA) return dataKindBlockHTML(data)   // V308
   if (data.nodeKind === Extra.KIND_STORED_REALITY) return storedRealityKindBlockHTML(data)   // V277
   if (data.nodeKind === Extra.KIND_RHYTHM) return rhythmKindBlockHTML(data)   // V270
   if (data.nodeKind === Extra.KIND_DIMENSIONAL) return dimKindBlockHTML(data)   // V217
@@ -282,6 +296,13 @@ export function wireExtraOptions (root, data) {
   if (data.nodeKind === Extra.KIND_TAKE) { wireTakeKindBlock(root, data); return }   // V298
   if (data.nodeKind === Extra.KIND_ORBIT) { wireOrbitKindBlock(root, data); return }   // V299
   if (data.nodeKind === Extra.KIND_SKY) { wireSkyKindBlock(root, data); return }   // V300
+  if (data.nodeKind === Extra.KIND_TUNNEL) { wireTunnelKindBlock(root, data); return }   // V301
+  if (data.nodeKind === Extra.KIND_META) { wireMetaKindBlock(root, data); return }   // V302
+  if (data.nodeKind === Extra.KIND_EPI_FIELD) { wireFieldKindBlock(root, data); return }   // V304
+  if (data.nodeKind === Extra.KIND_MAP) { wireMapKindBlock(root, data); return }   // V305
+  if (data.nodeKind === Extra.KIND_CONTAINER) { wireContainerKindBlock(root, data); return }   // V306
+  if (data.nodeKind === Extra.KIND_STOREFRONT) { wireStorefrontKindBlock(root, data); return }   // V307
+  if (data.nodeKind === Extra.KIND_DATA) { wireDataKindBlock(root, data); return }   // V308
   if (data.nodeKind === Extra.KIND_STORED_REALITY) { wireStoredRealityKindBlock(root, data); return }   // V277
   if (data.nodeKind === Extra.KIND_RHYTHM) { wireRhythmKindBlock(root, data); return }   // V270
   if (data.nodeKind === Extra.KIND_DIMENSIONAL) { wireDimKindBlock(root, data); return }   // V217

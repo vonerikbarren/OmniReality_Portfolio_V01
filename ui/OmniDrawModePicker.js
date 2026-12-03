@@ -100,6 +100,13 @@ export default class OmniDrawModePicker {
         <button class="odmp-btn" data-mode="take" title="a keymap and a recorded performance of key presses, replayed for visitors" aria-pressed="false"><span class="odmp-glyph">\u25cf</span><span class="odmp-label">Take</span></button>
         <button class="odmp-btn" data-mode="orbit" title="a path of circular arcs the camera or a node rides around a node" aria-pressed="false"><span class="odmp-glyph">\u25cb</span><span class="odmp-label">Orbit</span></button>
         <button class="odmp-btn" data-mode="sky" title="a small sky with its own fast day and night and its own light" aria-pressed="false"><span class="odmp-glyph">\u263c</span><span class="odmp-label">Sky</span></button>
+        <button class="odmp-btn" data-mode="timetunnel" title="one fast clock drawn as a tunnel; skies can show its time" aria-pressed="false"><span class="odmp-glyph">\u29d6</span><span class="odmp-label">Time tunnel</span></button>
+        <button class="odmp-btn" data-mode="meta" title="a timeline whose layers are nodes, text and other Meta nodes" aria-pressed="false"><span class="odmp-glyph">\u29c9</span><span class="odmp-label">Meta</span></button>
+        <button class="odmp-btn" data-mode="epifield" title="a sphere that pushes on stories inside it: herd, emotional gravity, incentive, authority, identity" aria-pressed="false"><span class="odmp-glyph">\u25ce</span><span class="odmp-label">Story field</span></button>
+        <button class="odmp-btn" data-mode="map" title="a whole landscape for a reality: areas, neon paths, limits, parent maps" aria-pressed="false"><span class="odmp-glyph">\u25a6</span><span class="odmp-label">Map</span></button>
+        <button class="odmp-btn" data-mode="container" title="a sandbox object made of voxels: room, tower, dome, a building in a sphere" aria-pressed="false"><span class="odmp-glyph">\u25a3</span><span class="odmp-label">Container</span></button>
+        <button class="odmp-btn" data-mode="storefront" title="a whole store as a small building you can place: kiosk, shop, arcade gate, display tower; walk in to open it" aria-pressed="false"><span class="odmp-glyph">\u25ea</span><span class="odmp-label">Storefront</span></button>
+        <button class="odmp-btn" data-mode="data" title="a small table of numbers and text shown as bars, points or a sheet; paste a CSV" aria-pressed="false"><span class="odmp-glyph">\u25a4</span><span class="odmp-label">Data</span></button>
         <button class="odmp-btn" data-mode="storedreality" title="a whole course kept in one box: store nodes in it, expand it back out" aria-pressed="false"><span class="odmp-glyph">▣</span><span class="odmp-label">Stored reality</span></button>
         <button class="odmp-btn" data-mode="claim" title="a ClaimNode (DimensionalScripting): a claim that is true, false and undefined at the same time, with testimonies from people, bots, AI and sensors; public, or private behind a key" aria-pressed="false"><span class="odmp-glyph">⟐</span><span class="odmp-label">Claim</span></button>
         <button class="odmp-btn" data-mode="path" title="an OmniPathNode: an ordered path of nodes, linked or from the hierarchy; opens the node order panel" aria-pressed="false"><span class="odmp-glyph">⤳</span><span class="odmp-label">Path</span></button>
@@ -123,7 +130,7 @@ export default class OmniDrawModePicker {
     this._el.querySelector('[data-mode="mix"]').addEventListener('click', () => this._choose('mix'))        // V201
     this._el.querySelector('[data-mode="doc"]').addEventListener('click', () => this._choose('doc'))        // V203
     this._el.querySelector('[data-mode="poly"]').addEventListener('click', () => this._choose('poly'))      // V204
-    for (const m of ['time', 'claim', 'sticky', 'flash', 'rhythm', 'epistemics', 'storedvideo', 'multivideo', 'morph', 'loop', 'metric', 'take', 'orbit', 'sky', 'storedreality', 'edgenode', 'source', 'note', 'voxel', 'dimtext']) this._el.querySelector(`[data-mode="${m}"]`).addEventListener('click', () => this._choose(m))   // V260
+    for (const m of ['time', 'claim', 'sticky', 'flash', 'rhythm', 'epistemics', 'storedvideo', 'multivideo', 'morph', 'loop', 'metric', 'take', 'orbit', 'sky', 'timetunnel', 'meta', 'epifield', 'map', 'container', 'storefront', 'data', 'storedreality', 'edgenode', 'source', 'note', 'voxel', 'dimtext']) this._el.querySelector(`[data-mode="${m}"]`).addEventListener('click', () => this._choose(m))   // V260
     for (const m of ['path', 'terminal', 'floor']) this._el.querySelector(`[data-mode="${m}"]`).addEventListener('click', () => this._choose(m))   // V197
 
     this._onNavSelect = (e) => {
@@ -248,6 +255,41 @@ export default class OmniDrawModePicker {
     }
     if (mode === 'edgenode') {   // V278
       window.dispatchEvent(new CustomEvent('omni:edgenode-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'data') {   // V308: the OmniData node
+      window.dispatchEvent(new CustomEvent('omni:data-create', { detail: { sample: 'demo', select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'storefront') {   // V307: the OmniStorefront
+      window.dispatchEvent(new CustomEvent('omni:storefront-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'container') {   // V306: the OmniContainer
+      window.dispatchEvent(new CustomEvent('omni:container-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'map') {   // V305: the OmniMapNode
+      window.dispatchEvent(new CustomEvent('omni:map-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'epifield') {   // V304: an Epistemics field
+      window.dispatchEvent(new CustomEvent('omni:epifield-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'meta') {   // V302: the OmniMetaNode
+      window.dispatchEvent(new CustomEvent('omni:meta-node-create', { detail: { select: true } }))
+      this.close()
+      return
+    }
+    if (mode === 'timetunnel') {   // V301: the TimeTunnelNode
+      window.dispatchEvent(new CustomEvent('omni:timetunnel-create', { detail: { select: true } }))
       this.close()
       return
     }

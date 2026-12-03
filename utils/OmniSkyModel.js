@@ -3,6 +3,7 @@
  * (utils/OmniSimClockModel.js), has its own light that fades out when nobody is inside, and shows its own time (skies never blend).
  * PURE: no THREE, no DOM, no timers, no Math.random (stars are seeded). The runtime (systems/OmniSkybox.js) draws it.
  *   data.sky = { v, name, clock, size, light:{ on, intensity }, stars, seed, hold }
+ *   tunnel = '' or the id of a TimeTunnelNode whose time this sky shows (V301)
  *   hold = null (the clock runs) or an hour 0..24 (the sky stays at that time)
  */
 import { sanitizeClock, stateAt, defaultClock } from './OmniSimClockModel.js'
@@ -17,7 +18,7 @@ export function sanitizeSky (raw) {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}; const li = o.light && typeof o.light === 'object' ? o.light : {}
   const hold = o.hold === null || o.hold === undefined || o.hold === '' ? null : (Number.isFinite(Number(o.hold)) ? r3(clamp(Number(o.hold), 0, 24)) : null)
   const clock = sanitizeClock(o.clock ?? { ...defaultClock(), name: 'Day' })
-  return { v: SKY_VERSION, name: text(o.name, SKY_LIMITS.name) || 'Sky', clock, size: r3(clamp(num(o.size, SKY_LIMITS.sizeDefault), SKY_LIMITS.size[0], SKY_LIMITS.size[1])), light: { on: li.on !== false, intensity: r3(clamp(num(li.intensity, SKY_LIMITS.intensityDefault), SKY_LIMITS.intensity[0], SKY_LIMITS.intensity[1])) }, stars: Math.round(clamp(num(o.stars, SKY_LIMITS.starsDefault), SKY_LIMITS.stars[0], SKY_LIMITS.stars[1])), seed: Math.round(clamp(num(o.seed, 1), 0, SKY_LIMITS.seed)), hold }
+  return { v: SKY_VERSION, name: text(o.name, SKY_LIMITS.name) || 'Sky', clock, size: r3(clamp(num(o.size, SKY_LIMITS.sizeDefault), SKY_LIMITS.size[0], SKY_LIMITS.size[1])), light: { on: li.on !== false, intensity: r3(clamp(num(li.intensity, SKY_LIMITS.intensityDefault), SKY_LIMITS.intensity[0], SKY_LIMITS.intensity[1])) }, stars: Math.round(clamp(num(o.stars, SKY_LIMITS.starsDefault), SKY_LIMITS.stars[0], SKY_LIMITS.stars[1])), seed: Math.round(clamp(num(o.seed, 1), 0, SKY_LIMITS.seed)), hold, tunnel: typeof o.tunnel === 'string' && /^[\w-]{1,64}$/.test(o.tunnel) && o.tunnel !== '__proto__' ? o.tunnel : '' }
 }
 /** the time the sky shows. elapsed = seconds of the drive (own or Primary Time). hold overrides the clock. */
 export function timeOf (skyRaw, elapsed) {

@@ -6,4 +6,4 @@ A six-face cube, one face per axiom: ◉ Identity, ⓘ Information, ▦ Space, �
 - `Omni Semantics face id(sem1) axiom(time) icon(⧖) label(Clock) [event(my:event)]` — axiom by name or 1-6.
 - `Omni Semantics list`
 
-Not built yet: image / video faces, the skeleton extras (sequence index, lineup, attachments), swapping a skin on a voxel-room node, the skin inside the `.omni.json` file. See docs/architecture/OMNISEMANTICS_DESIGN.md.
+Faces can also hold a picture or video from the library (page 41 covers lineups and attachments). To show meaning by CHANGE on a face's axiom, see page 78. See docs/architecture/OMNISEMANTICS_DESIGN.md.
