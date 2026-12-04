@@ -5,7 +5,7 @@ export default async function smoke (pg, errs) {
   const pre = []; const pcheck = (name, ok, detail = '') => pre.push({ name, ok: !!ok, detail: String(detail).slice(0, 220) })
   const look = await pg.evaluate(() => { const cs = getComputedStyle(document.getElementById('omni-boot')); return { bg: cs.getPropertyValue('--boot-bg').trim(), ink: cs.getPropertyValue('--boot-ink').trim(), overall: cs.getPropertyValue('--boot-overall').trim(), ver: document.getElementById('boot-version')?.textContent, gear: !!document.getElementById('omni-gear'), cap: document.getElementById('boot-caption')?.textContent || '' } })
   pcheck('opening screen: light by default (white, black ink, 68 percent)', look.bg === '#ffffff' && look.ink === '#000000' && look.overall === '0.68', JSON.stringify(look))
-  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V310' && look.gear, JSON.stringify(look))
+  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V311' && look.gear, JSON.stringify(look))
   pcheck('opening screen: a space is named', /space/i.test(look.cap), look.cap)
   await pg.click('#omni-gear'); await pg.selectOption('#og-bar', 'rainbow'); await pg.waitForTimeout(300)
   pcheck('gear: rainbow bar applies at once and is saved', await pg.evaluate(() => document.getElementById('boot-progress-bar').classList.contains('is-rainbow') && JSON.parse(localStorage.getItem('omni:gate-v1')).bar === 'rainbow'))
@@ -498,6 +498,17 @@ export default async function smoke (pg, errs) {
         window.dispatchEvent(new CustomEvent('omni:collision-toggle', { detail: { on: false } })); CT.setCollision(true, 0.6); localStorage.setItem('omni:collision-v1', JSON.stringify({ on: false, radius: 0.6 })); CT._loadCollision(); check('a saved off is restored on load', CT.collision().on === false)
         localStorage.setItem('omni:collision-v1', '{bad'); CT._loadCollision(); check('a bad stored value gives the defaults (on, 0.6)', CT.collision().on === true && CT.collision().radius === 0.6)
         window.dispatchEvent(new CustomEvent('omni:collision-toggle', { detail: { on: true } })); check('toggle with on:true turns it on', CT.collision().on === true)
+        // V311: holding ORB-U (key Y) inside a room used to keep turning and rolling the view while a wall pinned the camera (shaking, view turning upward); now a blocked camera keeps its view
+        { const ctl = SERVICES.orbit?.controls; const frames = (n) => new Promise((res) => { const rows = []; let k = 0; const f = () => { rows.push(cam.quaternion.clone()); if (++k < n) requestAnimationFrame(f); else res(rows) }; requestAnimationFrame(f) })
+          const key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyY', key: 'y', bubbles: true }))
+          await ok('a room to hold the orbit button in', 'Omni Container create preset(room) id(cc_orb) position(9000,0,9000)'); await wait(600)
+          cam.position.set(9000, 17, 9000); if (ctl) { ctl.target.set(9000, 17, 9004); ctl.update() } CT._last = null; await frames(10)
+          const p0 = CT.collision().pushes; key('keydown'); await frames(60); const rows = await frames(120); key('keyup'); const turned = rows.slice(1).reduce((s, q, k) => s + 2 * Math.acos(Math.min(1, Math.abs(q.dot(rows[k])))) * 180 / Math.PI, 0)
+          check('the held orbit button was stopped by a wall or ceiling', CT.collision().pushes > p0, 'pushes ' + (CT.collision().pushes - p0))
+          check('a pinned camera does not keep turning its view', turned < 3, turned.toFixed(2) + ' deg in the last 120 frames')
+          await frames(150); check('and after letting go the roll settles level', cam.up.y > 0.99, cam.up.toArray().map(v => v.toFixed(2)).join(','))
+          cam.position.copy(saved); cam.up.set(0, 1, 0); cam.updateMatrixWorld(true); CT._last = null
+          window.dispatchEvent(new CustomEvent('omni:node-delete-request', { detail: { id: 'cc_orb' } })); await wait(300) }
         window.dispatchEvent(new CustomEvent('omni:node-delete-request', { detail: { id: 'cc_room' } })); await wait(300); check('deleting the container leaves nothing to hit', !CT.isNode('cc_room'))
       } }
     // V308: the OmniData node: a small table shown as bars, points or a sheet; CSV in and out, stats, questions, a source pointer, placing

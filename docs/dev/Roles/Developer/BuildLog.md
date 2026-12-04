@@ -3868,3 +3868,9 @@ Verified: node --check on every .js, jsdom suite `v170_test` (single instances, 
 - NEW ribbon button "Collide" (Containers area): turns camera collision on or off in one tap and shows a notice. Event `omni:collision-toggle` (`{on:true|false}` optional). The choice and the camera size are remembered in this browser ('omni:collision-v1', utils/OmniCollisionSettings.js; a blocked or bad stored value gives the defaults: on, 0.6). Event `omni:collision-changed` tells panels the state.
 - `Omni Container collide on|off radius(..)` now also saves. Tests 88; smoke covers toggle, save, load and bad stored value.
 
+## V311 — Camera shake and turning-upward fix (collision)
+- Reported on the phone: the camera shook and kept turning upward. Cause (reproduced in headless Chromium): holding ORB-U / ORB-D (the pad's vertical orbit) inside a room swung the camera around a far pivot into a wall or ceiling. Collision pinned the POSITION, but the pad kept turning the view and rolling `camera.up` every frame, so the view spun while the position was pushed back and forth.
+- Fix: when collision moves the camera it now also puts back last frame's view direction and roll (`systems/OmniContainers.js`). A pinned camera holds still; releasing the button or turning the other way moves it again. Orbit-drag and WASD are unchanged.
+- Smoke: holds ORB-U (key Y) in a room and checks the view turns under 3 degrees while pinned and, after letting go, the roll settles level. Test 88 guards the source.
+- Not changed: with collision OFF the orbit still sweeps through walls (as before).
+

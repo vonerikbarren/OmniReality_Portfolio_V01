@@ -31,3 +31,10 @@ test('the settings module keeps the defaults for missing, blocked or bad storage
     mem.set(M.STORE_KEY, JSON.stringify({ on: false, radius: 0.05 })); assert.deepEqual(M.loadCollision(), { on: false, radius: 0.6 })
   } finally { if (keep) Object.defineProperty(globalThis, 'localStorage', keep); else delete globalThis.localStorage }
 })
+
+test('a blocked camera keeps its view direction and roll (V311)', () => {
+  const s = src('systems/OmniContainers.js')
+  assert.match(s, /cam\.quaternion\.copy\(keepQ\)/)
+  assert.match(s, /cam\.up\.copy\(keepUp\)/)
+  assert.match(s, /this\._lastQ\.copy\(cam\.quaternion\)/)
+})

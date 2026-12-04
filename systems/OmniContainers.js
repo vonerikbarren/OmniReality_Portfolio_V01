@@ -21,7 +21,7 @@ const NOT = { ok: false, error: 'That is not a Container node.' }
 const pathOf = (p) => (Array.isArray(p) ? p.map(String) : (typeof p === 'string' && p ? p.split('/').filter(Boolean) : []))
 
 export default class OmniContainers {
-  constructor (context, omniNode = null) { this.ctx = context; this.omniNode = omniNode ?? context?.omniNode ?? null; this._inited = false; this._bound = []; this._persist = new Map(); this._clean = new WeakSet(); this._colliders = new WeakMap(); this._collide = true; this._radius = 0.6; this._last = null; this._glide = false; this._ids = []; this._idsAge = 99; this._stats = { pushes: 0, lastId: '', lastAxes: [], lastAt: null } }
+  constructor (context, omniNode = null) { this.ctx = context; this.omniNode = omniNode ?? context?.omniNode ?? null; this._inited = false; this._bound = []; this._persist = new Map(); this._clean = new WeakSet(); this._colliders = new WeakMap(); this._collide = true; this._radius = 0.6; this._last = null; this._lastQ = new THREE.Quaternion(); this._lastUp = new THREE.Vector3(0, 1, 0); this._glide = false; this._ids = []; this._idsAge = 99; this._stats = { pushes: 0, lastId: '', lastAxes: [], lastAt: null } }
   init () {
     if (this._inited) return; this._inited = true
     this._loadCollision()
@@ -41,7 +41,7 @@ export default class OmniContainers {
     if (!this._collide || this._glide) { this._last = null; return }
     const cam = this.ctx?.camera; if (!cam) return
     this._idsAge += Number(delta) || 0.016; if (this._idsAge > 0.5) { this._ids = this.list(); this._idsAge = 0 }   // the list of containers is kept fresh even while the camera is still
-    const now = cam.position.clone(); const last = this._last; this._last = now.clone()
+    const now = cam.position.clone(); const last = this._last; this._last = now.clone(); const keepQ = this._lastQ.clone(); const keepUp = this._lastUp.clone(); this._lastQ.copy(cam.quaternion); this._lastUp.copy(cam.up)
     if (!last || last.distanceToSquared(now) < 1e-10 || last.distanceTo(now) > 12) return
     let pos = now; let moved = false
     for (const id of this._ids) {
@@ -53,7 +53,8 @@ export default class OmniContainers {
       const r = col.move([a.x, a.y, a.z], [b.x, b.y, b.z], this._radius / sc)
       if (r.hit) { pos = m.localToWorld(new THREE.Vector3(...r.pos)); moved = true; this._stats = { pushes: this._stats.pushes + 1, lastId: id, lastAxes: r.axes, lastAt: pos.toArray() } }
     }
-    if (moved) { cam.position.copy(pos); this._last = pos.clone() }
+    // V311: a blocked camera also keeps last frame's view direction and roll. A held orbit button (ORB-U / ORB-D) turns the view and rolls camera.up every frame; with the position pinned by a wall that looked like shaking and a view that kept turning upward
+    if (moved) { cam.position.copy(pos); cam.quaternion.copy(keepQ); cam.up.copy(keepUp); this._last = pos.clone(); this._lastQ.copy(keepQ); this._lastUp.copy(keepUp) }
   }
   /** the collision switch is remembered in this browser (utils/OmniCollisionSettings.js) */
   _loadCollision () { const o = loadCollision(); this._collide = o.on; this._radius = o.radius }
