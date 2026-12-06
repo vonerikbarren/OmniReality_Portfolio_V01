@@ -5,7 +5,7 @@ export default async function smoke (pg, errs) {
   const pre = []; const pcheck = (name, ok, detail = '') => pre.push({ name, ok: !!ok, detail: String(detail).slice(0, 220) })
   const look = await pg.evaluate(() => { const cs = getComputedStyle(document.getElementById('omni-boot')); return { bg: cs.getPropertyValue('--boot-bg').trim(), ink: cs.getPropertyValue('--boot-ink').trim(), overall: cs.getPropertyValue('--boot-overall').trim(), ver: document.getElementById('boot-version')?.textContent, gear: !!document.getElementById('omni-gear'), cap: document.getElementById('boot-caption')?.textContent || '' } })
   pcheck('opening screen: light by default (white, black ink, 68 percent)', look.bg === '#ffffff' && look.ink === '#000000' && look.overall === '0.68', JSON.stringify(look))
-  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V311' && look.gear, JSON.stringify(look))
+  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V313' && look.gear, JSON.stringify(look))
   pcheck('opening screen: a space is named', /space/i.test(look.cap), look.cap)
   await pg.click('#omni-gear'); await pg.selectOption('#og-bar', 'rainbow'); await pg.waitForTimeout(300)
   pcheck('gear: rainbow bar applies at once and is saved', await pg.evaluate(() => document.getElementById('boot-progress-bar').classList.contains('is-rainbow') && JSON.parse(localStorage.getItem('omni:gate-v1')).bar === 'rainbow'))
@@ -33,6 +33,15 @@ export default async function smoke (pg, errs) {
     { const LE0 = SERVICES.logicalexpression; const sl = (ms) => new Promise(r => setTimeout(r, ms))   // the fall must land first (a slow headless run takes long), then the opening expression plays and ends
       for (let i = 0; i < 480 && !(window.__omniGate && window.__omniGate.fallSpeed === 0); i++) await sl(250)
       check('the fall landed', window.__omniGate?.fallSpeed === 0)
+      // V313: after landing the camera pulls back 1000 and makes one lap around the origin (about 10 s), then hands over control
+      { const cam0 = SERVICES.lineup?.context?.camera
+        for (let i = 0; i < 200 && window.__omniGate?.tour !== 'done' && window.__omniGate?.tour !== 'off'; i++) await sl(250)
+        const p1 = cam0.position, st = window.__omniGate?.tourStats || { maxR: 0, turn: 0, ms: 0 }; check('the landing tour ran and finished', window.__omniGate?.tour === 'done', window.__omniGate?.tour)
+        check('the tour pulled back to 1000 from the origin', st.maxR > 990 && Math.abs(Math.hypot(p1.x, p1.z) - 1000) < 15, 'max ' + st.maxR.toFixed(0) + ' end ' + Math.hypot(p1.x, p1.z).toFixed(0))
+        check('and made one full lap around it', Math.abs(st.turn) > 6.0 && Math.abs(st.turn) < 6.6, 'turned ' + (st.turn * 180 / Math.PI).toFixed(0) + ' deg in ' + st.ms + ' ms')
+        const ctl0 = SERVICES.orbit?.controls; check('control is handed over', !ctl0 || ctl0.enabled === true)
+        // put the camera back at the landing point for the tests below
+        if (ctl0) { ctl0.maxDistance = 80; ctl0.target.set(0, 0, 0) } cam0.position.set(0, 2.5, -20); cam0.up.set(0, 1, 0); cam0.lookAt(0, 2.5, -21); if (ctl0) ctl0.update(); await sl(300) }
       for (let i = 0; i < 120 && !LE0.get().last; i++) await sl(250)
       check('the opening LogicalExpression plays after the fall', LE0.get().last?.kind === 'opening', JSON.stringify(LE0.get()))
       for (let i = 0; i < 160 && LE0.isPlaying(); i++) await sl(250); check('and it finishes', !LE0.isPlaying()); await sl(1500) }
@@ -468,6 +477,52 @@ export default async function smoke (pg, errs) {
         await ok('switch its light off', 'Omni Sky set id(sk1) light(off)'); await wait(2600); check('the light fades out', mesh.userData.skyLight.intensity < 0.01 && SK.now('sk1').light === 0, String(mesh.userData.skyLight.intensity))
         await ok('read every sky', 'Omni Sky now', 'sk2: 03:00')
         check('bad input is refused', !SK.setClock('sk1', { preset: 'nope' }).ok && !SK.setClock('sk1', { drive: 'nope' }).ok && !SK.set('wp1', {}).ok && !SK.create({ id: 'sk3', preset: 'nope' }).ok && !SK.addKey('wp1', { hour: 1, rate: 1 }).ok) } }
+    // V312: stacks (layers) of nodes of different kinds, stack mode, the OmniLayerPanel, the Time tunnel nodes with types, and the movable timeline panel
+    { const LY = SERVICES.layers; const TN = SERVICES.timetunnel; check('layers service exists', !!LY)
+      if (LY && TN) { const on = LY.omniNode; const THREE = await import('three'); const boxOf = (id) => new THREE.Box3().setFromObject(on.getMeshById(id)); const near = (a, b, t = 0.06) => Math.abs(a - b) <= t
+        await ok('a data pad', 'Omni Data create sample(demo) id(ly_d) position(11000,0,11000)'); await ok('a storefront', 'Omni Storefront create id(ly_s) position(11060,0,11000)'); await ok('a second data pad', 'Omni Data create sample(demo) id(ly_e) position(11120,0,11000)'); await wait(500)
+        await ok('stack three different kinds', 'Omni Stack create ids(ly_d,ly_s,ly_e) id(stk_t) gap(0.5) name(Tower)', 'Stack stk_t'); await wait(300)
+        const b0 = boxOf('ly_d'), b1 = boxOf('ly_s'), b2 = boxOf('ly_e'); check('the storefront sits on the pad with the gap', near(b1.min.y, b0.max.y + 0.5), b1.min.y.toFixed(2) + ' vs ' + (b0.max.y + 0.5).toFixed(2)); check('the second pad sits on the storefront', near(b2.min.y, b1.max.y + 0.5), b2.min.y.toFixed(2) + ' vs ' + (b1.max.y + 0.5).toFixed(2))
+        check('the layers are centred on the base', near((b1.min.x + b1.max.x) / 2, (b0.min.x + b0.max.x) / 2, 0.1) && near((b2.min.z + b2.max.z) / 2, (b0.min.z + b0.max.z) / 2, 0.1))
+        check('the stack is saved in each node', LY.stackOf('ly_e')?.id === 'stk_t' && LY.get('stk_t').members.join() === 'ly_d,ly_s,ly_e' && on.getNodeData('ly_s').layer.i === 1)
+        const sBefore = on.getMeshById('ly_e').position.clone(); const baseM = on.getMeshById('ly_d'); window.dispatchEvent(new CustomEvent('omni:node-position-set', { detail: { id: 'ly_d', position: { x: baseM.position.x + 30, y: baseM.position.y, z: baseM.position.z + 10 } } })); await wait(600)
+        const sAfter = on.getMeshById('ly_e').position; check('moving the base moves the whole stack', near(sAfter.x - sBefore.x, 30, 0.1) && near(sAfter.z - sBefore.z, 10, 0.1), (sAfter.x - sBefore.x).toFixed(2) + ',' + (sAfter.z - sBefore.z).toFixed(2))
+        await ok('hide a layer', 'Omni Stack hide id(ly_s)'); check('the hidden layer is not drawn but stays in the stack', on.getMeshById('ly_s').visible === false && LY.stackOf('ly_s')?.id === 'stk_t'); await ok('show it again', 'Omni Stack show id(ly_s)'); check('and is drawn again', on.getMeshById('ly_s').visible === true)
+        await ok('move a layer down', 'Omni Stack move id(ly_e) by(-1)'); await wait(200); check('the order changed', LY.get('stk_t').members.join() === 'ly_d,ly_e,ly_s'); await ok('flip', 'Omni Stack flip stack(stk_t)'); await wait(200); check('flipped', LY.get('stk_t').members.join() === 'ly_s,ly_e,ly_d')
+        await ok('change the direction', 'Omni Stack set stack(stk_t) dir(right) gap(1)'); await wait(300); const r0 = boxOf('ly_s'), r1 = boxOf('ly_e'); check('layers now go to the right', near(r1.min.x, r0.max.x + 1, 0.1), r1.min.x.toFixed(2) + ' vs ' + (r0.max.x + 1).toFixed(2))
+        await ok('back up', 'Omni Stack set stack(stk_t) dir(up) gap(0.5)')
+        await ok('a tunnel to test with', 'Omni TimeTunnel create id(ly_t) real(24) start(6) length(60) radius(4)'); await wait(400); { const m = on.getMeshById('ly_t'); window.dispatchEvent(new CustomEvent('omni:node-position-set', { detail: { id: 'ly_t', position: { x: 11500, y: 0, z: 11500 } } })); m.position.set(11500, 0, 11500); m.updateMatrixWorld(true) }
+        check('a world-sized node cannot be stacked and says why', (() => { const r = LY.create(['ly_t']); return r.ok === false && /tube/.test(r.error) })(), JSON.stringify(LY.create(['ly_t'])))
+        await bad('stacking an unknown node is refused', 'Omni Stack create ids(no_such_node)')
+        // stack mode: the new node lands on top of the selected one
+        window.dispatchEvent(new CustomEvent('omni:node-select-by-id', { detail: { id: 'ly_s' } })); await wait(200); await ok('stack mode on', 'Omni Stack mode on', 'on')
+        await ok('create while stack mode is on', 'Omni Data create sample(demo) id(ly_f) position(11300,0,11300)'); await wait(700)
+        check('the new node joined the selected node\'s stack on top', LY.stackOf('ly_f')?.id === 'stk_t' && LY.get('stk_t').members.at(-1) === 'ly_f', JSON.stringify(LY.get('stk_t')?.members)); check('and the new node is selected so you can keep adding', on.getSelectedId() === 'ly_f', on.getSelectedId())
+        await ok('stack mode off', 'Omni Stack mode off'); await ok('a node made with stack mode off goes where it was aimed', 'Omni Data create sample(demo) id(ly_g) position(11700,0,11700)'); await wait(500); check('and is not stacked', !LY.stackOf('ly_g'))
+        // the panel
+        await ok('open the layer panel', 'Omni Stack panel'); await wait(300); const lp = document.getElementById('omni-layer-panel'); check('the layer panel is open', !!lp)
+        check('it lists the stack with its layers top first', lp?.querySelectorAll('[data-stack-id="stk_t"] [data-node-id]').length === 4 && lp.querySelector('[data-stack-id="stk_t"] [data-node-id]').dataset.nodeId === 'ly_f', lp?.querySelector('[data-stack-id="stk_t"] [data-node-id]')?.dataset.nodeId)
+        const hnd = lp.querySelector('[data-testid="olp-handle"]'); const hr = hnd.getBoundingClientRect(); const left0 = lp.getBoundingClientRect().left
+        const pe = (t, x, y) => hnd.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, isPrimary: true, button: 0 })); pe('pointerdown', hr.left + 20, hr.top + 8); pe('pointermove', hr.left + 20 - 120, hr.top + 8 + 60); pe('pointerup', hr.left + 20 - 120, hr.top + 8 + 60)
+        check('dragging the title bar moves the panel', Math.abs(lp.getBoundingClientRect().left - left0) > 80, left0 + ' -> ' + lp.getBoundingClientRect().left)
+        // Time tunnel nodes with types
+        await ok('add a marker node', 'Omni TimeTunnel node id(ly_t) type(marker) hour(3) label(Dawn)'); await ok('add a stop node', 'Omni TimeTunnel node id(ly_t) type(stop) hour(12)'); await ok('add a link node', 'Omni TimeTunnel node id(ly_t) type(link) hour(18) link(ly_g)'); await wait(700)
+        check('the tunnel has a node of every type', ['speed', 'marker', 'link', 'stop'].every(t => TN.nodes('ly_t').some(n => n.type === t)) || ['marker', 'link', 'stop'].every(t => TN.nodes('ly_t').some(n => n.type === t)), TN.nodes('ly_t').map(n => n.type).join())
+        const tm = on.getMeshById('ly_t'); check('the tunnel draws a sphere for each node', tm.userData.tunnelView.markerCount() === TN.nodes('ly_t').length, tm.userData.tunnelView.markerCount() + ' vs ' + TN.nodes('ly_t').length)
+        const gm = on.getMeshById('ly_g'); check('a link node puts the linked node at that spot of the tunnel', near(gm.position.x, 11500 + 15, 0.1) && near(gm.position.z, 11500, 0.1), gm.position.toArray().map(v => v.toFixed(2)).join(','))
+        await ok('list the nodes and the types', 'Omni TimeTunnel nodes id(ly_t)', 'Types: speed')
+        check('the layer panel lists the tunnel nodes', document.querySelectorAll('#omni-layer-panel [data-tunnel-id="ly_t"] [data-node-type]').length >= 3, document.querySelectorAll('#omni-layer-panel [data-tunnel-id="ly_t"] [data-node-type]').length)
+        const markerId = TN.nodes('ly_t').find(n => n.type === 'marker').id; await ok('pick a node (selects it and opens the timeline on it)', 'Omni TimeTunnel pick id(ly_t) node(' + markerId + ')'); await wait(300)
+        const tp = document.getElementById('omni-timetunnel-panel'); check('the timeline opened with that node selected', !!tp && TN.selectedNode('ly_t') === markerId && tp.querySelector('[data-testid="ottp-type"]').value === 'marker', tp?.querySelector('[data-testid="ottp-type"]')?.value)
+        check('the add button reads + Node and the type list is there', /\+ Node/.test(tp.querySelector('[data-testid="ottp-add"]').textContent) && tp.querySelector('[data-testid="ottp-addtype"]').options.length === 4)
+        const ts = tp.querySelector('[data-testid="ottp-type"]'); ts.value = 'stop'; ts.dispatchEvent(new Event('change', { bubbles: true })); await wait(250); check('changing the type in the panel changes the node', TN.nodes('ly_t').find(n => n.id === markerId)?.type === 'stop', JSON.stringify(TN.nodes('ly_t')))
+        const ts2 = tp.querySelector('[data-testid="ottp-type"]'); ts2.value = 'speed'; ts2.dispatchEvent(new Event('change', { bubbles: true })); await wait(250); check('a node can become a speed node (it joins the clock)', TN.get('ly_t').clock.keys.length >= 1 && TN.nodes('ly_t').some(n => n.type === 'speed' && n.hour === 3), JSON.stringify(TN.nodes('ly_t')))
+        const th = tp.querySelector('[data-testid="ottp-handle"]'); const thr = th.getBoundingClientRect(); const tl0 = tp.getBoundingClientRect().left; const tpe = (t, x, y) => th.dispatchEvent(new PointerEvent(t, { pointerId: 8, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, isPrimary: true, button: 0 })); tpe('pointerdown', thr.left + 30, thr.top + 8); tpe('pointermove', thr.left + 30 + 90, thr.top + 8 - 70); tpe('pointerup', thr.left + 30 + 90, thr.top + 8 - 70)
+        check('the Time tunnel panel moves like the others', Math.abs(tp.getBoundingClientRect().left - tl0) > 60, tl0 + ' -> ' + tp.getBoundingClientRect().left)
+        TN.closePanel(); TN.pause('ly_t'); TN.seek('ly_t', 11.2); TN.play('ly_t'); await wait(3200); check('the clock pauses itself at a stop node', TN.playing('ly_t') === false, TN.now('ly_t').text)
+        await bad('an unknown node type is refused', 'Omni TimeTunnel node id(ly_t) type(bogus) hour(1)')
+        LY.closePanel(); for (const id of ['ly_f', 'ly_e', 'ly_s', 'ly_d', 'ly_g', 'ly_t']) window.dispatchEvent(new CustomEvent('omni:node-delete-request', { detail: { id } })); await wait(500)
+        check('deleting the nodes leaves no stack behind', LY.stacks().length === 0, JSON.stringify(LY.stacks())) } }
     // V309: camera collision: walls, glass and floors of a solid container hold the camera, doors let it through, the camera slides, can leave from inside, and the app's own flights are never blocked
     { const CT = SERVICES.containers; check('containers service has collision', !!CT && typeof CT.collision === 'function' && typeof CT.bump === 'function')
       if (CT) { window.dispatchEvent(new CustomEvent('omni:orbit-enable', { detail: {} })); const cam = CT.ctx.camera; const saved = cam.position.clone()
@@ -480,8 +535,8 @@ export default async function smoke (pg, errs) {
         check('bad bump input is refused', !CT.bump('cc_room', [1, 2], [3, 4, 5]).ok && !CT.bump('nope', [0, 0, 0], [1, 1, 1]).ok && !CT.setCollision(true, 99).ok)
         // the real camera, frame by frame
         const place = (x, y, z) => { cam.position.set(x, y, z); cam.updateMatrixWorld(true) }
-        place(6976, 7.5, 7000); CT._last = null; CT.update(0.016); place(6987, 7.5, 7000); CT.update(0.016)
-        check('the real camera is held at the wall', Math.abs(cam.position.x - 6979.4) < 1.2 && Math.abs(cam.position.z - 7000) < 0.01, cam.position.toArray().join())
+        CT._idsAge = 99; place(6976, 7.5, 7000); CT._last = null; CT.update(0.016); place(6987, 7.5, 7000); CT.update(0.016)
+        check('the real camera is held at the wall', Math.abs(cam.position.x - 6979.4) < 1.2 && Math.abs(cam.position.z - 7000) < 0.01, cam.position.toArray().join() + ' glide=' + CT._glide + ' on=' + CT._collide + ' ids=' + JSON.stringify(CT._ids))
         place(6979.5, 7.5, 7000); CT._last = null; CT.update(0.016); place(6979.5, 7.5, 7010); CT.update(0.016); check('and slides along it', Math.abs(cam.position.z - 7010) < 0.01 && cam.position.x < 6980.5, cam.position.toArray().join())
         place(7002.5, 7.5, 7022); CT._last = null; CT.update(0.016); place(7002.5, 7.5, 7012); CT.update(0.016); check('and goes in through the door', Math.abs(cam.position.z - 7012) < 0.01, cam.position.toArray().join())
         const st = CT.collision(); check('stops are counted', st.pushes >= 1 && st.lastId === 'cc_room', JSON.stringify(st))

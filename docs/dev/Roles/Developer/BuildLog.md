@@ -3874,3 +3874,20 @@ Verified: node --check on every .js, jsdom suite `v170_test` (single instances, 
 - Smoke: holds ORB-U (key Y) in a room and checks the view turns under 3 degrees while pinned and, after letting go, the roll settles level. Test 88 guards the source.
 - Not changed: with collision OFF the orbit still sweeps through walls (as before).
 
+## V312 — Stacks and layers, OmniLayerPanel, Time tunnel nodes
+- NEW stacks (layers) of nodes of any stackable kind: `utils/OmniLayerModel.js` (pure: order, gap, direction, alignment, layout from measured boxes), `systems/OmniLayers.js` (SERVICES.layers; saved in each member's `data.layer`; the base moves, the stack follows; hide per layer), `Omni Stack create|add|remove|move|flip|set|hide|show|dissolve|relayout|mode|panel|info|list`. World-sized kinds (Map, Container, Sky, Time tunnel, Path, terminal, field) are refused with a reason.
+- NEW Stack mode (ribbon "Stack"): a node you create lands on top of the selected node and becomes the selected one. Ribbon "Layers" opens the panel.
+- NEW OmniLayerPanel (`ui/OmniLayerPanel.js`): movable panel listing stacks (top first; select, move, hide, take out, flip, dissolve) and the nodes of every Time tunnel. The Inspector shows a small Layers block for every node (open the panel, start a stack, take out, stack mode).
+- NEW `ui/OmniPanelDrag.js`: shared drag helper (mouse, touch, pen; stays on screen; remembered in 'omni:panel-pos-v1').
+- CHANGED Time tunnel: points are NODES with a type (speed, marker, link, stop). Speed nodes stay the clock's rate keys; the others live in `tunnel.nodes`. A link node moves the named scene node to that spot; a stop pauses the clock when the playhead passes it. The timeline panel says "+ Node", has a type list, an editor for the selected node (type, hour, speed, label, tie-to with "Use selected"), and is now movable. Spheres are coloured by type; the selected node is yellow. `Omni TimeTunnel node|unnode|nodes|pick` added; `key` / `unkey` kept. `describeTunnel` now says "N nodes".
+- Tests 89 (layer model), 90 (tunnel nodes, panel drag, wiring); smoke covers a stack of three kinds, moving the base, hide, order, direction, stack mode, the panel and its drag, every node type, link, stop, the panel retype, and the movable timeline.
+- Not built: 3D tap on a tunnel node sphere, a node that runs a command, stacks inside container cells.
+
+
+## V313 — The landing tour (2026-12-06)
+- After the fall lands, the camera pulls back 1000 units from the origin (on the side it landed, rising to 120, turning to face the origin), then makes one full lap around the origin while looking at it, with a gentle rise and dip. Pull 1.8 s plus lap 8 s: under 10 s in all.
+- The user can take over at any time (drag, wheel, touch, or a move key) and keeps the camera where it is; otherwise control is handed over at the end of the lap with the orbit pivot at the origin and reach raised to 1200.
+- Off with `?tour=off`, or when the device asks for reduced motion. `omni:landing-tour-skip` ends it from code; `omni:landing-tour-done` fires when it ends. `window.__omniGate.tour` is running / done / skipped / off.
+- Settings are one object in main.js: `LANDING_TOUR` (back, height, wave, pullSeconds, lapSeconds, controlsReach).
+- Collision treats the tour as an app-made flight (orbit-disable), so rooms never block it.
+- Test 91 (source checks), smoke checks for ran/finished, 1000 out, one lap, control handed over.

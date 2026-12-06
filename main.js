@@ -1326,6 +1326,78 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
     }
   }
 
+  // V313: the landing tour. When the fall ends the camera pulls back 1000 units from the origin (on the side it landed), then makes ONE full
+  // lap around the origin (all under 10 s), always looking at the origin, rising and dipping a little like a rollercoaster. The user can take
+  // over at any time (drag, wheel, touch, or a move key) and the camera then stays exactly where it is. Off with ?tour=off or reduced motion.
+  const LANDING_TOUR = { back: 1000, height: 120, wave: 40, pullSeconds: 1.8, lapSeconds: 8, controlsReach: 1200 }
+  function shouldUseTour() {
+    try {
+      if (window.self !== window.top) return false
+      if (/(^|[?&])tour=off(&|$)/.test(window.location.search)) return false
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+      return true
+    } catch (_) { return false }
+  }
+  let _tourTl = null
+  function stopLandingTour () {
+    if (!_tourTl) return
+    const tl = _tourTl; _tourTl = null
+    tl.kill()
+    if (orbitMod.controls) { orbitMod.controls.maxDistance = Math.max(orbitMod.controls.maxDistance, LANDING_TOUR.controlsReach); orbitMod.controls.target.set(0, 0, 0) }
+    window.dispatchEvent(new CustomEvent('omni:orbit-enable', { detail: {} }))
+    orbitMod.enable()
+    ;(window.__omniGate = window.__omniGate || {}).tour = 'skipped'
+    window.dispatchEvent(new CustomEvent('omni:landing-tour-done', { detail: {} }))
+  }
+  window.addEventListener('omni:landing-tour-skip', () => stopLandingTour())
+  function playLandingTour () {
+    const G = (window.__omniGate = window.__omniGate || {})
+    if (!shouldUseTour()) { G.tour = 'off'; orbitMod.enable(); return }
+    G.tour = 'running'; G.tourStats = { maxR: 0, turn: 0, ms: 0 }
+    const t0 = performance.now(); let prevA = null
+    const track = () => { const q = cam.position, st = G.tourStats; st.maxR = Math.max(st.maxR, Math.hypot(q.x, q.z)); st.ms = Math.round(performance.now() - t0); const a = Math.atan2(q.x, q.z); if (prevA !== null) { let d = a - prevA; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; st.turn += d } prevA = a }
+    const cam = base.camera, T = LANDING_TOUR
+    const sx = cam.position.x, sy = cam.position.y, sz = cam.position.z
+    let a0 = Math.atan2(sx, sz); if (Math.hypot(sx, sz) < 1e-6) a0 = Math.PI   // the angle the camera landed at, seen from the origin
+    const r0 = Math.hypot(sx, sz)
+    const look = { x: sx, y: sy, z: sz - 1 }                                   // starts on the landing view, ends on the origin
+    const at = (a, r, y) => cam.position.set(Math.sin(a) * r, y, Math.cos(a) * r)
+    orbitMod.disable()
+    window.dispatchEvent(new CustomEvent('omni:orbit-disable', { detail: {} }))
+    const kill = () => stopLandingTour()
+    const stopKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyR', 'KeyF', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Escape', 'KeyC'])
+    const onKey = (e) => { if (stopKeys.has(e.code)) kill() }
+    const el = base.renderer?.domElement
+    const cleanup = () => { window.removeEventListener('keydown', onKey); window.removeEventListener('wheel', kill); if (el) { el.removeEventListener('pointerdown', kill); el.removeEventListener('touchstart', kill) } }
+    window.addEventListener('keydown', onKey); window.addEventListener('wheel', kill, { passive: true })
+    if (el) { el.addEventListener('pointerdown', kill); el.addEventListener('touchstart', kill, { passive: true }) }
+    const lap = { p: 0 }
+    const tl = gsap.timeline({ onComplete: () => { _tourTl = null; cleanup(); stopLandingTourFinish() } })
+    const stopLandingTourFinish = () => {
+      if (orbitMod.controls) { orbitMod.controls.maxDistance = T.controlsReach; orbitMod.controls.target.set(0, 0, 0) }
+      cam.lookAt(0, 0, 0)
+      G.tour = 'done'
+      window.dispatchEvent(new CustomEvent('omni:orbit-enable', { detail: {} }))
+      orbitMod.enable()
+      window.dispatchEvent(new CustomEvent('omni:landing-tour-done', { detail: {} }))
+    }
+    // Part 1: pull straight back to 1000 from the origin, rising, turning to face the origin
+    const pull = { p: 0 }
+    tl.to(pull, { p: 1, duration: T.pullSeconds, ease: 'power2.inOut', onUpdate: () => {
+      const r = r0 + (T.back - r0) * pull.p
+      at(a0, r, sy + (T.height - sy) * pull.p)
+      look.x = sx * (1 - pull.p); look.y = sy * (1 - pull.p); look.z = (sz - 1) * (1 - pull.p)
+      cam.lookAt(look.x, look.y, look.z); track()
+    } })
+    // Part 2: one full lap around the origin
+    tl.to(lap, { p: 1, duration: T.lapSeconds, ease: 'sine.inOut', onUpdate: () => {
+      at(a0 + lap.p * Math.PI * 2, T.back, T.height + Math.sin(lap.p * Math.PI * 2) * T.wave)
+      cam.lookAt(0, 0, 0); track()
+    } })
+    _tourTl = tl
+    const origKill = tl.kill.bind(tl); tl.kill = () => { cleanup(); return origKill() }
+  }
+
   function playEntryAnimation() {
     const cam = base.camera
     const gateOn = shouldUseGate()
@@ -1348,7 +1420,7 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
       paused: gateOn,
       onComplete: () => {
         G.fallSpeed = 0
-        orbitMod.enable()
+        playLandingTour()   // V313: pull back 1000, one lap around the origin, then the user has the camera (was: orbitMod.enable())
         // The actual "landed" moment — for anything that needs to know
         // exactly when arrival completes (UserTimePanel's session timer).
         window.dispatchEvent(new CustomEvent('omni:user-landed', { detail: { at: Date.now() } }))

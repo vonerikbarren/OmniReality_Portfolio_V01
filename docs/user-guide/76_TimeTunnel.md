@@ -11,3 +11,19 @@ A Time tunnel is one fast clock drawn as a tunnel you can see and fly through. T
 - **What time is it:** `Omni TimeTunnel now`.
 
 Not built yet: riding the tunnel (the tunnel moves and you stay still), weather, and calendar units beyond hours.
+
+## Nodes (V312): the points are now nodes with a type
+What used to be called a speed point is now a **node**. Every node has a type:
+- **Speed** - changes how fast the clock runs from that hour on (the old speed point).
+- **Marker** - a named point on the timeline; does not change the clock.
+- **Link** - ties any scene node to that spot of the tunnel: the node sits there and follows the tunnel if you move it.
+- **Stop** - pauses the tunnel when the playhead reaches it.
+
+In the timeline panel pick a type next to **+ Node**, then tap it to add one at the playhead. Tap a node to select it (it turns yellow in the tunnel); change its type, hour, speed, label or the node it is tied to. **Use selected** fills in the node you have selected in the scene. Drag a node along the ruler to move it.
+Nodes also show in the **OmniLayerPanel** (ribbon **Layers**) under Time tunnel nodes; tapping one selects it and opens the timeline.
+The timeline panel is **movable**: drag its title bar.
+
+Commands: `Omni TimeTunnel node id(t) type(marker) hour(3) label(Dawn)`, `node id(t) node(tn1) type(stop)` to change one, `unnode`, `nodes`, `pick`. The old `key` and `unkey` still work for speed nodes.
+
+Not yet: tapping a node sphere inside the tunnel to select it (select from the timeline or the layer panel), and a node that runs an Omni command.
+

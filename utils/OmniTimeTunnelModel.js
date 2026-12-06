@@ -3,10 +3,19 @@
  * points) drawn as a tunnel along its length, plus the maths of the shared timeline panel (ruler ticks, zoom, pan, pixel <-> phase, snapping). Skies (SkyboxNodes) can be attached
  * to it and then show the tunnel's time instead of their own. The speed points are the clock's rate keys; they are drawn as spheres in the tunnel.
  * PURE: no THREE, no DOM, no timers, no wall clock (callers pass `now`).
- *   data.tunnel = { v, name, clock, length, radius, hold }
+ *   data.tunnel = { v, name, clock, length, radius, hold, nodes }
+ * V312: the points of a tunnel are NODES with a type. A speed node is a rate key of the clock (as before); the other types live in tunnel.nodes = [{ id, type, hour, label, link }]:
+ *   marker (a named point, no effect), link (a scene node tied to this spot), stop (pauses the tunnel when the playhead reaches it).
  */
-import { sanitizeClock, defaultClock, stateAt } from './OmniSimClockModel.js'
+import { sanitizeClock, defaultClock, stateAt, addRateKey, addedKeyId, removeRateKey } from './OmniSimClockModel.js'
 export const TUNNEL_VERSION = 1
+export const NODE_TYPES = Object.freeze([
+  { id: 'speed', label: 'Speed', summary: 'changes how fast the clock runs from this point on (a rate key)' },
+  { id: 'marker', label: 'Marker', summary: 'a named point on the timeline; it does not change the clock' },
+  { id: 'link', label: 'Link', summary: 'ties any scene node to this spot: that node sits here in the tunnel and follows it' },
+  { id: 'stop', label: 'Stop', summary: 'pauses the tunnel when the playhead reaches it' }
+])
+export const NODE_LIMITS = Object.freeze({ nodes: 48, label: 24 })
 export const TUNNEL_LIMITS = Object.freeze({ length: [5, 2000], lengthDefault: 60, radius: [0.5, 200], radiusDefault: 4, name: 24, zoomMin: 1 / 48, minSpanHours: 0.25 })
 const num = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d }
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
@@ -16,8 +25,80 @@ const text = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' '
 export function sanitizeTunnel (raw) {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
   const hold = o.hold === null || o.hold === undefined || o.hold === '' ? null : (Number.isFinite(Number(o.hold)) ? r3(clamp(Number(o.hold), 0, 24)) : null)
-  return { v: TUNNEL_VERSION, name: text(o.name, TUNNEL_LIMITS.name) || 'Time tunnel', clock: sanitizeClock(o.clock ?? { ...defaultClock(), name: 'Day' }), length: r3(clamp(num(o.length, TUNNEL_LIMITS.lengthDefault), TUNNEL_LIMITS.length[0], TUNNEL_LIMITS.length[1])), radius: r3(clamp(num(o.radius, TUNNEL_LIMITS.radiusDefault), TUNNEL_LIMITS.radius[0], TUNNEL_LIMITS.radius[1])), hold }
+  const clock = sanitizeClock(o.clock ?? { ...defaultClock(), name: 'Day' })
+  return { v: TUNNEL_VERSION, name: text(o.name, TUNNEL_LIMITS.name) || 'Time tunnel', clock, length: r3(clamp(num(o.length, TUNNEL_LIMITS.lengthDefault), TUNNEL_LIMITS.length[0], TUNNEL_LIMITS.length[1])), radius: r3(clamp(num(o.radius, TUNNEL_LIMITS.radiusDefault), TUNNEL_LIMITS.radius[0], TUNNEL_LIMITS.radius[1])), hold, nodes: sanitizeNodes(o.nodes, clock.spanHours) }
 }
+const OTHER_TYPES = ['marker', 'link', 'stop']
+const okId = (v) => typeof v === 'string' && /^[\w-]{1,64}$/.test(v) && v !== '__proto__' && v !== 'constructor' && v !== 'prototype'
+/** the non-speed nodes, clean: [{ id, type, hour, label, link }] sorted by hour; bad ones dropped, ids kept unique */
+export function sanitizeNodes (raw, spanHours = 24) {
+  const span = Math.max(0.25, num(spanHours, 24)); const seen = new Set(); const out = []
+  for (const n of Array.isArray(raw) ? raw : []) {
+    if (!n || typeof n !== 'object' || out.length >= NODE_LIMITS.nodes) continue
+    if (!OTHER_TYPES.includes(n.type) || !okId(n.id) || seen.has(n.id)) continue; seen.add(n.id)
+    out.push({ id: n.id, type: n.type, hour: r3(clamp(num(n.hour, 0), 0, span)), label: text(n.label, NODE_LIMITS.label), link: n.type === 'link' && okId(n.link) ? n.link : '' })
+  }
+  return out.sort((a, b) => a.hour - b.hour || (a.id < b.id ? -1 : 1))
+}
+/** every node of a tunnel, speed and others, by hour: [{ id, type, hour, rate, label, link }] */
+export function nodesOf (tunnelRaw) {
+  const t = sanitizeTunnel(tunnelRaw); const span = t.clock.spanHours
+  const speed = t.clock.keys.map(k => ({ id: k.id, type: 'speed', hour: r3(k.phase * span), rate: k.rate, label: '', link: '' }))
+  return [...speed, ...t.nodes.map(n => ({ ...n, rate: 1 }))].sort((a, b) => a.hour - b.hour || (a.id < b.id ? -1 : 1))
+}
+export const nodeById = (tunnelRaw, id) => nodesOf(tunnelRaw).find(n => n.id === id) ?? null
+export const describeNode = (n) => { const x = n && typeof n === 'object' ? n : {}; const at = tickLabel(num(x.hour, 0)); return x.type === 'speed' ? 'Speed ' + num(x.rate, 1) + 'x at ' + at : x.type === 'link' ? 'Link ' + (x.link ? 'to ' + x.link : '(no node yet)') + ' at ' + at : (x.type === 'stop' ? 'Stop' : 'Marker') + (x.label ? ' "' + x.label + '"' : '') + ' at ' + at }
+const nextNodeId = (nodes) => { let m = 0; for (const n of nodes) { const k = /^tn(\d+)$/.exec(n.id); if (k) m = Math.max(m, Number(k[1])) } return 'tn' + (m + 1) }
+/** add a non-speed node: { type, hour, label, link } -> { ok, tunnel, nodeId } */
+export function addNode (tunnelRaw, spec) {
+  const t = sanitizeTunnel(tunnelRaw); const sp = spec && typeof spec === 'object' ? spec : {}
+  if (!OTHER_TYPES.includes(sp.type)) return { ok: false, error: 'Use addRateKey for a speed node; other types: ' + OTHER_TYPES.join(', ') }
+  if (t.nodes.length >= NODE_LIMITS.nodes) return { ok: false, error: 'A tunnel holds at most ' + NODE_LIMITS.nodes + ' markers, links and stops.' }
+  const id = nextNodeId(t.nodes); return { ok: true, nodeId: id, tunnel: sanitizeTunnel({ ...t, nodes: [...t.nodes, { id, type: sp.type, hour: sp.hour, label: sp.label, link: sp.link }] }) }
+}
+/** change a non-speed node: { hour, label, link } */
+export function setNode (tunnelRaw, id, patch) {
+  const t = sanitizeTunnel(tunnelRaw); const i = t.nodes.findIndex(n => n.id === id); if (i < 0) return { ok: false, error: 'No marker, link or stop ' + id }
+  const p = patch && typeof patch === 'object' ? patch : {}; if (p.link !== undefined && p.link !== '' && !okId(p.link)) return { ok: false, error: 'link is the id of a node in the scene' }
+  const nodes = t.nodes.map((n, j) => (j === i ? { ...n, ...(p.hour !== undefined ? { hour: p.hour } : {}), ...(p.label !== undefined ? { label: p.label } : {}), ...(p.link !== undefined && n.type === 'link' ? { link: p.link } : {}) } : n))
+  return { ok: true, tunnel: sanitizeTunnel({ ...t, nodes }) }
+}
+export function removeNode (tunnelRaw, id) { const t = sanitizeTunnel(tunnelRaw); if (!t.nodes.some(n => n.id === id)) return { ok: false, error: 'No marker, link or stop ' + id }; return { ok: true, tunnel: sanitizeTunnel({ ...t, nodes: t.nodes.filter(n => n.id !== id) }) } }
+/** change what kind of node a point is. speed <-> others moves it between the clock's rate keys and tunnel.nodes. Returns { ok, tunnel, nodeId } (a speed node gets a new id) */
+export function retypeNode (tunnelRaw, id, type, opts = {}) {
+  const t = sanitizeTunnel(tunnelRaw); const cur = nodeById(t, id); if (!cur) return { ok: false, error: 'No node ' + id }
+  if (!NODE_TYPES.some(x => x.id === type)) return { ok: false, error: 'Node types: ' + NODE_TYPES.map(x => x.id).join(', ') }
+  if (cur.type === type) return { ok: true, tunnel: t, nodeId: id }
+  const span = t.clock.spanHours
+  if (cur.type === 'speed') {   // out of the clock, into the list
+    if (t.nodes.length >= NODE_LIMITS.nodes) return { ok: false, error: 'A tunnel holds at most ' + NODE_LIMITS.nodes + ' markers, links and stops.' }
+    const clock = removeRateKey(t.clock, id); const nid = nextNodeId(t.nodes)
+    return { ok: true, nodeId: nid, tunnel: sanitizeTunnel({ ...t, clock, nodes: [...t.nodes, { id: nid, type, hour: cur.hour, label: opts.label ?? '', link: opts.link ?? '' }] }) }
+  }
+  if (type === 'speed') {   // out of the list, into the clock
+    const clock = addRateKey(t.clock, { phase: cur.hour / span, rate: num(opts.rate, 1) }); const kid = addedKeyId(t.clock, clock)
+    if (!kid) return { ok: false, error: 'There is already a speed node at that hour (or the clock holds its limit); move this one first.' }
+    return { ok: true, nodeId: kid, tunnel: sanitizeTunnel({ ...t, clock, nodes: t.nodes.filter(n => n.id !== id) }) }
+  }
+  return { ok: true, nodeId: id, tunnel: sanitizeTunnel({ ...t, nodes: t.nodes.map(n => (n.id === id ? { ...n, type, link: type === 'link' ? (opts.link ?? n.link) : '' } : n)) }) }
+}
+/** all nodes as they are drawn: [{ id, type, phase, hour, rate, x, kind }]; kind = slow | fast | normal for speed, else the type */
+export function nodeMarkers (tunnelRaw) {
+  const t = sanitizeTunnel(tunnelRaw); const span = t.clock.spanHours
+  return nodesOf(t).map(n => ({ id: n.id, type: n.type, phase: r3(n.hour / span), hour: n.hour, rate: n.rate, x: xAt(t, n.hour / span), kind: n.type === 'speed' ? (n.rate < 1 ? 'slow' : n.rate > 1 ? 'fast' : 'normal') : n.type }))
+}
+/** which node (any type) is under a pixel, nearest first, or null */
+export function hitNode (tunnelRaw, view, px, width, tol = 8) {
+  const t = sanitizeTunnel(tunnelRaw); let best = null, bd = Infinity
+  for (const n of nodesOf(t)) { const d = Math.abs(pixelAtHour(view, n.hour, width) - num(px, 0)); if (d <= tol && d < bd) { best = n.id; bd = d } }
+  return best
+}
+/** did the playhead pass `hour` between two phases (0..1, wrapping)? */
+export function crossed (prevPhase, nowPhase, hour, spanHours) {
+  const span = Math.max(0.25, num(spanHours, 24)); const h = clamp(num(hour, 0), 0, span) / span; const a = num(prevPhase, 0), b = num(nowPhase, 0)
+  if (a === b) return false; return b > a ? (h > a && h <= b) : (h > a || h <= b)
+}
+
 /** a play state kept by the runtime: { acc (seconds), since (the wall time it last started, or null when paused) }. now is passed in, so tests need no clock. */
 export const newPlay = (playing = true, now = 0) => ({ acc: 0, since: playing ? num(now, 0) : null })
 export const elapsedOf = (st, now) => { const s = st && typeof st === 'object' ? st : {}; return Math.max(0, num(s.acc, 0)) + (s.since === null || s.since === undefined ? 0 : Math.max(0, num(now, 0) - num(s.since, 0))) }
@@ -73,4 +154,4 @@ export function hitMarker (tunnelRaw, view, px, width, tol = 8) {
   for (const k of t.clock.keys) { const d = Math.abs(pixelAtHour(view, k.phase * t.clock.spanHours, width) - num(px, 0)); if (d <= tol && d < bd) { best = k.id; bd = d } }
   return best
 }
-export function describeTunnel (raw, elapsed = 0) { const t = sanitizeTunnel(raw); const x = timeOf(t, elapsed); const n = t.clock.keys.length; return t.name + ': ' + tickLabel(x.hour) + (x.held ? ' (held)' : '') + ', ' + t.clock.spanHours + ' h cycle, ' + n + ' speed point' + (n === 1 ? '' : 's') + ', length ' + t.length }
+export function describeTunnel (raw, elapsed = 0) { const t = sanitizeTunnel(raw); const x = timeOf(t, elapsed); const n = t.clock.keys.length + t.nodes.length; return t.name + ': ' + tickLabel(x.hour) + (x.held ? ' (held)' : '') + ', ' + t.clock.spanHours + ' h cycle, ' + n + ' node' + (n === 1 ? '' : 's') + ', length ' + t.length }

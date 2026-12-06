@@ -121,6 +121,7 @@ import { BEHAVIOR_TABLE, BEHAVIOR_CLASSES, behaviorDefaults } from './OmniNodeBe
 import { createBehaviorForm } from '../ui/OmniNodeBehaviorForm.js'
 import * as TL from '../utils/OmniTimeline.js'
 import { getPlayer as getTimelinePlayer, getNodeValue as getTimelineNodeValue } from './OmniTimelinePlayer.js'
+import { layerBlockHTML, wireLayerBlock } from '../ui/OmniLayerPanel.js'   // V312: the Layers block of every node
 import { PROGRAM_COMMANDS, defaultStep, stepRowHTML, runProgram, resolveStepPath } from './OmniProgramCommands.js'
 // this._programTimeline (per-Inspector, not per-node — only one node's
 // Program section can be open at a time) tracks a currently-running
@@ -3874,7 +3875,7 @@ export default class OmniInspector {
            request, so a node's own special controls read as "about
            this specific node" rather than buried under its generic
            shape/material fields. -->
-      ${this._customOptionsHTML(data)}
+      ${this._customOptionsHTML(data)}${layerBlockHTML(data)}
 
       <!-- Geometry selector -->
       <div class="oi-row">
@@ -4703,6 +4704,7 @@ export default class OmniInspector {
   _wireAppearance (body, data, ext) {
     this._wireMaterialProps(body, ext)
     this._wireCustomOptions(body, data)
+    wireLayerBlock(body, data)   // V312
     // ── Color picker ─────────────────────────────────────────────────
 
     // Native color input (triggered by swatch click via z-stacked input)

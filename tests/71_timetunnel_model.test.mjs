@@ -33,5 +33,5 @@ test('pixels and hours convert both ways, snapping and ticks work', () => {
 })
 test('hit testing finds the nearest speed point inside the tolerance', () => {
   const t = T.sanitizeTunnel({ clock: { spanHours: 24, keys: [{ id: 'a', phase: 0.25, rate: 2 }, { id: 'b', phase: 0.26, rate: 2 }] } }); const v = T.fullView(t)
-  assert.equal(T.hitMarker(t, v, 150, 600), 'a'); assert.equal(T.hitMarker(t, v, 156, 600), 'b'); assert.equal(T.hitMarker(t, v, 400, 600), null); assert.equal(T.hitMarker(null, v, 0, 600), null); assert.ok(/Time tunnel: 06:00, 24 h cycle, 0 speed points, length 60/.test(T.describeTunnel({ clock: { startPhase: 0.25 } })))
+  assert.equal(T.hitMarker(t, v, 150, 600), 'a'); assert.equal(T.hitMarker(t, v, 156, 600), 'b'); assert.equal(T.hitMarker(t, v, 400, 600), null); assert.equal(T.hitMarker(null, v, 0, 600), null); assert.ok(/Time tunnel: 06:00, 24 h cycle, 0 nodes, length 60/.test(T.describeTunnel({ clock: { startPhase: 0.25 } })))
 })
