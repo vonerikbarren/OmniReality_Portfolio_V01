@@ -27,7 +27,7 @@ export default class OmniSense {
     if (this._inited) return; this._inited = true
     try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && typeof s === 'object') this._prefs = this._clean(s) } catch (_) { /* first run */ }
     const on = (t, f, tgt = window) => { tgt.addEventListener(t, f); this._bound.push([t, f, tgt]) }
-    on('omni:voxel-changed', () => { this._dirty = true }); on('omni:omnisense-panel', () => this.toggle())
+    on('omni:voxel-changed', () => { this._dirty = true }); on('omni:drift-changed', () => this.recolor()); on('omni:omnisense-panel', () => this.toggle())
     const el = this.ctx?.renderer?.domElement
     if (el) {
       on('pointerdown', (e) => { this._down = e.button === 0 && this._prefs.on ? { x: e.clientX, y: e.clientY } : null }, el)
@@ -109,13 +109,24 @@ export default class OmniSense {
     const m4 = new THREE.Matrix4(), col = new THREE.Color(); const edges = []
     list.forEach((r, i) => {
       const s = tl.get(r.key).size, h = 0.8; m4.compose(new THREE.Vector3(r.world[0], floorY + h / 2, r.world[2]), new THREE.Quaternion(), new THREE.Vector3(s, h, s)); inst.setMatrixAt(i, m4)
-      inst.setColorAt(i, col.set(r.key === sel ? COL.picked : COL.tile)); const x0 = r.world[0] - s / 2, x1 = r.world[0] + s / 2, z0 = r.world[2] - s / 2, z1 = r.world[2] + s / 2, y = floorY + h + 0.02
+      inst.setColorAt(i, this._tileColor(r.key, sel, col)); const x0 = r.world[0] - s / 2, x1 = r.world[0] + s / 2, z0 = r.world[2] - s / 2, z1 = r.world[2] + s / 2, y = floorY + h + 0.02
       edges.push(x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0)
     })
     inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; inst.userData.keys = list.map(r => r.key); g.add(inst)
     const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(edges, 3)); const lines = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: COL.edge })); lines.name = 'OmniSenseEdges'; g.add(lines)
     for (const r of list) { const t = this._topMesh(r, tl.get(r.key).size, floorY + 0.8 + 0.06); if (t) g.add(t) }
     g.traverse(o => { o.frustumCulled = false }); scene.add(g); this._group = g; this._inst = inst; this._bounds = b
+  }
+  /** V314: the colour of a tile: a lens colour from OmniDrift when a lens is on (a picked tile is lightened), else the plain or picked colour */
+  _tileColor (key, sel, col) {
+    let lc = null; try { lc = SERVICES.drift?.colorFor?.(key) ?? null } catch (_) { lc = null }
+    if (lc === null || lc === undefined) return col.set(key === sel ? COL.picked : COL.tile)
+    col.set(lc); if (key === sel) col.lerp(new THREE.Color(0xffffff), 0.45); return col
+  }
+  /** V314: recolour the tiles for a new lens state without rebuilding anything (cheap: the hour slider calls this many times) */
+  recolor () {
+    const inst = this._inst; if (!inst || !inst.userData.keys) return; const col = new THREE.Color(); const sel = SERVICES.voxel?.selected ?? this._picked
+    inst.userData.keys.forEach((k, i) => inst.setColorAt(i, this._tileColor(k, sel, col))); if (inst.instanceColor) inst.instanceColor.needsUpdate = true
   }
   _topMesh (r, size, y) {
     const plan = this.topPlan(r.key); if (!plan || plan.type === 'none') return null

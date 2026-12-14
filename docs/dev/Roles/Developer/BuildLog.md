@@ -3891,3 +3891,15 @@ Verified: node --check on every .js, jsdom suite `v170_test` (single instances, 
 - Settings are one object in main.js: `LANDING_TOUR` (back, height, wave, pullSeconds, lapSeconds, controlsReach).
 - Collision treats the tour as an app-made flight (orbit-disable), so rooms never block it.
 - Test 91 (source checks), smoke checks for ran/finished, 1000 out, one lap, control handed over.
+
+## V314 — OmniDrift D1 + D2: lenses over OmniSense (2026-12-07)
+- `utils/OmniDriftModel.js` (pure): lenses (truth, swot, perspective), actors and timed events, observer window (UNSEEN), trail with gates, hostile-safe sanitizer. Test 92 (9 tests), test 93 (wiring).
+- `systems/OmniDrift.js` (service, saved 'omni:drift:v1'), `ui/OmniDriftPanel.js` (movable Lens panel), ribbon Lens button, `Omni Drift ...` commands.
+- `systems/OmniSense.js`: tiles take their colour from the lens (`_tileColor`) and `recolor()` updates them without a rebuild on `omni:drift-changed`.
+- Design: Project doc `OMNIDRIFT_CROSS_ANALYSIS.md`. Still to build: D3 drifter and ribbon trail, D4 gates and node types in 3D, D5 dive and surface, D6 guided ride.
+
+## V315 — OmniCore C1 + C2: a cube for every ribbon button (2026-12-13)
+- `utils/OmniCoreModel.js` (pure): the form table (11 forms, 7 drawable by Morph today, meanings given by the owner), settings, cores from the ribbon list, scope, layouts (grid, line, ring). Test 94 (7 tests), test 95 (wiring).
+- `systems/OmniCores.js`: cubes in front of the camera, symbol in the middle or on every face, label below, grow-in, tap to press, lit state follows the ribbon. A cube never calls its button: it asks the ribbon through `omni:ribbon-press`; the ribbon answers `omni:ribbon-list` with its items (`OmniRibbon.itemList()`).
+- Ribbon **Cores** button, `Omni Core show|hide|set|press|list|forms|info`, settings saved in 'omni:cores:v1'.
+- Next: C3 new forms in Morph (torus, cone, star(n), vector with sub-vectors), C4 layout views of a whole ribbon, C5 spatial twins for panels.

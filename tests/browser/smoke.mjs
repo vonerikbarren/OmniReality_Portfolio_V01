@@ -5,7 +5,7 @@ export default async function smoke (pg, errs) {
   const pre = []; const pcheck = (name, ok, detail = '') => pre.push({ name, ok: !!ok, detail: String(detail).slice(0, 220) })
   const look = await pg.evaluate(() => { const cs = getComputedStyle(document.getElementById('omni-boot')); return { bg: cs.getPropertyValue('--boot-bg').trim(), ink: cs.getPropertyValue('--boot-ink').trim(), overall: cs.getPropertyValue('--boot-overall').trim(), ver: document.getElementById('boot-version')?.textContent, gear: !!document.getElementById('omni-gear'), cap: document.getElementById('boot-caption')?.textContent || '' } })
   pcheck('opening screen: light by default (white, black ink, 68 percent)', look.bg === '#ffffff' && look.ink === '#000000' && look.overall === '0.68', JSON.stringify(look))
-  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V313' && look.gear, JSON.stringify(look))
+  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V315' && look.gear, JSON.stringify(look))
   pcheck('opening screen: a space is named', /space/i.test(look.cap), look.cap)
   await pg.click('#omni-gear'); await pg.selectOption('#og-bar', 'rainbow'); await pg.waitForTimeout(300)
   pcheck('gear: rainbow bar applies at once and is saved', await pg.evaluate(() => document.getElementById('boot-progress-bar').classList.contains('is-rainbow') && JSON.parse(localStorage.getItem('omni:gate-v1')).bar === 'rainbow'))
@@ -355,6 +355,62 @@ export default async function smoke (pg, errs) {
         const sv = OS.setView('top', { animate: false }); check('top view set', sv.ok); const cam2 = SERVICES.lineup?.context?.camera; const d = new (await import('three')).Vector3(); cam2.getWorldDirection(d)
         check('top view looks straight down', d.y < -0.95, d.toArray().join()); check('orbit controls on after the view', SERVICES.orbit?.controls?.enabled === true)
         OS.close() } }
+    // V315: OmniCore: every ribbon button has a cube in space
+    { const CO = SERVICES.cores; check('cores service exists', !!CO)
+      if (CO) { const T3 = await import('three'); let rl = null; window.dispatchEvent(new CustomEvent('omni:ribbon-list', { detail: { reply: (r) => { rl = r } } })); check('the ribbon lists its buttons', !!rl && rl.items.length > 100, rl && rl.items.length)
+        await ok('forms table', 'Omni Core forms', '7 of 11'); await ok('no cubes yet', 'Omni Core list', 'no cubes')
+        const inTab = rl.items.filter(i => i.tab === rl.activeTab).length; await ok('show the open tab', 'Omni Core show', 'cube(s) shown'); await wait(2500)
+        const gr = () => SERVICES.lineup?.context?.scene?.getObjectByName('omni-cores') ?? CO.ctx.scene.getObjectByName('omni-cores')
+        check('one cube for each button of the open tab', !!gr() && gr().children.length === inTab && CO.list().length === inTab, (gr() && gr().children.length) + ' vs ' + inTab)
+        for (let i = 0; i < 40; i++) CO.update(0.1)   // the test machine draws a few frames a second, so step the grow-in by hand
+        check('the cubes have grown to full size', gr().children.every(h => Math.abs(h.scale.x - 1) < 0.02), gr().children[0].scale.x)
+        check('every cube is in front of the camera', gr().children.every(h => { const v = h.getWorldPosition(new T3.Vector3()).project(CO.ctx.camera); return v.z < 1 && Math.abs(v.x) <= 1.05 && Math.abs(v.y) <= 1.05 }), 'off screen')
+        await ok('all buttons as a ring, symbol on every face', 'Omni Core show scope(all) layout(ring) symbol(all)', 'cube(s) shown'); await wait(500); const nAll = gr().children.length; check('a cube for every ribbon button', nAll === rl.items.length || (nAll === 200 && rl.items.length > 200), nAll + ' vs ' + rl.items.length)
+        await ok('a group', 'Omni Core show scope(group:Chronos) layout(line) symbol(middle)', 'cube'); await bad('an empty scope is refused', 'Omni Core show scope(group:nothing-like-this)')
+        await ok('tab scope by id', 'Omni Core show scope(tab:home)', 'cube'); await ok('info', 'Omni Core info', '7 of 11 forms')
+        await bad('press an unknown button', 'Omni Core press id(no-such-button)')
+        // a tap on a cube presses its button: the cube of the Cores button itself turns the cubes off
+        await ok('show the tab that holds the Cores button', 'Omni Core show scope(all) layout(grid) symbol(middle)', 'cube'); await wait(2500)
+        const holder = gr().children.find(h => h.userData.core.id === 'cores-toggle'); check('the Cores button has a cube', !!holder)
+        if (holder) { const el = CO.ctx.renderer.domElement; const r = el.getBoundingClientRect(); const v = holder.getWorldPosition(new T3.Vector3()).project(CO.ctx.camera); const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height
+          check('the cube is on screen', v.x > -1 && v.x < 1 && v.y > -1 && v.y < 1, v.x + ',' + v.y)
+          el.setPointerCapture = () => {}; el.releasePointerCapture = () => {}   // synthetic pointers are not active pointers, so the orbit controls cannot capture them
+          el.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, pointerId: 3, pointerType: 'touch', isPrimary: true, bubbles: true })); el.dispatchEvent(new PointerEvent('pointerup', { clientX: x, clientY: y, pointerId: 3, pointerType: 'touch', isPrimary: true, bubbles: true })); await wait(300); delete el.setPointerCapture; delete el.releasePointerCapture
+          check('tapping the cube pressed its button (the cubes went away)', CO.isOn() === false && !gr(), 'on=' + CO.isOn()) }
+        await ok('press by command shows them again', 'Omni Core press id(cores-toggle)', 'Pressed'); await wait(300); check('the button toggled the cubes on', CO.isOn() === true)
+        const rb = document.querySelector('.orb-btn[data-btn="cores-toggle"]'); check('the ribbon has a Cores button', !!rb); rb && rb.click(); await wait(300); check('the ribbon button toggles them off', CO.isOn() === false)
+        await ok('set a layout while hidden', 'Omni Core set layout(ring) symbol(all)', 'ring'); const saved = JSON.parse(localStorage.getItem('omni:cores:v1') || '{}'); await wait(500); check('settings are saved', JSON.parse(localStorage.getItem('omni:cores:v1') || '{}').layout === 'ring')
+        await ok('reset the look', 'Omni Core set layout(grid) symbol(middle) scope(tab)'); check('nothing left in the scene', !gr()) } }
+    // V314: OmniDrift: lenses over the OmniSense plane (Truth, SWOT, Perspective), the trail, the Lens panel
+    { const DR = SERVICES.drift, OS = SERVICES.omnisense; check('drift service exists', !!DR && !!OS)
+      if (DR && OS) { const T3 = await import('three'); const keys = OS.rooms().map(r => r.key); OS.open(); await wait(400)
+        const white = new T3.Color(0xffffff); const isSel = (k) => k === (SERVICES.voxel?.selected ?? OS.get().picked); const want = (hex, k) => { const c = new T3.Color(hex); if (isSel(k)) c.lerp(white, 0.45); return c.getHex() }; const plain = (k) => (isSel(k) ? 0xffd36b : base)
+        const tileHex = (k) => { const i = OS._inst.userData.keys.indexOf(k); const c = new T3.Color(); OS._inst.getColorAt(i, c); return c.getHex() }
+        check('two rooms to work with', keys.length >= 2, keys.join('|')); const [ka, kb] = keys; DR.reset(); await wait(100); const base = tileHex(ka); await wait(100)
+        await ok('lens off by default', 'Omni Drift info', 'Lens Off'); check('tiles look as before with no lens', tileHex(ka) === plain(ka))
+        await ok('mark a room true', 'Omni Drift room room(' + ka + ') truth(true) swot(S)'); await ok('mark another threat', 'Omni Drift room room(' + kb + ') swot(T)')
+        await ok('truth lens', 'Omni Drift lens name(truth)', 'Lens Truth'); await wait(150); check('the true room is green', tileHex(ka) === want(0x4cd964, ka), tileHex(ka).toString(16)); check('the other room is undefined grey (it was marked)', tileHex(kb) === want(0x7a7f8f, kb), tileHex(kb).toString(16))
+        await ok('swot lens', 'Omni Drift lens name(swot)'); await wait(150); check('strength is green, threat is red', tileHex(ka) === want(0x3fd17a, ka) && tileHex(kb) === want(0xff4d6a, kb), tileHex(ka).toString(16) + ' ' + tileHex(kb).toString(16))
+        await ok('dim off keeps the rest as is', 'Omni Drift room room(' + kb + ') swot(none)'); await ok('dim off', 'Omni Drift lens name(swot) dim(off)'); await wait(150); check('an unmarked room is left alone with dim off', tileHex(kb) === plain(kb), tileHex(kb).toString(16)); await ok('dim on', 'Omni Drift lens name(swot) dim(on)'); await wait(150); check('and darkened with dim on', tileHex(kb) === want(0x2d3342, kb), tileHex(kb).toString(16))
+        await bad('a bad lens is refused', 'Omni Drift lens name(rainbow)'); await bad('a bad swot is refused', 'Omni Drift room room(' + ka + ') swot(Q)'); await bad('an unknown actor is refused', 'Omni Drift view actor(nobody)')
+        // perspective: two actors, Link and Kafei; Kafei is in room kb at hour 5 and meets Link in ka at hour 30
+        await ok('Link', 'Omni Drift actor name(Link)'); await ok('Kafei', 'Omni Drift actor name(Kafei)'); await ok('Link event', 'Omni Drift event actor(Link) room(' + ka + ') hour(30) text(meets Kafei)'); await ok('Kafei alone', 'Omni Drift event actor(Kafei) room(' + kb + ') hour(5) text(hides)'); await ok('Kafei meets Link', 'Omni Drift event actor(Kafei) room(' + ka + ') hour(30) text(meets Link)')
+        await ok('read Kafei as seen by Link at hour 6', 'Omni Drift view actor(Kafei) observer(Link) hour(6)'); await ok('perspective lens', 'Omni Drift lens name(perspective)'); await wait(150)
+        check('at hour 6 the lonely room of Kafei is UNSEEN to Link and the meeting is still FUTURE', tileHex(kb) === want(0x9b6bff, kb) && tileHex(ka) === want(0x4a5370, ka), tileHex(kb).toString(16) + ' ' + tileHex(ka).toString(16))
+        await ok('hour 40', 'Omni Drift view hour(40)'); await wait(150); check('what Link never saw is UNSEEN, the shared meeting is NOW', tileHex(kb) === want(0x9b6bff, kb) && tileHex(ka) === want(0xffd36b, ka), tileHex(kb).toString(16) + ' ' + tileHex(ka).toString(16))
+        await ok('no observer', 'Omni Drift view observer(none)'); await wait(150); check('with nobody observing, the lonely room is PAST', tileHex(kb) === want(0x5aa9ff, kb), tileHex(kb).toString(16))
+        // trail and gates
+        await ok('gate', 'Omni Drift room room(' + kb + ') requires(' + ka + ')'); await bad('locked room is refused', 'Omni Drift acquire room(' + kb + ')'); await ok('acquire first', 'Omni Drift acquire room(' + ka + ')'); await ok('then the gate opens', 'Omni Drift acquire room(' + kb + ')', 'Acquired'); await ok('trail text', 'Omni Drift trail', '2.')
+        await ok('undo', 'Omni Drift undo'); check('trail shortened', DR.get().trail.length === 1)
+        // saved and restored
+        DR._flush(); const raw = JSON.parse(localStorage.getItem('omni:drift:v1')); check('the state is saved in this browser', raw.actors.length === 2 && raw.events.length === 3 && raw.lens === 'perspective')
+        localStorage.setItem('omni:drift:v1', '{bad'); DR._s = (await import('/utils/OmniDriftModel.js')).emptyDrift(); check('a bad stored value is not trusted', DR.get().lens === 'off')
+        // the panel
+        await ok('open the lens panel', 'Omni Drift panel', 'open'); await wait(200); const pn = document.getElementById('omni-drift-panel'); check('the lens panel is there', !!pn && pn.querySelectorAll('[data-testid="odp-lenses"] button').length === 4)
+        const hd = document.querySelector('[data-testid="odp-handle"]'); const r0 = pn.getBoundingClientRect(); const hr = hd.getBoundingClientRect(); const pe = (t, x, y) => hd.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, isPrimary: true, button: 0 })); pe('pointerdown', hr.left + 20, hr.top + 8); pe('pointermove', hr.left + 120, hr.top + 68); pe('pointerup', hr.left + 120, hr.top + 68); await wait(150)
+        const r1 = pn.getBoundingClientRect(); check('the lens panel moves like the others', Math.abs(r1.left - r0.left) > 60, (r1.left - r0.left) + ',' + (r1.top - r0.top))
+        pn.querySelectorAll('[data-testid="odp-lenses"] button')[1].click(); await wait(150); check('a lens button in the panel switches the lens', DR.lens() === 'truth'); await ok('close the panel', 'Omni Drift panel close(on)'); await wait(100); check('panel closed', !document.getElementById('omni-drift-panel'))
+        await ok('reset', 'Omni Drift reset'); await wait(150); check('tiles look as before after reset', tileHex(ka) === plain(ka)); OS.close() } }
     // V293: the Warp: an object breaks into tiles and leaves, then comes back; the tiles live in the scene only while it runs
     { const W = SERVICES.warp; check('warp service exists', !!W)
       if (W) { await ok('make a node to warp', 'Omni MultiVideo create id(wp1) width(3)'); await wait(300); await ok('give it a clip', 'Omni MultiVideo clip id(wp1) name(W) length(4)'); SERVICES.multivideo.seek('wp1', 1); await wait(200); const mesh = SERVICES.multivideo.omniNode.getMeshById('wp1'); const scene = SERVICES.lineup.context.scene; W.set({ dur: 1.0, tiles: 60, particles: 20 })

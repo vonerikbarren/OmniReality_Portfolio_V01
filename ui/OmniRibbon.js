@@ -205,6 +205,8 @@ function buildTabs () {
           b('data-node', '\u25a4', 'Data', '—', 'Puts a small table of data in the scene where you are aiming, starting with a sample you can replace by pasting a CSV in the Inspector. Shown as bars, points or a table sheet.', () => ev('omni:data-create', { sample: 'demo', select: true }), { name: 'Data' }),
           b('stack-toggle', '\u2630', 'Stack', '\u2014', 'Stack mode. While it is on, every node you create lands on top of the selected node and becomes the selected one, so you can keep adding. Tap again to turn it off.', () => ev('omni:stack-mode', {}), { name: 'Stack mode' }),
           b('layers-panel', '\u2637', 'Layers', '\u2014', 'Opens the OmniLayerPanel: every stack of nodes (layers, top first) and the nodes of every Time tunnel, in one movable panel.', () => ev('omni:layers-panel', {}), { name: 'OmniLayerPanel' }),
+          b('drift-lens', '\u2316', 'Lens', '\u2014', 'Opens the Lens panel for the OmniSense plane: Truth, SWOT or Perspective (read one actor\'s own timeline, as seen by another), mark rooms and collect them on a trail.', () => ev('omni:drift-panel', {}), { name: 'OmniDrift lens' }),
+          b('cores-toggle', '\u25A3', 'Cores', '\u2014', 'Shows a cube for every button of the open ribbon tab, in the space in front of you. Tap a cube to do what its button does. Omni Core ... has the options (symbol in the middle or on every face, line / grid / ring).', () => ev('omni:cores-toggle', {}), { name: 'OmniCores' }),
           b('collide-toggle', '\u25a2', 'Collide', '\u2014', 'Turns camera collision on or off. On: walls, glass and floors of solid containers stop the camera (doors let it through). Off: you fly straight through. The choice is remembered in this browser.', () => ev('omni:collision-toggle', {}), { name: 'Camera collision' }),
           b('stored-reality-node', '▣', 'Stored reality', '—', 'Makes a StoredRealityNode: a whole course kept inside one small box. With nodes inside it or selected, Store keeps them in the box; Expand lays them out again. Many nodes cost one mesh while stored.', () => ev('omni:stored-reality-node-create', { select: true }), { name: 'New stored reality node' }),
           b('flash-node', '▥', 'Flashcards', '—', 'Makes a Flashcards node: a deck of cards in one node. Each side can hold text, a picture and a sound. Edit the cards, then Study: flip, got it, again.', () => ev('omni:flash-node-create', { select: true }), { name: 'New flashcards node' }),
@@ -659,6 +661,9 @@ export default class OmniRibbon {
       if (this._open && !el.contains(e.target)) this._closeOverlay()
     }, true)
     this._on(window, 'keydown', (e) => { if (e.key === 'Escape' && this._open) this._closeOverlay() })
+    // V315 (OmniCore): the spatial cubes ask for this list and press buttons through these two events, so a cube and its button always run the same action
+    this._on(window, 'omni:ribbon-list', (e) => { try { e.detail?.reply?.(this.itemList()) } catch (_) { /* a bad reply callback must not break the ribbon */ } })
+    this._on(window, 'omni:ribbon-press', (e) => { const d = e.detail ?? {}; const entry = this._btns.get(`${d.tab}/${d.id}`); let ok = false; if (entry?.el) { this._onButton(entry.el); this._refresh(); ok = true } try { d.reply?.({ ok }) } catch (_) { /* ignore */ } })
 
     const st = this.state
     const on = (name, fn) => this._on(window, name, (e) => { fn(e.detail ?? {}); this._refresh() })
@@ -706,6 +711,13 @@ export default class OmniRibbon {
     if (!entry) return
     try { entry.def.run(this.state) } catch (err) { console.warn('⟐Ribbon — action failed:', entry.def.id, err) }
     if (this.isOverlay() && this._open) this._closeOverlay()
+  }
+
+  /** V315: every button with where it lives, for the OmniCore cubes (read only: label, symbol, tip, whether it is lit) */
+  itemList () {
+    const items = []
+    for (const t of this._tabs) for (const g of t.groups) for (const def of g.btns) items.push({ tab: t.id, tabLabel: t.label, group: g.caption ?? '', id: def.id, label: def.label, icon: def.icon, desc: def.desc, pressed: def.pressed ? !!def.pressed(this.state) : false })
+    return { items, activeTab: this._s.tab }
   }
 
   /** Click a ribbon button by tab + id (tests / tooling). */
