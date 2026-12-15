@@ -5,7 +5,7 @@ export default async function smoke (pg, errs) {
   const pre = []; const pcheck = (name, ok, detail = '') => pre.push({ name, ok: !!ok, detail: String(detail).slice(0, 220) })
   const look = await pg.evaluate(() => { const cs = getComputedStyle(document.getElementById('omni-boot')); return { bg: cs.getPropertyValue('--boot-bg').trim(), ink: cs.getPropertyValue('--boot-ink').trim(), overall: cs.getPropertyValue('--boot-overall').trim(), ver: document.getElementById('boot-version')?.textContent, gear: !!document.getElementById('omni-gear'), cap: document.getElementById('boot-caption')?.textContent || '' } })
   pcheck('opening screen: light by default (white, black ink, 68 percent)', look.bg === '#ffffff' && look.ink === '#000000' && look.overall === '0.68', JSON.stringify(look))
-  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V315' && look.gear, JSON.stringify(look))
+  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V317' && look.gear, JSON.stringify(look))
   pcheck('opening screen: a space is named', /space/i.test(look.cap), look.cap)
   await pg.click('#omni-gear'); await pg.selectOption('#og-bar', 'rainbow'); await pg.waitForTimeout(300)
   pcheck('gear: rainbow bar applies at once and is saved', await pg.evaluate(() => document.getElementById('boot-progress-bar').classList.contains('is-rainbow') && JSON.parse(localStorage.getItem('omni:gate-v1')).bar === 'rainbow'))
@@ -355,6 +355,76 @@ export default async function smoke (pg, errs) {
         const sv = OS.setView('top', { animate: false }); check('top view set', sv.ok); const cam2 = SERVICES.lineup?.context?.camera; const d = new (await import('three')).Vector3(); cam2.getWorldDirection(d)
         check('top view looks straight down', d.y < -0.95, d.toArray().join()); check('orbit controls on after the view', SERVICES.orbit?.controls?.enabled === true)
         OS.close() } }
+    // V317: the Cues panel, the OrbitTunnels on/off button, and cues in the scene file
+    { const CU = SERVICES.cues; const OT = SERVICES.orbitTunnels; const btnBy = (root, text) => [...root.querySelectorAll('button')].find(b => b.textContent === text)
+      check('v317 services', !!CU && !!OT)
+      if (CU && OT) {
+        // OrbitTunnels on / off
+        await ok('hide both tunnels', 'Omni OrbitTunnel hide', 'Both OrbitTunnels hidden'); check('both are hidden', OT.get('horizontal').visible === false && OT.get('vertical').visible === false && OT.anyVisible() === false)
+        await ok('show only the vertical one', 'Omni OrbitTunnel show tunnel(vertical)', 'vertical'); check('only vertical shown', OT.get('horizontal').visible === false && OT.get('vertical').visible === true)
+        await ok('show both', 'Omni OrbitTunnel show', 'Both OrbitTunnels shown'); check('both shown', OT.get('horizontal').visible && OT.get('vertical').visible)
+        await ok('the ribbon button toggles (press by id)', 'Omni Core press id(orbit-tunnels-visible)', 'Pressed'); await wait(300); check('one tap hid both', OT.anyVisible() === false); await run('Omni Core press id(orbit-tunnels-visible)'); await wait(300); check('another tap showed both', OT.get('horizontal').visible && OT.get('vertical').visible)
+        let rl = null; window.dispatchEvent(new CustomEvent('omni:ribbon-list', { detail: { reply: (r) => { rl = r } } })); check('both new ribbon buttons exist', !!rl && rl.items.some(i => i.id === 'orbit-tunnels-visible') && rl.items.some(i => i.id === 'cues-panel'))
+        // the panel
+        await run('Omni Draw node(box) id(p1) pos(0, 80, 0)'); await run('Omni Node select id(p1)'); await wait(200)
+        await ok('open the panel by command', 'Omni Cue panel', 'open'); let P = document.getElementById('omni-cues-panel'); check('the Cues panel is on screen', !!P && P.getBoundingClientRect().width > 100)
+        if (P) {
+          check('it says there is no clock yet', /No clock/.test(P.querySelector('[data-testid=ocp-clock]').textContent), P.querySelector('[data-testid=ocp-clock]').textContent)
+          check('the empty list explains itself', /No cues yet/.test(P.querySelector('[data-testid=ocp-list]').textContent)); btnBy(P, 'Show selected here').click(); check('no clock: refused with a reason', /no clock/i.test(P.querySelector('[data-testid=ocp-msg]').textContent) && CU.list().length === 0, P.querySelector('[data-testid=ocp-msg]').textContent)
+          btnBy(P, 'Preview off').click(); await wait(100); P = document.getElementById('omni-cues-panel'); check('preview is on from the panel', CU.state().source === 'preview'); CU.seek(7); CU.update(0.1); P = document.getElementById('omni-cues-panel')
+          btnBy(P, 'Show selected here').click(); await wait(100); P = document.getElementById('omni-cues-panel'); const l1 = CU.list(); check('one tap added a show cue for the selected node at the clock', l1.length === 1 && l1[0].action === 'show' && l1[0].what === 'p1' && Math.abs(l1[0].t - 7) < 0.5, JSON.stringify(l1))
+          check('the list shows it', /p1/.test(P.querySelector('[data-testid=ocp-list]').textContent))
+          CU.seek(0); check('the node is hidden before its cue', CU.omniNode.getMeshById('p1').visible === false); CU.seek(8); check('and shown after', CU.omniNode.getMeshById('p1').visible === true)
+          const cid = l1[0].id; const r1 = P.querySelector('[data-testid=ocp-cue-' + cid + ']'); btnBy(r1, '+').click(); await wait(80); check('the + nudge moves it half a second later', Math.abs(CU.list()[0].t - (l1[0].t + 0.5)) < 0.01, CU.list()[0].t)
+          P = document.getElementById('omni-cues-panel'); const cu2 = P.querySelector('[data-testid=ocp-custom]'); const ins = cu2.querySelectorAll('input'); const selKind = cu2.querySelector('select')
+          selKind.value = 'hide'; ins[0].value = 'p1'; ins[1].value = '0:12'; btnBy(cu2, '+ Add').click(); await wait(80); check('a typed cue is added', CU.list().some(c => c.action === 'hide' && Math.abs(c.t - 12) < 0.01), JSON.stringify(CU.list()))
+          P = document.getElementById('omni-cues-panel'); const cu3 = P.querySelector('[data-testid=ocp-custom]'); cu3.querySelector('select').value = 'command'; const i3 = cu3.querySelectorAll('input'); i3[0].value = 'Omni Node delete id(p1)'; i3[1].value = '2'; btnBy(cu3, '+ Add').click(); await wait(80)
+          check('an unsafe command is refused in the panel', /can only run/.test(document.getElementById('omni-cues-panel').querySelector('[data-testid=ocp-msg]').textContent) && !CU.list().some(c => c.action === 'command'), document.getElementById('omni-cues-panel').querySelector('[data-testid=ocp-msg]').textContent)
+          P = document.getElementById('omni-cues-panel'); const g = P.querySelector('[data-testid=ocp-grid]').querySelectorAll('input'); g[0].value = '120'; g[1].value = '0.5'; g[2].value = '4'; btnBy(P.querySelector('[data-testid=ocp-grid]'), 'Set').click(); await wait(100)
+          check('the grid is set from the panel', CU.state().bpm === 120 && CU.state().offset === 0.5 && CU.state().beatsPerBar === 4, JSON.stringify(CU.state()))
+          P = document.getElementById('omni-cues-panel'); btnBy(P.querySelector('[data-testid=ocp-grid]'), 'Tap').click(); check('a tap is counted', /tap 1/.test(P.querySelector('[data-testid=ocp-grid]').textContent), P.querySelector('[data-testid=ocp-grid]').textContent); btnBy(P.querySelector('[data-testid=ocp-grid]'), 'Reset taps').click()
+          // cues travel in the scene file
+          const sf = SERVICES.scenefile; const txt = sf.exportText({ name: 'cues' }); const fj = JSON.parse(txt); check('the scene file carries the cue track', fj.extras?.cues?.cues?.length === CU.list().length && fj.extras.cues.bpm === 120, Object.keys(fj.extras || {}).join())
+          const chk = sf.check(txt, { mode: 'merge' }); check('reading the file gives the cues back', chk.ok && chk.extras?.cues?.cues?.length === CU.list().length, JSON.stringify(chk.extras?.cues?.cues?.length))
+          const before = CU.list().length; CU.clear(); check('cleared', CU.list().length === 0); CU.loadTrack(fj.extras.cues, 'replace'); check('loadTrack puts them back', CU.list().length === before && CU.state().bpm === 120); CU.loadTrack(fj.extras.cues, 'merge'); check('a merge adds them again with new ids', CU.list().length === before * 2 && new Set(CU.get().cues.map(c => c.id)).size === before * 2, CU.list().length)
+          P = document.getElementById('omni-cues-panel'); const clr = btnBy(P, 'Clear all'); clr.click(); check('clear asks twice', CU.list().length > 0 && /Sure/.test(clr.textContent)); clr.click(); await wait(100); check('the second tap clears', CU.list().length === 0)
+          // movable like the others
+          P = document.getElementById('omni-cues-panel'); const hd = P.querySelector('[data-testid=ocp-handle]'); const b0 = P.getBoundingClientRect(); hd.dispatchEvent(new PointerEvent('pointerdown', { clientX: b0.left + 20, clientY: b0.top + 10, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true })); hd.dispatchEvent(new PointerEvent('pointermove', { clientX: b0.left + 80, clientY: b0.top + 70, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true })); hd.dispatchEvent(new PointerEvent('pointerup', { clientX: b0.left + 80, clientY: b0.top + 70, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true })); await wait(100)
+          const b1 = document.getElementById('omni-cues-panel').getBoundingClientRect(); check('the panel can be dragged by its title bar', Math.abs(b1.left - b0.left) > 20 || Math.abs(b1.top - b0.top) > 20, b0.left + ',' + b0.top + ' -> ' + b1.left + ',' + b1.top)
+        }
+        await ok('close the panel by command', 'Omni Cue panel', 'closed'); check('the panel is gone', !document.getElementById('omni-cues-panel')); await ok('preview off', 'Omni Cue preview off', 'Preview off') } }
+    // V316: the cue track of the master Expression (the wallpaper video is the clock)
+    { const CU = SERVICES.cues; check('cue service exists', !!CU); check('the wallpaper exposes its video as a clock', typeof SERVICES.wallpaper?.videoState === 'function' && SERVICES.wallpaper.videoState().has === false)
+      if (CU) { const mesh = (id) => CU.omniNode.getMeshById(id)
+        await ok('no cues yet', 'Omni Cue list', 'no cues yet'); await run('Omni Draw node(box) id(q1) pos(0, 70, 0)'); await run('Omni Draw node(box) id(q2) pos(3, 70, 0)'); check('the test nodes exist', !!mesh('q1') && !!mesh('q2'))
+        await ok('info with no clock', 'Omni Cue info', 'clock: none'); await ok('preview on', 'Omni Cue preview on duration(20)', 'Preview on')
+        await ok('a show cue', 'Omni Cue add at(5) show(q1) name(Hello)', 'show q1'); await ok('a hide cue (minutes)', 'Omni Cue add at(0:12) hide(q1)', '0:12'); await ok('a command cue', 'Omni Cue add at(3) run(Omni Core show scope(tab:home))', 'command')
+        await ok('seek to the start', 'Omni Cue seek at(0)', '0:00'); check('q1 is hidden until its cue', mesh('q1').visible === false); check('q2, which no cue names, is untouched', mesh('q2').visible === true)
+        await ok('seek past the show cue', 'Omni Cue seek at(6)', '0:06'); check('q1 has appeared', mesh('q1').visible === true); await ok('seek past the hide cue', 'Omni Cue seek at(13)', '0:13'); check('q1 has gone again', mesh('q1').visible === false)
+        await ok('list shows the cues in time order', 'Omni Cue list', 'Hello'); const ls = (await run('Omni Cue list')).output.split('\n'); check('three cues, in time order', ls.length === 3 && ls[0].startsWith('c3') && ls[2].startsWith('c2'), ls.join(' | '))
+        // run the clock by hand across the command cue
+        await ok('seek before the command cue', 'Omni Cue seek at(2.9)', '0:02'); CU.play(); for (let i = 0; i < 6; i++) CU.update(0.05); await wait(400)
+        check('the command cue ran as the clock crossed it', SERVICES.cores?.isOn() === true, 'cores on=' + SERVICES.cores?.isOn()); await run('Omni Core hide'); CU.pause()
+        CU.seek(0); CU.seek(10); for (let i = 0; i < 4; i++) CU.update(0.05); await wait(200); check('a jump runs no command', SERVICES.cores?.isOn() === false)
+        // the beat grid is only a snap and a display
+        await ok('set the grid', 'Omni Cue bpm value(120) offset(0.5) bars(4)', 'Grid: 120'); await ok('a cue by bar and beat', 'Omni Cue add at(bar 2 beat 3) show(q2)', '0:03.5'); await ok('snap to the beat', 'Omni Cue add at(7.3) hide(q2) snap(true)', '0:07.5')
+        await ok('grid off', 'Omni Cue bpm value(0)', 'Grid off'); await bad('a bar with no grid is refused', 'Omni Cue add at(bar 2) show(q2)'); await ok('grid back on', 'Omni Cue bpm value(120) offset(0.5)', 'Grid: 120')
+        await ok('one tap', 'Omni Cue tap', 'Tap 1'); await ok('taps start over', 'Omni Cue tap reset', 'cleared')
+        // refusals
+        await bad('no target is refused', 'Omni Cue add at(5)'); await bad('an unsafe command is refused', 'Omni Cue add at(5) run(Omni Node delete id(q1) confirm)'); await bad('a file command is refused', 'Omni Cue add at(5) run(Omni File rm x)'); await bad('no time is refused', 'Omni Cue add show(q1)')
+        await bad('an unknown cue', 'Omni Cue remove id(zzz)'); await bad('clear needs confirm', 'Omni Cue clear'); check('and nothing was cleared', CU.list().length === 5, CU.list().length)
+        // off, on, export, import
+        await ok('turn the track off', 'Omni Cue enable off', 'off'); CU.update(0.1); CU.update(0.1); check('off puts the nodes back as they were', mesh('q1').visible === true && mesh('q2').visible === true); await ok('turn it on', 'Omni Cue enable on', 'on')
+        const json = (await run('Omni Cue export')).output; check('the track exports as JSON', JSON.parse(json).cues.length === 5); await ok('remove a cue', 'Omni Cue remove id(c1)', 'removed'); check('four cues', CU.list().length === 4); check('import it back', CU.importJson(json).ok === true); check('five cues again', CU.list().length === 5)
+        await bad('a bad import changes nothing', 'Omni Cue import text("{nope")'); check('still five', CU.list().length === 5)
+        const saved = JSON.parse(localStorage.getItem('omni:cues:v1') ?? 'null'); await wait(500); const saved2 = JSON.parse(localStorage.getItem('omni:cues:v1') ?? 'null'); check('the track is saved in this browser', (saved2 ?? saved)?.cues?.length === 5, JSON.stringify(saved2)?.slice(0, 60))
+        // the real clock: a video wallpaper
+        await ok('preview off', 'Omni Cue preview off', 'Preview off'); check('no clock again: nothing is held hidden', mesh('q1').visible === true || (CU.update(0.1), mesh('q1').visible === true))
+        window.dispatchEvent(new CustomEvent('omni:wallpaper-settings-set', { detail: { videoUrl: '/tests/browser/fixtures/clip.webm', videoUrlIsObjectUrl: false, videoPlaying: true } })); let vs = null; for (let i = 0; i < 30; i++) { await wait(200); vs = SERVICES.wallpaper.videoState(); if (vs.has && vs.duration > 0) break }
+        check('the wallpaper video is a clock', !!vs && vs.has === true, JSON.stringify(vs))
+        if (vs && vs.has) { for (let i = 0; i < 4; i++) CU.update(0.06); const inf = (await run('Omni Cue info')).output; check('the cue clock follows the video', /clock: video/.test(inf), inf.split('\n')[0]); check('the cue clock time is the video time', Math.abs(CU.state().t - SERVICES.wallpaper.videoState().t) < 0.6, CU.state().t + ' vs ' + SERVICES.wallpaper.videoState().t) }
+        window.dispatchEvent(new CustomEvent('omni:wallpaper-settings-set', { detail: { videoUrl: '' } })); await wait(400); for (let i = 0; i < 4; i++) CU.update(0.06); check('with the video gone the nodes are put back', mesh('q1').visible === true && mesh('q2').visible === true)
+        await ok('clear the track', 'Omni Cue clear confirm', '5 cue(s) removed'); await ok('and it is empty', 'Omni Cue list', 'no cues yet') } }
     // V315: OmniCore: every ribbon button has a cube in space
     { const CO = SERVICES.cores; check('cores service exists', !!CO)
       if (CO) { const T3 = await import('three'); let rl = null; window.dispatchEvent(new CustomEvent('omni:ribbon-list', { detail: { reply: (r) => { rl = r } } })); check('the ribbon lists its buttons', !!rl && rl.items.length > 100, rl && rl.items.length)

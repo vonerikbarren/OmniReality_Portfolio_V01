@@ -54,6 +54,7 @@
 
 import * as THREE from 'three'
 import { loadWallpaper, wallpaperVideoStore } from '../utils/WallpaperStorage.js'
+import { SERVICES } from '../utils/OmniExtraKinds.js'   // V316: the cue track reads the video time
 import { RECT_SHAPE, RECT_ASPECT, normalizeRectSettings, pickRectPatch, boxSize, layoutFaces, faceUVArray } from '../utils/WallpaperRect.js'
 
 // wallpaperVideoStore now has the same 20 slots as the image browser
@@ -217,7 +218,16 @@ export default class WallpaperSphere {
     this._scale = { x: 1, y: 1, z: 1 }
   }
 
+  /** V316: the video wallpaper as a clock for the cue track. has = a video is the wallpaper right now; t and duration are seconds of the video (t wraps when it loops). */
+  videoState () {
+    const v = this._videoEl
+    if (!v || !this._videoActive) return { has: false, t: 0, duration: 0, playing: false, loop: this._videoLoop }
+    const dur = Number.isFinite(v.duration) ? v.duration : 0
+    return { has: true, t: Number.isFinite(v.currentTime) ? v.currentTime : 0, duration: dur, playing: !v.paused && !v.ended, loop: !!v.loop }
+  }
+
   init () {
+    SERVICES.wallpaper = this
     const saved = readWallpaperSettings()
 
     this._shape = saved.shape ?? DEFAULT_SHAPE
@@ -776,6 +786,7 @@ export default class WallpaperSphere {
   onResize () {}
 
   destroy () {
+    if (SERVICES.wallpaper === this) SERVICES.wallpaper = null
     window.removeEventListener('omni:wallpaper-settings-set', this._onSettingsSet)
     window.removeEventListener('omni:wallpaper-spin-direction', this._onSpinDirection)
     this._texture?.dispose()

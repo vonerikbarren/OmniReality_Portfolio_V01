@@ -5,7 +5,8 @@
  *     "lineups":    { version, lineups: { id: { layout, center, spacing, order[] } }, attach: { node: { to, off } } },
  *     "docwindows": [ { id, src, layout, count, center, pages, start, slots[] } ],
  *     "vibration":  [ ...custom vibration programs ],
- *     "timepads":   [ ...OmniTimePad boards (V260) ],  "timeclock": { source, origin, scale }
+ *     "timepads":   [ ...OmniTimePad boards (V260) ],  "timeclock": { source, origin, scale },
+ *     "cues":       { v, enabled, bpm, offset, beatsPerBar, cues[] }   (the cue track of the master Expression, V317)
  *   }
  *
  * Semantics skins need nothing here: a skin is a PolyNode, and its faces travel inside the node record.
@@ -17,13 +18,14 @@ import * as WM from './OmniDocWindowModel.js'
 import { sanitizeProgram, PRESETS } from './OmniVibrationModel.js'
 import * as PADM from './OmniTimePadModel.js'
 import { sanitizeClock } from './OmniTimeClock.js'
+import * as CM from './OmniCueModel.js'
 
 export const MAX_PROGRAMS = 64
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
 const clone = (v) => JSON.parse(JSON.stringify(v))
 
 /** What to write into the file. Inputs are the live module snapshots (any may be missing). */
-export function buildExtras ({ lineups = null, docwindows = null, vibration = null, timepads = null, timeclock = null } = {}) {
+export function buildExtras ({ lineups = null, docwindows = null, vibration = null, timepads = null, timeclock = null, cues = null } = {}) {
   const out = {}
   const ls = lineups ? LM.sanitizeState(lineups) : null
   if (ls && (Object.keys(ls.lineups).length || Object.keys(ls.attach).length)) out.lineups = ls
@@ -33,6 +35,7 @@ export function buildExtras ({ lineups = null, docwindows = null, vibration = nu
   if (vs.length) out.vibration = vs
   const tp = PADM.sanitizePads(timepads); if (tp.length) out.timepads = tp
   const tc = timeclock ? sanitizeClock(timeclock) : null; if (tc && tc.source !== 'real') out.timeclock = tc
+  const ct = cues ? CM.sanitizeTrack(cues) : null; if (ct && ct.cues.length) out.cues = ct
   return out
 }
 
@@ -96,6 +99,11 @@ export function readExtras (raw, { ids = [], remap = {}, takenLineups = [], take
     if (list.length) extras.timepads = list
   }
   if (raw.timeclock != null) { const c = sanitizeClock(raw.timeclock); if (c.source !== 'real') extras.timeclock = c }
+  if (raw.cues != null) {
+    const r = CM.remapTargets(raw.cues, remap, live)
+    if (r.dropped) warnings.push(r.dropped + ' cue target(s) skipped (the node is not in the file).')
+    if (r.track.cues.length) extras.cues = r.track
+  }
   return { extras, warnings }
 }
 
@@ -107,5 +115,6 @@ export function describeExtras (e) {
   const nv = (e.vibration ?? []).length; if (nv) bits.push(nv + ' vibration program' + (nv === 1 ? '' : 's'))
   const np = (e.timepads ?? []).length; if (np) bits.push(np + ' time pad' + (np === 1 ? '' : 's'))
   if (e.timeclock) bits.push('scene time clock')
+  const nc = (e.cues?.cues ?? []).length; if (nc) bits.push(nc + ' cue' + (nc === 1 ? '' : 's'))
   return bits.join(', ')
 }

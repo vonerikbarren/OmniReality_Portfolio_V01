@@ -3898,6 +3898,22 @@ Verified: node --check on every .js, jsdom suite `v170_test` (single instances, 
 - `systems/OmniSense.js`: tiles take their colour from the lens (`_tileColor`) and `recolor()` updates them without a rebuild on `omni:drift-changed`.
 - Design: Project doc `OMNIDRIFT_CROSS_ANALYSIS.md`. Still to build: D3 drifter and ribbon trail, D4 gates and node types in 3D, D5 dive and surface, D6 guided ride.
 
+## V317 - Cues panel, OrbitTunnels on/off, cues in the scene file (2026-12-14)
+Fine-tuning batch on top of V316.
+- **Cues panel** (`ui/OmniCuesPanel.js`, ribbon Cues button, `Omni Cue panel`): clock row with preview playhead and scrub, "Show / Hide selected here" at the clock time, custom add, list with nudge / move to clock / remove, bpm grid with tap tempo, track on/off, clear (tap twice). Movable, createElement only. The runtime gained `togglePanel()` and `selectedId()`.
+- **OrbitTunnels on/off:** `setAllVisible` / `anyVisible` in `systems/OmniOrbitTunnels.js`, event `omni:orbit-tunnels-visible`, ribbon button `orbit-tunnels-visible`, `Omni OrbitTunnel show|hide [tunnel(...)]`. Ribbon is now 154 buttons.
+- **Scene file:** `extras.cues` (`utils/OmniSceneExtras.js`: build / read / describe); `remapTargets` follows merge renames and drops cues for nodes not in the file; `mergeTracks` adds cues with fresh ids; `SERVICES.cues.loadTrack(track, mode)`; `OmniSceneFile` snapshot and import.
+- **Tests:** `tests/98_cue_panel_scene.test.mjs` (8). Smoke block (before V316's): tunnels hide / show / ribbon toggle, panel open, no clock refusal, Show selected here, nudge, typed cue, unsafe command refused, grid, tap, scene file round trip, merge, clear twice, drag, close.
+- **Lesson:** the file-writing tool turned `\u2715` escapes into real characters in `OmniCuesPanel.js`; the emoji test caught it. Check for non-ASCII after writing UI files.
+
+## V316 - Cue track of the master Expression (2026-12-14)
+The default Reality video wallpaper is now a clock for a cue track: show / hide cues for nodes and command cues, in seconds of the video, with a bpm grid that only snaps and displays.
+- **Model:** `utils/OmniCueModel.js` (pure). State is derived from time (`visibilityAt`), so loop, pause and seek are always right; a node whose first cue is show starts hidden; command cues fire once as the clock crosses them (`commandsBetween`, `stepKind`: forward / wrap / seek, a seek fires nothing). A command can only be one of 23 `SAFE_COMMANDS`; one line only. Beat grid: `snapToBeat`, `secondsToBar`, `barToSeconds`, `parseWhen` (seconds, m:ss, bar N beat M).
+- **Runtime:** `systems/OmniCues.js`: clock = the wallpaper video (`SERVICES.wallpaper.videoState()`, new in `modules/WallpaperSphere.js`) or a preview playhead of its own. Nodes a cue names are remembered with how they were and put back exactly (track off, cleared, clock gone); a layer-hidden node stays hidden. Saved in `omni:cues:v1`. Tap tempo reuses `tapTempo` from `utils/OmniDeckMath.js`.
+- **Commands:** `Omni Cue add|remove|move|clear|list|info|enable|bpm|tap|preview|play|pause|seek|export|import` (newest block, above OmniCore). `clear` needs `confirm`.
+- **Tests:** `tests/96_cue_model.test.mjs` (13), `tests/97_cue_wiring.test.mjs` (8; loads the runtime in plain Node with the 3D-object module replaced by a stub, through a loader hook). Smoke block added (before V315): nodes appear and vanish by preview and by a real video wallpaper, command cue fires and a jump does not, bar/beat times, refusals, off / on, export / import, save.
+- **Not built:** Cues lane in the MultiVideo editor, panel, camera-path cues, user-choice paths, scene-file slot. Doc: `docs/user-guide/86_CueTrack.md`.
+
 ## V315 — OmniCore C1 + C2: a cube for every ribbon button (2026-12-13)
 - `utils/OmniCoreModel.js` (pure): the form table (11 forms, 7 drawable by Morph today, meanings given by the owner), settings, cores from the ribbon list, scope, layouts (grid, line, ring). Test 94 (7 tests), test 95 (wiring).
 - `systems/OmniCores.js`: cubes in front of the camera, symbol in the middle or on every face, label below, grow-in, tap to press, lit state follows the ribbon. A cube never calls its button: it asks the ribbon through `omni:ribbon-press`; the ribbon answers `omni:ribbon-list` with its items (`OmniRibbon.itemList()`).

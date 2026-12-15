@@ -36,6 +36,7 @@ export default class OmniOrbitTunnels {
     on('omni:orbit-tunnel-enter', (e) => this.enter(e.detail?.id))
     on('omni:orbit-tunnel-exit', () => this.exit())
     on('omni:orbit-tunnel-set', (e) => { if (e.detail?.prefs) this.setPrefs(e.detail.prefs); if (e.detail?.id) this.set(e.detail.id, e.detail.patch ?? {}) })
+    on('omni:orbit-tunnels-visible', (e) => { const d = e.detail ?? {}; const now = this.setAllVisible(d.on === undefined ? !this.anyVisible() : !!d.on); send('omni:notify-info', { text: 'OrbitTunnels ' + (now ? 'shown' : 'hidden') }) })   // V317: one button for both
     on('keydown', (e) => { if (e.key === 'Escape' && this._ride) this.exit() })
     this._build(); SERVICES.orbitTunnels = this
   }
@@ -51,6 +52,9 @@ export default class OmniOrbitTunnels {
   // ── settings ──
   get (id) { return clone(this._prefs.tunnels[id === 'vertical' ? 'vertical' : 'horizontal']) }
   all () { return clone(this._prefs.tunnels) }
+  /** V317: show or hide both tunnels at once (each one's own Visible setting). Returns the new state. */
+  setAllVisible (on) { for (const id of M.IDS) this.set(id, { visible: !!on }); return this.anyVisible() }
+  anyVisible () { return M.IDS.some(id => this._prefs.tunnels[id]?.visible) }
   prefs () { return clone(this._prefs) }
   state () { const r = this._ride; return { riding: !!r, id: r ? r.queue[r.i] : null, queue: r ? [...r.queue] : [], lap: r ? r.s.lap : 0, loops: this._prefs.loops, paused: !!r?.paused, phase: r?.phase ?? 'idle', text: r ? M.describeRide(r.queue, r.i, r.s.lap, this._prefs.loops) : 'Not riding' } }
   set (id, patch) {
