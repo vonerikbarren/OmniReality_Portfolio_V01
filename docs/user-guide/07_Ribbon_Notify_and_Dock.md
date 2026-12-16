@@ -6,7 +6,7 @@ Applies to: V194 · Status: verified against code on 2026-10-12 · Real devices:
 
 ## The ribbon
 
-The ribbon is the strip of buttons under the top bar. It has five tabs (V190 added OmniStar on the left). It remembers your tab and whether it is folded.
+The ribbon is the strip of buttons under the top bar. It has nine tabs: OmniStar, Home, Create, Tools, Sandbox, Inspector, Realities, Time & Value and Hands (the full list of buttons is in the ribbon walk-through the developer keeps; this page was written when there were five tabs and is being rechecked). It remembers your tab and whether it is folded.
 
 | Tab | Groups (buttons) |
 |---|---|

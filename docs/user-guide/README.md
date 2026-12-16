@@ -1,6 +1,6 @@
 # OmniOS User Guide
 
-Applies to: V195 · Status: verified against code on 2026-10-11 (page 12 written in V194 from its code; page 13 and the search/keys changes written in V195 from their code) · Real devices: not verified.
+Applies to: V318 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
 
 How to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.
 
@@ -31,10 +31,75 @@ How to use OmniOS (the product from OmniStar, the company), written for a first-
 | 20 | [Doc nodes](20_Doc_Nodes.md) | A sheet in the space that shows a PDF, markdown, text, image or guide page; import, page turns, size, copy text, how it keeps the GPU light |
 | 21 | [Poly nodes](21_Poly_Nodes.md) | A solid, plane, strip or ring whose every face holds its own colour, pattern, text, image, document or sound; tap a face for its menu; tags, events |
 | 22 | [Targeting: Z, L and R](22_Targeting_Z_L_R.md) | Put the target in the centre (Z), on the left at 9 o'clock (L) or on the right at 3 o'clock (R), leaving the other side of the HUD free |
+| 23 | [OmniVoxel rooms](23_Voxel_Rooms.md) | Open ⟐OmniVoxel from the ribbon (voxel-rooms button) or StarLight |
+| 24 | [OmniVibration](24_OmniVibration.md) | Looped, rhythmic motion for you and for any node: bouncing with an object, dancing with the user |
+| 25 | [Axioms, Perspectives and Dimensions](25_Axioms_Perspectives_and_Dimensions.md) | Open ⟐OmniDimensions from the ribbon (◇), OmniStarLight ("dimension", "axiom"), or the nav item |
+| 26 | [Omni commands and the file system](26_Omni_Commands_and_Files.md) | Open the OmniTerminal and type commands in the Omni language |
+| 27 | [Receive, Route and the OmniNodeAcquisitioner](27_Receive_Route_and_the_Acquisitioner.md) | A tunnel is a field |
+| 28 | [Remix and the Sandbox](28_Remix_and_the_Sandbox.md) | Remix deals your nodes a random combination, only to get ideas moving: an axiom and one of its perspectives, a palette colour, a size, a... |
+| 29 | [OmniConstruction: the Painter](29_OmniConstruction_the_Painter.md) | Spray small nodes into the Sandbox by dragging, like a spray can |
+| 30 | [OmniIDE: themes, settings, brackets, and Omni Open Hand](30_IDE_Themes_Brackets_and_Open_Hand.md) | The IDE reads /home/settings_IDE.json (created the first time the IDE opens) |
+| 31 | [OrbNodes: the orb of every hand](31_OrbNodes_the_Hand_Orbs.md) | Each hand has an orb that sits behind its ⬢ tools menu |
+| 32 | [OmniNotifyOfHands](32_OmniNotifyOfHands.md) | A small circle panel for each hand that repeats whatever the hand's orb is saying, plus a one-line state |
+| 33 | [The scene file: `.omni.json`](33_Scene_File_omni_json.md) | Save the whole scene as one JSON file and load it back later (or hand it to Claude to read, explain or write) |
+| 34 | [Doc bookmarks and quiet orb panels](34_Doc_Bookmarks_and_Orb_Panels.md) | The text at the bottom of each hand's orb (hints such as "Click words to choose them…") is hidden |
+| 35 | [Typing freely in notes](35_Typing_in_Notes.md) | While the cursor is in the ⟐OmniNote text (or its title / settings fields), every key goes to the note |
+| 36 | [The starting scene is clean](36_Starting_Scene_Decor.md) | The loose decoration shapes are no longer created: the cross of 7 shapes (four cardinal arms, centre, up, down), the 5 portal spheres... |
+| 37 | [37 — Meaning Demo (10 seconds)](37_Meaning_Demo.md) | A short scripted scene that shows how change in one property reads as meaning |
+| 38 | [38 — Doc page layouts](38_Doc_Page_Layouts.md) | Lay the pages of a document out in space |
+| 39 | [39 — Avatar walk and hover](39_Avatar_Walk_and_Hover.md) | The capsule avatar now moves with its speed: |
+| 40 | [40 — The semantics cube](40_Semantics_Cube.md) | A six-face cube, one face per axiom: ◉ Identity, ⓘ Information, ▦ Space, ⧖ Time, ↯ Power, ❖ Expression |
+| 41 | [41 — Lineups and attachments](41_Lineups_and_Attachments.md) | The skeleton side of the OmniVoxelNode: put nodes in a sequence on a shape, reorder them, and carry things at a node's core |
+| 42 | [42 — Vibration: beat landing, song sync, eases](42_Vibration_Beat_Landing.md) | Beat lands at (per vibration, ⟐OmniVibration > Edit this vibration): where in the motion the beat falls |
+| 43 | [43 — Doc windows: a few sheets, a whole document](43_Doc_Windows.md) | A window is N sheets in a layout that show N consecutive pages of a long document |
+| 44 | [Ribbon: Walk and Pages](44_Ribbon_Walk_and_Pages.md) | The Sandbox tab now has two groups so you do not have to type commands: |
+| 45 | [What the scene file carries now](45_Scene_File_Extras.md) | An exported .omni.json now also holds (V253): |
+| 46 | [The painter: surfaces, labs, sounds, right hand](46_Painter_Surface_Labs_Sounds.md) | The painter (Sandbox tab > Painter > Paint) now does four more things (V256) |
+| 47 | [Pictures and videos on the meaning cube, and reskinning voxel rooms](47_Pictures_Videos_and_Reskin.md) | Any face of a poly node, including the six-face meaning cube, can now show a video as well as a picture |
+| 48 | [TimeNode, TimeCube and the OmniTimePad](48_TimeNode_and_TimePad.md) | A TimeCube is a cube that knows about a stretch of time |
+| 49 | [ClaimNode: DimensionalScripting in the space](49_ClaimNode.md) | A ClaimNode holds one claim that is true, false and undefined at the same time, and shows how much of each at a scale you choose |
+| 50 | [Select and Connect](50_Select_and_Connect.md) | Pick one node as the origin, then click other nodes to collect them and join them with lines |
+| 51 | [Sticky Notes](51_Sticky_Notes.md) | A sticky note is a small note node that can stick to another node and follow it |
+| 52 | [Transform Bar](52_Transform_Bar.md) | A small bar that follows the selected node so you can move, rotate or scale any node with exact numbers |
+| 53 | [Lines with Meanings](53_Line_Meanings.md) | A line can now say something |
+| 54 | [Flashcards node](54_Flashcards.md) | One node is one deck |
+| 55 | [Rhythm node](55_Rhythm_Node.md) | A beat source |
+| 56 | [Epistemics: how a thing gets passed down](56_Epistemics.md) | An Epistemics node is one step in the life of a piece of information |
+| 57 | [Opening screen and the key ring (OmniPassKeyRing)](57_Opening_Screen_and_KeyRing.md) | Light by default |
+| 58 | [Stored video and stored reality](58_Stored_Video_and_Stored_Reality.md) | A flat plane that plays one video from your library, with a key so a green (or blue) backdrop disappears and only the person is left |
+| 59 | [Edge node, Profiler, and arrangements of pages](59_Edge_Node_Profiler_and_Arrangements.md) | A node that sits on the line between two nodes and says how you travel it |
+| 60 | [MBTA course](60_MBTA_Course.md) | The first course: Boston's MBTA, from the problems older trains caused to why newer trains were bought |
+| 61 | [Source node](61_Source_Node.md) | A SourceNode is where a claim came from, kept ONCE so many claims can cite it |
+| 62 | [LH and RH tunnel buttons](62_Hand_Tunnel_Buttons.md) | The OmniHand and ConsciousHand pads have a ◎ button that shows or hides their tunnel |
+| 63 | [OrbitTunnel](63_OrbitTunnel.md) | Every reality has two OrbitTunnels: a horizontal ring lying flat round the middle, and a vertical ring standing up |
+| 64 | [OmniTeleprompt](64_OmniTeleprompt.md) | A panel that comes up from the bottom of the screen and tells you something |
+| 65 | [MultiVideoNode](65_MultiVideoNode.md) | Cut several videos together on a timeline and let the node (and the camera) move in step with them |
+| 66 | [LogicalExpression](66_LogicalExpression.md) | Your movement signature: the hyperlapses and teleport steps that play after the fall, and again as a reward when you finish something |
+| 67 | [OmniSense (basic layout)](67_OmniSense.md) | OmniSense shows your voxel rooms as tiles on one flat 3D plane |
+| 68 | [Warp](68_Warp.md) | An object in the scene can break into small tiles and glowing particles that drift apart and fade, and come back the same way backwards |
+| 69 | [Effects (OmniFX)](69_Effects.md) | A library of named effects that a command, a key, a loop or a timeline can ask for |
+| 70 | [Morph node](70_Morph.md) | One body that changes between two solid shapes and a colour |
+| 71 | [Loop node](71_Loop.md) | A Loop does the same safe thing to many nodes, with a preview first and a receipt after |
+| 72 | [Metric node and the readings box](72_Metric.md) | A Metric node is a cube or a bar that shows one live reading from the device you are using |
+| 73 | [Take node and Expression Mode](73_Take.md) | Expression Mode lets the keyboard drive effects on the nodes you can see, like playing an instrument |
+| 74 | [Orbit node](74_Orbit.md) | An Orbit node is a path made of circular arcs |
+| 75 | [Sky node](75_Sky.md) | A Sky node is a small sky inside your reality that runs its own fast day: night, dawn, day, dusk |
+| 76 | [Time tunnel](76_TimeTunnel.md) | A Time tunnel is one fast clock drawn as a tunnel you can see and fly through |
+| 77 | [Meta node](77_Meta.md) | A Meta node is a timeline whose content is other things: nodes, text and other Meta nodes |
+| 78 | [Showing meaning by change](78_Semantic_Change.md) | The semantics cube (page 40) says WHICH axiom you mean by which face points at you |
+| 79 | [Map (OmniMapNode)](79_Map.md) | A Map node is a whole landscape for a reality |
+| 80 | [Container (OmniContainer)](80_Container.md) | A Container is a sandbox object made of voxel cells: a room, a hall, an apartment, a tower, a dome, a ring, a pavilion, a building... |
+| 81 | [Storefront (OmniStorefront)](81_Storefront.md) | A Storefront is one of your stores standing in the scene as a small building, in the Battle Network and Tron look: dark slabs, bright... |
+| 82 | [Data node (OmniData)](82_Data.md) | A Data node is a small table of data standing in the scene, in the Battle Network and Tron look |
+| 83 | [Stacks and layers](83_Stack_and_Layers.md) | A stack puts nodes one on top of another |
+| 84 | [Lens and Perspectives](84_Lens_and_Perspectives.md) | A lens changes how the OmniSense plane looks without changing any room |
+| 85 | [OmniCore: a cube for every button](85_OmniCore.md) | Every ribbon button has a partner in space: a cube |
+| 86 | [Cue track](86_CueTrack.md) | The default Reality video wallpaper is the master Expression, and its video is a clock |
+| 87 | [OrbitTunnels on / off](87_OrbitTunnels_OnOff.md) | One tap shows or hides both OrbitTunnels (the torus tunnels round the whole Reality) |
 
 ## 60-second tour
 
-1. Click **Enter**. Wait about 7 seconds for the landing.
+1. Click **Enter**. Fill the key ring form if it asks (any complete entry works; it is a showcase), then wait for the fall and the landing lap, about 10 seconds. Drag the screen to take over at any time.
 2. Drag to look around; scroll to zoom; W A S D to fly.
 3. Press **n**, choose OmniNode, then "+ Add Node" and click the floor to place a node.
 4. Click the node. The **Inspector** opens on the right.
@@ -65,7 +130,7 @@ The break is **700 pixels wide**. At 700px or narrower:
 
 | Part | Phone behaviour |
 |---|---|
-| Ribbon | Only tabs show (five, including OmniStar); a tapped tab drops its buttons over the scene |
+| Ribbon | Only tabs show (nine, from OmniStar to Hands); a tapped tab drops its buttons over the scene |
 | Inspector | One section at a time; left-docked, max 45% screen height |
 | Chronos | Tabs PLAYER / TIMELINE / SETTINGS instead of EDITOR / SETTINGS |
 | Exchange (store) | Full-width bottom sheet |

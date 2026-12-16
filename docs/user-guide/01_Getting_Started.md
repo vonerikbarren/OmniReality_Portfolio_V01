@@ -1,6 +1,6 @@
 # 1. Getting Started
 
-Applies to: V188 · Status: verified against code on 2026-10-11 · Real devices: not verified.
+Applies to: V318 · Status: the Enter, landing tour, ribbon tabs and saving sections were rechecked against the V317 code on 2026-12-16; the rest of this page is unchanged from V188 and is being rechecked page by page · Real devices: not verified.
 
 [Guide index](README.md) · Next: [The Four Hands](02_The_Four_Hands.md)
 
@@ -8,9 +8,11 @@ A **Reality** is a 3D space you can fly through. OmniOS (this app) is made of Re
 
 ## Enter
 
-1. Open the app. The boot screen is black. The word **Omni⟐Star** fades in while a white shooting star, with a tapering tail, streaks in from the top right on a curve, slows down, spinning, and lands about a second and a half later directly **behind the ⟐** (the ⟐ stays in front and readable). The star then turns into a five-pointed star, then rounds into a white spiky orb (a round body with sixteen thin spikes, like a sea urchin) that keeps turning slowly while its spikes gently breathe in and out. A small **OmniOS** sits under the word, and a faint field of stars fades in around it. A thin progress bar fills while the app loads, then an **Enter** button appears. Move the mouse (or touch the button) and the stars drift gently toward the logo.
-2. Click **Enter**. The stars rush into the logo and fade, the app asks the browser for fullscreen, then plays an entry animation: the camera falls from high above and lands at the middle of the space. It takes about 7 seconds. (If your device is set to reduce motion, the boot screen shows the finished spiky logo and still stars at once, with no movement; Enter works the same.)
-3. When you land, a browser window (OmniBrowser window 1) and its Properties panel open by themselves. Close them with their ✕ if you do not want them. (They do not open when the app is shown inside another page.)
+1. Open the app. The opening screen is **light**: a white background, the word **Omni⟐Star** in black, a field of stars joined by faint lines, and a thin loading bar. A small **OmniOS** sits under the word. The version label (for example `OmniOS_sandbox_A00_V318`) is at the bottom right, and a **gear** at the bottom left changes how the opening looks. When loading finishes, an **Enter** button appears. Details: [Opening screen and the key ring](57_Opening_Screen_and_KeyRing.md).
+2. Press **Enter**. The words and bar let go, the app asks the browser for fullscreen, and the camera starts to fall from very high above. Halfway down it **holds** while the **key ring** form slides in (Visitor name, a glyph, a string and a digit key). This is a showcase gate, not security: any complete entry opens it except digits that are all zeros, which shows the error on purpose. When it opens, the fall carries on to the landing.
+3. To skip the form, open the site with `?gate=off` on the end of the address, or turn the key ring off in the gear. A copy of the app shown inside another page never asks. If your device is set to reduce motion, the opening shows one still frame and Enter works the same.
+4. **Landing tour.** After the fall, the camera pulls back to a distance of 1000 from the middle and makes one slow lap around it, about 10 seconds in all, so you see the whole space. Drag, scroll, touch or press a move key and the tour stops at once, leaving the camera where it is. Press **C** (or the ribbon Home > **Landing** button) to return to the landing point. Add `?tour=off` to the address to skip the tour.
+5. When you land, a browser window (OmniBrowser window 1) with its Properties panel and the OmniKeys keyboard open by themselves. Close them with their ✕ if you do not want them. (They do not open when the app is shown inside another page.)
 
 ## Move the camera
 
@@ -34,7 +36,7 @@ Click a node in the scene. The **Inspector** opens on the right ([Nodes and Insp
 | Part | Where | What it is |
 |---|---|---|
 | Global bar | Top, 48px tall | Logo, your profile, Current State (space, time), the ⟐Notify bar, and 8 menus: Realities, Experiences, Perspectives, Times, Spaces, Objects, Windows, Assistance |
-| Ribbon | Under the bar | Tabs Home, Inspector, Realities, Hands with buttons ([Ribbon](07_Ribbon_Notify_and_Dock.md)) |
+| Ribbon | Under the bar | Nine tabs: OmniStar, Home, Create, Tools, Sandbox, Inspector, Realities, Time & Value, Hands, each with groups of buttons ([Ribbon](07_Ribbon_Notify_and_Dock.md)) |
 | userCompass | Under the logo, above the top-left hand's ☰ MENU | A small clear globe that spins slowly. Hover for its name, click it (or right-click) to open its settings. It hides itself when the window is too narrow for it (the ribbon then covers that strip). Options: [Settings and Admin](09_Settings_and_Admin.md) |
 | Hands | Four screen corners | Four 2x2 button groups. ☰ opens a menu, ⚇ opens a pad, ⬢ opens tools ([Hands](02_The_Four_Hands.md)) |
 | Dock | Bottom, 52px tall | Pinned icons ⚇ and ⚉, minimized panels, a panel tray button |
@@ -42,7 +44,8 @@ Click a node in the scene. The **Inspector** opens on the right ([Nodes and Insp
 
 ## Saving
 
-The app saves in your **browser** (localStorage), on this device only. There is no account or server. It saves on its own when you leave or hide the page. The ribbon has a **Save nodes** button (Realities tab, Save group) that saves right now.
+The app saves in your **browser** (localStorage), on this device only. There is no account or server (the key ring on the opening screen is a showcase gate, not an account). It saves on its own when you leave or hide the page. The ribbon has a **Save nodes** button (Realities tab, Save group) that saves right now.
+To keep a scene as a file, or move it to another device, use **Export scene** and **Import scene** (Realities tab, Save group): [The scene file](33_Scene_File_omni_json.md) and [Scene file extras](45_Scene_File_Extras.md). The file can also carry the wallpaper cue track ([Cue track](86_CueTrack.md)).
 
 | What is saved | Saved under (plain words) |
 |---|---|
@@ -52,7 +55,12 @@ The app saves in your **browser** (localStorage), on this device only. There is 
 | Ribbon tab, hand visibility | ribbon, hands banner, bottom hands |
 | Store and wallet | store, value, store settings |
 | Admin settings, theme, panel opacity | admin settings |
+| Opening screen look and key ring settings | omni:gate-v1 |
 
 What does **not** survive a reload: which panels are open, the Primary Time seconds counter (it restarts), the camera position, and sandbox store state if you used Reset sandbox. Clearing browser data erases everything. See [Troubleshooting](11_Troubleshooting.md) for the exact key names and how to clear them.
+
+## Where next
+
+The guide index lists every page, from the four hands to the cue track. Open it from the ribbon OmniStar > **Docs** button, or search with **Q** (OmniStarLight).
 
 Planned (not available yet): undo and redo, copy and paste. See [DeeperSettings build order](../dev/Roles/Developer/buildOrder_DeeperSettings_V01.md).

@@ -3919,3 +3919,11 @@ The default Reality video wallpaper is now a clock for a cue track: show / hide 
 - `systems/OmniCores.js`: cubes in front of the camera, symbol in the middle or on every face, label below, grow-in, tap to press, lit state follows the ribbon. A cube never calls its button: it asks the ribbon through `omni:ribbon-press`; the ribbon answers `omni:ribbon-list` with its items (`OmniRibbon.itemList()`).
 - Ribbon **Cores** button, `Omni Core show|hide|set|press|list|forms|info`, settings saved in 'omni:cores:v1'.
 - Next: C3 new forms in Morph (torus, cone, star(n), vector with sub-vectors), C4 layout views of a whole ribbon, C5 spatial twins for panels.
+
+## V318 - In-app guide brought up to date (2026-12-16)
+- Found by the owner while walking the ribbon on the S23: Getting Started still said V188. Checking showed a bigger gap: `data/OmniDocsData.js` held 23 pages (up to page 22) while `docs/user-guide` held 88, so pages 23 to 87 could not be read in the app or found by OmniStarLight. `node tools/build-docs-data.mjs --check` had been reporting STALE and no test caught it.
+- `01_Getting_Started.md` rewritten for the opening: light screen, gear, Enter, fall, key-ring hold, `?gate=off`, landing tour (`?tour=off`, C returns), what opens on landing, nine ribbon tabs, saving with Export/Import scene and `omni:gate-v1`. The camera, screen and hands tables are unchanged from V188 and the page says so.
+- `README.md` index now lists pages 23 to 87 (65 rows, written from each page's first sentence); the 60-second tour and the phone table updated; `07_Ribbon_Notify_and_Dock.md` now says nine tabs.
+- `data/OmniDocsData.js` regenerated (88 pages, 357 KB, was 175 KB).
+- New `tests/99_docs_current.test.mjs` (4): bundled data matches the pages, every page is in the index, Getting Started and the index are within 3 builds of the current version, Getting Started names the real opening.
+- Still to do page by page (the ribbon walk-through): pages 02 to 22 date from V191 to V207; pages 23 to 87 mostly lack an Applies to line. Iteration rule: run `node tools/build-docs-data.mjs` in every build that touches a guide page (test 99 now fails if forgotten).

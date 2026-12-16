@@ -4,14 +4,14 @@
  * (00_How_To_Maintain_This_Guide.md is excluded: it is for developers.)  Read by ui/OmniDocsPanel.js and utils/OmniStarLightIndex.js.
  */
 
-export const DOCS_META = {"source":"docs/user-guide","pages":23,"chars":148721,"checksum":"572e95283d4e38af"}
+export const DOCS_META = {"source":"docs/user-guide","pages":88,"chars":295768,"checksum":"c226f4108d9b4ef4"}
 
 export const DOCS = [
  {
   "id": "index",
   "file": "README.md",
   "title": "Guide index",
-  "text": "# OmniOS User Guide\n\nApplies to: V195 · Status: verified against code on 2026-10-11 (page 12 written in V194 from its code; page 13 and the search/keys changes written in V195 from their code) · Real devices: not verified.\n\nHow to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.\n\n## Pages\n\n| # | Page | About |\n|---|---|---|\n| 00 | [How to maintain this guide](00_How_To_Maintain_This_Guide.md) | Rules and template (for developers) |\n| 01 | [Getting started](01_Getting_Started.md) | Enter, camera, select, saving |\n| 02 | [The four hands](02_The_Four_Hands.md) | Corner controls, pads, satellites |\n| 03 | [Nodes and Inspector](03_Nodes_and_Inspector.md) | Make, select, edit, delete nodes |\n| 04 | [Firing and payloads](04_Firing_and_Payloads.md) | Fire from LH and RH |\n| 05 | [Tunnels and axes](05_Tunnels_and_Axes.md) | Hand tunnels, stepping, axes panels |\n| 06 | [Chronos, Player and Timeline](06_Chronos_Player_and_Timeline.md) | Clock, clips, keyframes |\n| 07 | [Ribbon, Notify and Dock](07_Ribbon_Notify_and_Dock.md) | Toolbar, info box, bottom dock |\n| 08 | [OmniStore and OmniValue](08_OmniStore_and_OmniValue.md) | Sandbox stores (several, by type), wallet, and pinning products / values as nodes |\n| 09 | [Settings and Admin](09_Settings_and_Admin.md) | Admin vs Developer, resets |\n| 10 | [Keyboard and touch cheatsheet](10_Keyboard_and_Touch_Cheatsheet.md) | Every key in one table |\n| 11 | [Troubleshooting](11_Troubleshooting.md) | Fixes, clearing data, bug reports, no sound |\n| 12 | [Sound nodes](12_Sound_Nodes.md) | Place a sound, dynamics ppp to ffff, loops, presets, spatial sound, phone notes |\n| 13 | [Expression typing](13_Expression_Typing.md) | Play notes with the computer keys (Ctrl/Cmd+K), octave, pitch bend, sustain, MIDI keyboards, settings |\n| 14 | [Expression panel](14_Expression_Panel.md) | On-screen keyboards, four quadrants, Split / Join, BeatPad, OmniMixer is now OmniMusicPlayer |\n| 15 | [OmniDJ](15_OmniDJ.md) | Six jog-wheel circles, six decks, EQ, crossfader, rearrangeable grid |\n| 16 | [Music nodes](16_Music_Nodes.md) | Step sequencer: grid, piano roll, tracks, instruments, recording, presets |\n| 17 | [Song nodes](17_Song_Nodes.md) | Timeline: lanes as a mixer, clips, sections, tempo track, automation, audio clips, Make unique |\n| 18 | [Audio library](18_Audio_Library.md) | Import WAV / MP3 / any format your browser opens, waveform, preview, limits, private mode |\n| 19 | [Mix nodes](19_Mix_Nodes.md) | A mixing desk with DJ crossfader: strips for sounds, songs and audio clips, EQ, sends, DJ moves saved as automation, recording; audio strips are decks (waveform, cue, hot cues, loops, tap tempo, pitch, key lock) |\n| 20 | [Doc nodes](20_Doc_Nodes.md) | A sheet in the space that shows a PDF, markdown, text, image or guide page; import, page turns, size, copy text, how it keeps the GPU light |\n| 21 | [Poly nodes](21_Poly_Nodes.md) | A solid, plane, strip or ring whose every face holds its own colour, pattern, text, image, document or sound; tap a face for its menu; tags, events |\n| 22 | [Targeting: Z, L and R](22_Targeting_Z_L_R.md) | Put the target in the centre (Z), on the left at 9 o'clock (L) or on the right at 3 o'clock (R), leaving the other side of the HUD free |\n\n## 60-second tour\n\n1. Click **Enter**. Wait about 7 seconds for the landing.\n2. Drag to look around; scroll to zoom; W A S D to fly.\n3. Press **n**, choose OmniNode, then \"+ Add Node\" and click the floor to place a node.\n4. Click the node. The **Inspector** opens on the right.\n5. Open the ribbon (under the top bar) and try the Realities tab > Value > Store for the sandbox shop.\n6. Hover any button to see what it does in the OmniNotify box.\n\n## Where do I find things?\n\n| I want to… | Go to |\n|---|---|\n| Move the camera | Mouse, or the W A S D / arrow keys; [Getting started](01_Getting_Started.md) |\n| Make a node | n key, or ribbon Home > Create; [Nodes](03_Nodes_and_Inspector.md) |\n| Change a node | Click it; the Inspector; [Nodes](03_Nodes_and_Inspector.md) |\n| Put things on a timeline | Inspector Time section, or ribbon Realities > Chronos; [Chronos](06_Chronos_Player_and_Timeline.md) |\n| Search sites and docs | Q (OmniStarLight), or ribbon OmniStar > OmniStarLight; ribbon OmniStar > Docs opens this guide in the app |\n| Open a panel | Left drawer (⟐OmniHand ☰), right drawer (⟐ConsciousHand ☰), the ribbon, or the top-bar menus |\n| Change settings | ⟐Admin in the left drawer; a hand's ⚙; [Settings](09_Settings_and_Admin.md) |\n| Pin a product or value as a node | Exchange > Pin to my space; ⟐N picker > Store item; [Pin](08_OmniStore_and_OmniValue.md) |\n| Shop in the sandbox | Ribbon Realities > Value > Store; [Store](08_OmniStore_and_OmniValue.md) |\n| Find a key | [Cheatsheet](10_Keyboard_and_Touch_Cheatsheet.md) |\n| Make a sound | Ribbon Home > Create > Sound node, or an Inspector node's Sound section; [Sound nodes](12_Sound_Nodes.md) |\n| Play notes with my keyboard or a MIDI keyboard | Ctrl/Cmd+K; [Expression typing](13_Expression_Typing.md) |\n| Fix a problem | [Troubleshooting](11_Troubleshooting.md) |\n\n## Desktop vs phone\n\nThe break is **700 pixels wide**. At 700px or narrower:\n\n| Part | Phone behaviour |\n|---|---|\n| Ribbon | Only tabs show (five, including OmniStar); a tapped tab drops its buttons over the scene |\n| Inspector | One section at a time; left-docked, max 45% screen height |\n| Chronos | Tabs PLAYER / TIMELINE / SETTINGS instead of EDITOR / SETTINGS |\n| Exchange (store) | Full-width bottom sheet |\n| OmniNotify | Starts folded; info on long-press |\n| Hands | Top hands are shown by default on all devices |\n\n## Glossary\n\n| Term | Meaning |\n|---|---|\n| Reality | A 3D space you can move through; this app is one |\n| Node | A small object in the space; edges join nodes |\n| Store item / Value type node | A node that points at a product or a value type and shows it live (sandbox) |\n| Pin | Drop a node that points at a product or value type in front of you |\n| Hand | A 2x2 group of buttons in a screen corner |\n| Cell | One button of a hand (☰ ⚇ ⬢ ⦿) |\n| Pad | A floating direction control a hand opens |\n| Satellite | One of four round buttons around a pad (a fifth round chip shows the ammo or the marker's node) |\n| Tunnel | A long line through the centre with nodes along it |\n| Root | The centre node (0,0,0) of the tunnels |\n| Ribbon | The tabbed button strip under the top bar |\n| OmniNotify | The info box that names what you point at |\n| Payload / ammo | The data or behaviour a hand fires |\n| Primary Time | The app's clock |\n| Sound node | A node that makes a sound; its bell and rings pulse with it and it can send out particles |\n| Sandbox | Fake value; nothing real is spent |\n| Store type | A recipe for a store (Produce, Bakery, Electronics, Blank): look, layout, sections, accepted payment forms, starting products |\n| Active store | The one of your stores the 3D scene shows and the settings edit |\n\n## Appendix: Doc/code mismatches found\n\nWhere older text and the code disagree, this guide follows the code.\n\n1. The in-app Keyboard Shortcuts panel omits 1–4, Shift, W A S D, arrow keys, [ ], F3, F6 and the separate Shift+O.\n2. The ribbon's Create tooltip lists six picker modes (Static, Dynamic, Behavior, Cell, Chat, Log); the picker has eight.\n3. The LH ☰ panel's GRID tab is empty (the grid component is never mounted). The RH ☰ panel is a placeholder.\n4. The GlobalBar file comment still lists position/rotation/scale columns that are no longer in the bar.\n5. The Inspector file header says \"Four accordion sections\"; there are twelve.\n6. The LH ⚇ cell toggles the LH and RH pads together, not \"all corners\".\n7. Radial page ⟐2 tools are placeholders and do nothing.\n8. (Fixed in V181) The Exchange showed \"Chart slot — D3 views arrive in V177\"; the slot now holds a real chart. The V180 guide text about this placeholder is removed.\n9. The OmniHands panel note for RH keys says arrows yaw; they also rise and fall.\n10. R and F are bound in both main.js and MovementPad (possible double move; developer note).\n11. The ribbon Dashboard tooltip calls it the \"only dashboard panel\".\n12. The ribbon Start HUD tooltip mentions \"four empty placeholder quadrants\".\n\n## Appendix: Unverified (needs a human on a real device)\n\n- All touch behaviour, including long-press OmniNotify and pinch zoom.\n- Phone layouts at 700px and below (checked in code only).\n- Real GPU frame rate in the store and with many nodes.\n- Fullscreen and the entry animation on phones and tablets.\n- Audio, video playback and file pickers.\n- Whether R/F move the camera twice.\n- Exact browser-clearing steps in different browsers.\n",
+  "text": "# OmniOS User Guide\n\nApplies to: V318 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.\n\nHow to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.\n\n## Pages\n\n| # | Page | About |\n|---|---|---|\n| 00 | [How to maintain this guide](00_How_To_Maintain_This_Guide.md) | Rules and template (for developers) |\n| 01 | [Getting started](01_Getting_Started.md) | Enter, camera, select, saving |\n| 02 | [The four hands](02_The_Four_Hands.md) | Corner controls, pads, satellites |\n| 03 | [Nodes and Inspector](03_Nodes_and_Inspector.md) | Make, select, edit, delete nodes |\n| 04 | [Firing and payloads](04_Firing_and_Payloads.md) | Fire from LH and RH |\n| 05 | [Tunnels and axes](05_Tunnels_and_Axes.md) | Hand tunnels, stepping, axes panels |\n| 06 | [Chronos, Player and Timeline](06_Chronos_Player_and_Timeline.md) | Clock, clips, keyframes |\n| 07 | [Ribbon, Notify and Dock](07_Ribbon_Notify_and_Dock.md) | Toolbar, info box, bottom dock |\n| 08 | [OmniStore and OmniValue](08_OmniStore_and_OmniValue.md) | Sandbox stores (several, by type), wallet, and pinning products / values as nodes |\n| 09 | [Settings and Admin](09_Settings_and_Admin.md) | Admin vs Developer, resets |\n| 10 | [Keyboard and touch cheatsheet](10_Keyboard_and_Touch_Cheatsheet.md) | Every key in one table |\n| 11 | [Troubleshooting](11_Troubleshooting.md) | Fixes, clearing data, bug reports, no sound |\n| 12 | [Sound nodes](12_Sound_Nodes.md) | Place a sound, dynamics ppp to ffff, loops, presets, spatial sound, phone notes |\n| 13 | [Expression typing](13_Expression_Typing.md) | Play notes with the computer keys (Ctrl/Cmd+K), octave, pitch bend, sustain, MIDI keyboards, settings |\n| 14 | [Expression panel](14_Expression_Panel.md) | On-screen keyboards, four quadrants, Split / Join, BeatPad, OmniMixer is now OmniMusicPlayer |\n| 15 | [OmniDJ](15_OmniDJ.md) | Six jog-wheel circles, six decks, EQ, crossfader, rearrangeable grid |\n| 16 | [Music nodes](16_Music_Nodes.md) | Step sequencer: grid, piano roll, tracks, instruments, recording, presets |\n| 17 | [Song nodes](17_Song_Nodes.md) | Timeline: lanes as a mixer, clips, sections, tempo track, automation, audio clips, Make unique |\n| 18 | [Audio library](18_Audio_Library.md) | Import WAV / MP3 / any format your browser opens, waveform, preview, limits, private mode |\n| 19 | [Mix nodes](19_Mix_Nodes.md) | A mixing desk with DJ crossfader: strips for sounds, songs and audio clips, EQ, sends, DJ moves saved as automation, recording; audio strips are decks (waveform, cue, hot cues, loops, tap tempo, pitch, key lock) |\n| 20 | [Doc nodes](20_Doc_Nodes.md) | A sheet in the space that shows a PDF, markdown, text, image or guide page; import, page turns, size, copy text, how it keeps the GPU light |\n| 21 | [Poly nodes](21_Poly_Nodes.md) | A solid, plane, strip or ring whose every face holds its own colour, pattern, text, image, document or sound; tap a face for its menu; tags, events |\n| 22 | [Targeting: Z, L and R](22_Targeting_Z_L_R.md) | Put the target in the centre (Z), on the left at 9 o'clock (L) or on the right at 3 o'clock (R), leaving the other side of the HUD free |\n| 23 | [OmniVoxel rooms](23_Voxel_Rooms.md) | Open ⟐OmniVoxel from the ribbon (voxel-rooms button) or StarLight |\n| 24 | [OmniVibration](24_OmniVibration.md) | Looped, rhythmic motion for you and for any node: bouncing with an object, dancing with the user |\n| 25 | [Axioms, Perspectives and Dimensions](25_Axioms_Perspectives_and_Dimensions.md) | Open ⟐OmniDimensions from the ribbon (◇), OmniStarLight (\"dimension\", \"axiom\"), or the nav item |\n| 26 | [Omni commands and the file system](26_Omni_Commands_and_Files.md) | Open the OmniTerminal and type commands in the Omni language |\n| 27 | [Receive, Route and the OmniNodeAcquisitioner](27_Receive_Route_and_the_Acquisitioner.md) | A tunnel is a field |\n| 28 | [Remix and the Sandbox](28_Remix_and_the_Sandbox.md) | Remix deals your nodes a random combination, only to get ideas moving: an axiom and one of its perspectives, a palette colour, a size, a... |\n| 29 | [OmniConstruction: the Painter](29_OmniConstruction_the_Painter.md) | Spray small nodes into the Sandbox by dragging, like a spray can |\n| 30 | [OmniIDE: themes, settings, brackets, and Omni Open Hand](30_IDE_Themes_Brackets_and_Open_Hand.md) | The IDE reads /home/settings_IDE.json (created the first time the IDE opens) |\n| 31 | [OrbNodes: the orb of every hand](31_OrbNodes_the_Hand_Orbs.md) | Each hand has an orb that sits behind its ⬢ tools menu |\n| 32 | [OmniNotifyOfHands](32_OmniNotifyOfHands.md) | A small circle panel for each hand that repeats whatever the hand's orb is saying, plus a one-line state |\n| 33 | [The scene file: `.omni.json`](33_Scene_File_omni_json.md) | Save the whole scene as one JSON file and load it back later (or hand it to Claude to read, explain or write) |\n| 34 | [Doc bookmarks and quiet orb panels](34_Doc_Bookmarks_and_Orb_Panels.md) | The text at the bottom of each hand's orb (hints such as \"Click words to choose them…\") is hidden |\n| 35 | [Typing freely in notes](35_Typing_in_Notes.md) | While the cursor is in the ⟐OmniNote text (or its title / settings fields), every key goes to the note |\n| 36 | [The starting scene is clean](36_Starting_Scene_Decor.md) | The loose decoration shapes are no longer created: the cross of 7 shapes (four cardinal arms, centre, up, down), the 5 portal spheres... |\n| 37 | [37 — Meaning Demo (10 seconds)](37_Meaning_Demo.md) | A short scripted scene that shows how change in one property reads as meaning |\n| 38 | [38 — Doc page layouts](38_Doc_Page_Layouts.md) | Lay the pages of a document out in space |\n| 39 | [39 — Avatar walk and hover](39_Avatar_Walk_and_Hover.md) | The capsule avatar now moves with its speed: |\n| 40 | [40 — The semantics cube](40_Semantics_Cube.md) | A six-face cube, one face per axiom: ◉ Identity, ⓘ Information, ▦ Space, ⧖ Time, ↯ Power, ❖ Expression |\n| 41 | [41 — Lineups and attachments](41_Lineups_and_Attachments.md) | The skeleton side of the OmniVoxelNode: put nodes in a sequence on a shape, reorder them, and carry things at a node's core |\n| 42 | [42 — Vibration: beat landing, song sync, eases](42_Vibration_Beat_Landing.md) | Beat lands at (per vibration, ⟐OmniVibration > Edit this vibration): where in the motion the beat falls |\n| 43 | [43 — Doc windows: a few sheets, a whole document](43_Doc_Windows.md) | A window is N sheets in a layout that show N consecutive pages of a long document |\n| 44 | [Ribbon: Walk and Pages](44_Ribbon_Walk_and_Pages.md) | The Sandbox tab now has two groups so you do not have to type commands: |\n| 45 | [What the scene file carries now](45_Scene_File_Extras.md) | An exported .omni.json now also holds (V253): |\n| 46 | [The painter: surfaces, labs, sounds, right hand](46_Painter_Surface_Labs_Sounds.md) | The painter (Sandbox tab > Painter > Paint) now does four more things (V256) |\n| 47 | [Pictures and videos on the meaning cube, and reskinning voxel rooms](47_Pictures_Videos_and_Reskin.md) | Any face of a poly node, including the six-face meaning cube, can now show a video as well as a picture |\n| 48 | [TimeNode, TimeCube and the OmniTimePad](48_TimeNode_and_TimePad.md) | A TimeCube is a cube that knows about a stretch of time |\n| 49 | [ClaimNode: DimensionalScripting in the space](49_ClaimNode.md) | A ClaimNode holds one claim that is true, false and undefined at the same time, and shows how much of each at a scale you choose |\n| 50 | [Select and Connect](50_Select_and_Connect.md) | Pick one node as the origin, then click other nodes to collect them and join them with lines |\n| 51 | [Sticky Notes](51_Sticky_Notes.md) | A sticky note is a small note node that can stick to another node and follow it |\n| 52 | [Transform Bar](52_Transform_Bar.md) | A small bar that follows the selected node so you can move, rotate or scale any node with exact numbers |\n| 53 | [Lines with Meanings](53_Line_Meanings.md) | A line can now say something |\n| 54 | [Flashcards node](54_Flashcards.md) | One node is one deck |\n| 55 | [Rhythm node](55_Rhythm_Node.md) | A beat source |\n| 56 | [Epistemics: how a thing gets passed down](56_Epistemics.md) | An Epistemics node is one step in the life of a piece of information |\n| 57 | [Opening screen and the key ring (OmniPassKeyRing)](57_Opening_Screen_and_KeyRing.md) | Light by default |\n| 58 | [Stored video and stored reality](58_Stored_Video_and_Stored_Reality.md) | A flat plane that plays one video from your library, with a key so a green (or blue) backdrop disappears and only the person is left |\n| 59 | [Edge node, Profiler, and arrangements of pages](59_Edge_Node_Profiler_and_Arrangements.md) | A node that sits on the line between two nodes and says how you travel it |\n| 60 | [MBTA course](60_MBTA_Course.md) | The first course: Boston's MBTA, from the problems older trains caused to why newer trains were bought |\n| 61 | [Source node](61_Source_Node.md) | A SourceNode is where a claim came from, kept ONCE so many claims can cite it |\n| 62 | [LH and RH tunnel buttons](62_Hand_Tunnel_Buttons.md) | The OmniHand and ConsciousHand pads have a ◎ button that shows or hides their tunnel |\n| 63 | [OrbitTunnel](63_OrbitTunnel.md) | Every reality has two OrbitTunnels: a horizontal ring lying flat round the middle, and a vertical ring standing up |\n| 64 | [OmniTeleprompt](64_OmniTeleprompt.md) | A panel that comes up from the bottom of the screen and tells you something |\n| 65 | [MultiVideoNode](65_MultiVideoNode.md) | Cut several videos together on a timeline and let the node (and the camera) move in step with them |\n| 66 | [LogicalExpression](66_LogicalExpression.md) | Your movement signature: the hyperlapses and teleport steps that play after the fall, and again as a reward when you finish something |\n| 67 | [OmniSense (basic layout)](67_OmniSense.md) | OmniSense shows your voxel rooms as tiles on one flat 3D plane |\n| 68 | [Warp](68_Warp.md) | An object in the scene can break into small tiles and glowing particles that drift apart and fade, and come back the same way backwards |\n| 69 | [Effects (OmniFX)](69_Effects.md) | A library of named effects that a command, a key, a loop or a timeline can ask for |\n| 70 | [Morph node](70_Morph.md) | One body that changes between two solid shapes and a colour |\n| 71 | [Loop node](71_Loop.md) | A Loop does the same safe thing to many nodes, with a preview first and a receipt after |\n| 72 | [Metric node and the readings box](72_Metric.md) | A Metric node is a cube or a bar that shows one live reading from the device you are using |\n| 73 | [Take node and Expression Mode](73_Take.md) | Expression Mode lets the keyboard drive effects on the nodes you can see, like playing an instrument |\n| 74 | [Orbit node](74_Orbit.md) | An Orbit node is a path made of circular arcs |\n| 75 | [Sky node](75_Sky.md) | A Sky node is a small sky inside your reality that runs its own fast day: night, dawn, day, dusk |\n| 76 | [Time tunnel](76_TimeTunnel.md) | A Time tunnel is one fast clock drawn as a tunnel you can see and fly through |\n| 77 | [Meta node](77_Meta.md) | A Meta node is a timeline whose content is other things: nodes, text and other Meta nodes |\n| 78 | [Showing meaning by change](78_Semantic_Change.md) | The semantics cube (page 40) says WHICH axiom you mean by which face points at you |\n| 79 | [Map (OmniMapNode)](79_Map.md) | A Map node is a whole landscape for a reality |\n| 80 | [Container (OmniContainer)](80_Container.md) | A Container is a sandbox object made of voxel cells: a room, a hall, an apartment, a tower, a dome, a ring, a pavilion, a building... |\n| 81 | [Storefront (OmniStorefront)](81_Storefront.md) | A Storefront is one of your stores standing in the scene as a small building, in the Battle Network and Tron look: dark slabs, bright... |\n| 82 | [Data node (OmniData)](82_Data.md) | A Data node is a small table of data standing in the scene, in the Battle Network and Tron look |\n| 83 | [Stacks and layers](83_Stack_and_Layers.md) | A stack puts nodes one on top of another |\n| 84 | [Lens and Perspectives](84_Lens_and_Perspectives.md) | A lens changes how the OmniSense plane looks without changing any room |\n| 85 | [OmniCore: a cube for every button](85_OmniCore.md) | Every ribbon button has a partner in space: a cube |\n| 86 | [Cue track](86_CueTrack.md) | The default Reality video wallpaper is the master Expression, and its video is a clock |\n| 87 | [OrbitTunnels on / off](87_OrbitTunnels_OnOff.md) | One tap shows or hides both OrbitTunnels (the torus tunnels round the whole Reality) |\n\n## 60-second tour\n\n1. Click **Enter**. Fill the key ring form if it asks (any complete entry works; it is a showcase), then wait for the fall and the landing lap, about 10 seconds. Drag the screen to take over at any time.\n2. Drag to look around; scroll to zoom; W A S D to fly.\n3. Press **n**, choose OmniNode, then \"+ Add Node\" and click the floor to place a node.\n4. Click the node. The **Inspector** opens on the right.\n5. Open the ribbon (under the top bar) and try the Realities tab > Value > Store for the sandbox shop.\n6. Hover any button to see what it does in the OmniNotify box.\n\n## Where do I find things?\n\n| I want to… | Go to |\n|---|---|\n| Move the camera | Mouse, or the W A S D / arrow keys; [Getting started](01_Getting_Started.md) |\n| Make a node | n key, or ribbon Home > Create; [Nodes](03_Nodes_and_Inspector.md) |\n| Change a node | Click it; the Inspector; [Nodes](03_Nodes_and_Inspector.md) |\n| Put things on a timeline | Inspector Time section, or ribbon Realities > Chronos; [Chronos](06_Chronos_Player_and_Timeline.md) |\n| Search sites and docs | Q (OmniStarLight), or ribbon OmniStar > OmniStarLight; ribbon OmniStar > Docs opens this guide in the app |\n| Open a panel | Left drawer (⟐OmniHand ☰), right drawer (⟐ConsciousHand ☰), the ribbon, or the top-bar menus |\n| Change settings | ⟐Admin in the left drawer; a hand's ⚙; [Settings](09_Settings_and_Admin.md) |\n| Pin a product or value as a node | Exchange > Pin to my space; ⟐N picker > Store item; [Pin](08_OmniStore_and_OmniValue.md) |\n| Shop in the sandbox | Ribbon Realities > Value > Store; [Store](08_OmniStore_and_OmniValue.md) |\n| Find a key | [Cheatsheet](10_Keyboard_and_Touch_Cheatsheet.md) |\n| Make a sound | Ribbon Home > Create > Sound node, or an Inspector node's Sound section; [Sound nodes](12_Sound_Nodes.md) |\n| Play notes with my keyboard or a MIDI keyboard | Ctrl/Cmd+K; [Expression typing](13_Expression_Typing.md) |\n| Fix a problem | [Troubleshooting](11_Troubleshooting.md) |\n\n## Desktop vs phone\n\nThe break is **700 pixels wide**. At 700px or narrower:\n\n| Part | Phone behaviour |\n|---|---|\n| Ribbon | Only tabs show (nine, from OmniStar to Hands); a tapped tab drops its buttons over the scene |\n| Inspector | One section at a time; left-docked, max 45% screen height |\n| Chronos | Tabs PLAYER / TIMELINE / SETTINGS instead of EDITOR / SETTINGS |\n| Exchange (store) | Full-width bottom sheet |\n| OmniNotify | Starts folded; info on long-press |\n| Hands | Top hands are shown by default on all devices |\n\n## Glossary\n\n| Term | Meaning |\n|---|---|\n| Reality | A 3D space you can move through; this app is one |\n| Node | A small object in the space; edges join nodes |\n| Store item / Value type node | A node that points at a product or a value type and shows it live (sandbox) |\n| Pin | Drop a node that points at a product or value type in front of you |\n| Hand | A 2x2 group of buttons in a screen corner |\n| Cell | One button of a hand (☰ ⚇ ⬢ ⦿) |\n| Pad | A floating direction control a hand opens |\n| Satellite | One of four round buttons around a pad (a fifth round chip shows the ammo or the marker's node) |\n| Tunnel | A long line through the centre with nodes along it |\n| Root | The centre node (0,0,0) of the tunnels |\n| Ribbon | The tabbed button strip under the top bar |\n| OmniNotify | The info box that names what you point at |\n| Payload / ammo | The data or behaviour a hand fires |\n| Primary Time | The app's clock |\n| Sound node | A node that makes a sound; its bell and rings pulse with it and it can send out particles |\n| Sandbox | Fake value; nothing real is spent |\n| Store type | A recipe for a store (Produce, Bakery, Electronics, Blank): look, layout, sections, accepted payment forms, starting products |\n| Active store | The one of your stores the 3D scene shows and the settings edit |\n\n## Appendix: Doc/code mismatches found\n\nWhere older text and the code disagree, this guide follows the code.\n\n1. The in-app Keyboard Shortcuts panel omits 1–4, Shift, W A S D, arrow keys, [ ], F3, F6 and the separate Shift+O.\n2. The ribbon's Create tooltip lists six picker modes (Static, Dynamic, Behavior, Cell, Chat, Log); the picker has eight.\n3. The LH ☰ panel's GRID tab is empty (the grid component is never mounted). The RH ☰ panel is a placeholder.\n4. The GlobalBar file comment still lists position/rotation/scale columns that are no longer in the bar.\n5. The Inspector file header says \"Four accordion sections\"; there are twelve.\n6. The LH ⚇ cell toggles the LH and RH pads together, not \"all corners\".\n7. Radial page ⟐2 tools are placeholders and do nothing.\n8. (Fixed in V181) The Exchange showed \"Chart slot — D3 views arrive in V177\"; the slot now holds a real chart. The V180 guide text about this placeholder is removed.\n9. The OmniHands panel note for RH keys says arrows yaw; they also rise and fall.\n10. R and F are bound in both main.js and MovementPad (possible double move; developer note).\n11. The ribbon Dashboard tooltip calls it the \"only dashboard panel\".\n12. The ribbon Start HUD tooltip mentions \"four empty placeholder quadrants\".\n\n## Appendix: Unverified (needs a human on a real device)\n\n- All touch behaviour, including long-press OmniNotify and pinch zoom.\n- Phone layouts at 700px and below (checked in code only).\n- Real GPU frame rate in the store and with many nodes.\n- Fullscreen and the entry animation on phones and tablets.\n- Audio, video playback and file pickers.\n- Whether R/F move the camera twice.\n- Exact browser-clearing steps in different browsers.\n",
   "headings": [
    {
     "level": 1,
@@ -59,7 +59,7 @@ export const DOCS = [
   "id": "01-getting-started",
   "file": "01_Getting_Started.md",
   "title": "Getting Started",
-  "text": "# 1. Getting Started\n\nApplies to: V188 · Status: verified against code on 2026-10-11 · Real devices: not verified.\n\n[Guide index](README.md) · Next: [The Four Hands](02_The_Four_Hands.md)\n\nA **Reality** is a 3D space you can fly through. OmniOS (this app) is made of Realities, and what you see first is one of them. You look around, click things, and build things called **nodes** (small objects you place in the space).\n\n## Enter\n\n1. Open the app. The boot screen is black. The word **Omni⟐Star** fades in while a white shooting star, with a tapering tail, streaks in from the top right on a curve, slows down, spinning, and lands about a second and a half later directly **behind the ⟐** (the ⟐ stays in front and readable). The star then turns into a five-pointed star, then rounds into a white spiky orb (a round body with sixteen thin spikes, like a sea urchin) that keeps turning slowly while its spikes gently breathe in and out. A small **OmniOS** sits under the word, and a faint field of stars fades in around it. A thin progress bar fills while the app loads, then an **Enter** button appears. Move the mouse (or touch the button) and the stars drift gently toward the logo.\n2. Click **Enter**. The stars rush into the logo and fade, the app asks the browser for fullscreen, then plays an entry animation: the camera falls from high above and lands at the middle of the space. It takes about 7 seconds. (If your device is set to reduce motion, the boot screen shows the finished spiky logo and still stars at once, with no movement; Enter works the same.)\n3. When you land, a browser window (OmniBrowser window 1) and its Properties panel open by themselves. Close them with their ✕ if you do not want them. (They do not open when the app is shown inside another page.)\n\n## Move the camera\n\n| What | Mouse | Keyboard |\n|---|---|---|\n| Look around (orbit) | Drag with the left button | Arrow Left / Right (orbit), see [cheatsheet](10_Keyboard_and_Touch_Cheatsheet.md) |\n| Zoom | Mouse wheel (or middle button) | |\n| Pan | Drag with the right button | |\n| Fly forward/back/sideways | | W A S D |\n| Up / down | | R / F, or Arrow Up / Down |\n| Back to the start view | | C |\n\nLimits: you can zoom in to 1 unit from the middle point and out to 80 units. The camera glides to a stop (damped). The orbit point starts at the middle of the space, 2 units up. The TakeMeThere action in [Tunnels](05_Tunnels_and_Axes.md) can raise the 80 limit.\n\n## Select a node\n\nClick a node in the scene. The **Inspector** opens on the right ([Nodes and Inspector](03_Nodes_and_Inspector.md)). Click empty space to deselect.\n\n## The screen at a glance\n\n| Part | Where | What it is |\n|---|---|---|\n| Global bar | Top, 48px tall | Logo, your profile, Current State (space, time), the ⟐Notify bar, and 8 menus: Realities, Experiences, Perspectives, Times, Spaces, Objects, Windows, Assistance |\n| Ribbon | Under the bar | Tabs Home, Inspector, Realities, Hands with buttons ([Ribbon](07_Ribbon_Notify_and_Dock.md)) |\n| userCompass | Under the logo, above the top-left hand's ☰ MENU | A small clear globe that spins slowly. Hover for its name, click it (or right-click) to open its settings. It hides itself when the window is too narrow for it (the ribbon then covers that strip). Options: [Settings and Admin](09_Settings_and_Admin.md) |\n| Hands | Four screen corners | Four 2x2 button groups. ☰ opens a menu, ⚇ opens a pad, ⬢ opens tools ([Hands](02_The_Four_Hands.md)) |\n| Dock | Bottom, 52px tall | Pinned icons ⚇ and ⚉, minimized panels, a panel tray button |\n| OmniNotify box | Under your profile (V190) | Tells you what anything under your pointer is and what key it has |\n\n## Saving\n\nThe app saves in your **browser** (localStorage), on this device only. There is no account or server. It saves on its own when you leave or hide the page. The ribbon has a **Save nodes** button (Realities tab, Save group) that saves right now.\n\n| What is saved | Saved under (plain words) |\n|---|---|\n| Nodes and the lines between them | nodes, edges |\n| Timeline | timeline |\n| Hand settings, pad positions | hands settings, movement pad detach |\n| Ribbon tab, hand visibility | ribbon, hands banner, bottom hands |\n| Store and wallet | store, value, store settings |\n| Admin settings, theme, panel opacity | admin settings |\n\nWhat does **not** survive a reload: which panels are open, the Primary Time seconds counter (it restarts), the camera position, and sandbox store state if you used Reset sandbox. Clearing browser data erases everything. See [Troubleshooting](11_Troubleshooting.md) for the exact key names and how to clear them.\n\nPlanned (not available yet): undo and redo, copy and paste. See [DeeperSettings build order](../dev/Roles/Developer/buildOrder_DeeperSettings_V01.md).\n",
+  "text": "# 1. Getting Started\n\nApplies to: V318 · Status: the Enter, landing tour, ribbon tabs and saving sections were rechecked against the V317 code on 2026-12-16; the rest of this page is unchanged from V188 and is being rechecked page by page · Real devices: not verified.\n\n[Guide index](README.md) · Next: [The Four Hands](02_The_Four_Hands.md)\n\nA **Reality** is a 3D space you can fly through. OmniOS (this app) is made of Realities, and what you see first is one of them. You look around, click things, and build things called **nodes** (small objects you place in the space).\n\n## Enter\n\n1. Open the app. The opening screen is **light**: a white background, the word **Omni⟐Star** in black, a field of stars joined by faint lines, and a thin loading bar. A small **OmniOS** sits under the word. The version label (for example `OmniOS_sandbox_A00_V318`) is at the bottom right, and a **gear** at the bottom left changes how the opening looks. When loading finishes, an **Enter** button appears. Details: [Opening screen and the key ring](57_Opening_Screen_and_KeyRing.md).\n2. Press **Enter**. The words and bar let go, the app asks the browser for fullscreen, and the camera starts to fall from very high above. Halfway down it **holds** while the **key ring** form slides in (Visitor name, a glyph, a string and a digit key). This is a showcase gate, not security: any complete entry opens it except digits that are all zeros, which shows the error on purpose. When it opens, the fall carries on to the landing.\n3. To skip the form, open the site with `?gate=off` on the end of the address, or turn the key ring off in the gear. A copy of the app shown inside another page never asks. If your device is set to reduce motion, the opening shows one still frame and Enter works the same.\n4. **Landing tour.** After the fall, the camera pulls back to a distance of 1000 from the middle and makes one slow lap around it, about 10 seconds in all, so you see the whole space. Drag, scroll, touch or press a move key and the tour stops at once, leaving the camera where it is. Press **C** (or the ribbon Home > **Landing** button) to return to the landing point. Add `?tour=off` to the address to skip the tour.\n5. When you land, a browser window (OmniBrowser window 1) with its Properties panel and the OmniKeys keyboard open by themselves. Close them with their ✕ if you do not want them. (They do not open when the app is shown inside another page.)\n\n## Move the camera\n\n| What | Mouse | Keyboard |\n|---|---|---|\n| Look around (orbit) | Drag with the left button | Arrow Left / Right (orbit), see [cheatsheet](10_Keyboard_and_Touch_Cheatsheet.md) |\n| Zoom | Mouse wheel (or middle button) | |\n| Pan | Drag with the right button | |\n| Fly forward/back/sideways | | W A S D |\n| Up / down | | R / F, or Arrow Up / Down |\n| Back to the start view | | C |\n\nLimits: you can zoom in to 1 unit from the middle point and out to 80 units. The camera glides to a stop (damped). The orbit point starts at the middle of the space, 2 units up. The TakeMeThere action in [Tunnels](05_Tunnels_and_Axes.md) can raise the 80 limit.\n\n## Select a node\n\nClick a node in the scene. The **Inspector** opens on the right ([Nodes and Inspector](03_Nodes_and_Inspector.md)). Click empty space to deselect.\n\n## The screen at a glance\n\n| Part | Where | What it is |\n|---|---|---|\n| Global bar | Top, 48px tall | Logo, your profile, Current State (space, time), the ⟐Notify bar, and 8 menus: Realities, Experiences, Perspectives, Times, Spaces, Objects, Windows, Assistance |\n| Ribbon | Under the bar | Nine tabs: OmniStar, Home, Create, Tools, Sandbox, Inspector, Realities, Time & Value, Hands, each with groups of buttons ([Ribbon](07_Ribbon_Notify_and_Dock.md)) |\n| userCompass | Under the logo, above the top-left hand's ☰ MENU | A small clear globe that spins slowly. Hover for its name, click it (or right-click) to open its settings. It hides itself when the window is too narrow for it (the ribbon then covers that strip). Options: [Settings and Admin](09_Settings_and_Admin.md) |\n| Hands | Four screen corners | Four 2x2 button groups. ☰ opens a menu, ⚇ opens a pad, ⬢ opens tools ([Hands](02_The_Four_Hands.md)) |\n| Dock | Bottom, 52px tall | Pinned icons ⚇ and ⚉, minimized panels, a panel tray button |\n| OmniNotify box | Under your profile (V190) | Tells you what anything under your pointer is and what key it has |\n\n## Saving\n\nThe app saves in your **browser** (localStorage), on this device only. There is no account or server (the key ring on the opening screen is a showcase gate, not an account). It saves on its own when you leave or hide the page. The ribbon has a **Save nodes** button (Realities tab, Save group) that saves right now.\nTo keep a scene as a file, or move it to another device, use **Export scene** and **Import scene** (Realities tab, Save group): [The scene file](33_Scene_File_omni_json.md) and [Scene file extras](45_Scene_File_Extras.md). The file can also carry the wallpaper cue track ([Cue track](86_CueTrack.md)).\n\n| What is saved | Saved under (plain words) |\n|---|---|\n| Nodes and the lines between them | nodes, edges |\n| Timeline | timeline |\n| Hand settings, pad positions | hands settings, movement pad detach |\n| Ribbon tab, hand visibility | ribbon, hands banner, bottom hands |\n| Store and wallet | store, value, store settings |\n| Admin settings, theme, panel opacity | admin settings |\n| Opening screen look and key ring settings | omni:gate-v1 |\n\nWhat does **not** survive a reload: which panels are open, the Primary Time seconds counter (it restarts), the camera position, and sandbox store state if you used Reset sandbox. Clearing browser data erases everything. See [Troubleshooting](11_Troubleshooting.md) for the exact key names and how to clear them.\n\n## Where next\n\nThe guide index lists every page, from the four hands to the cue track. Open it from the ribbon OmniStar > **Docs** button, or search with **Q** (OmniStarLight).\n\nPlanned (not available yet): undo and redo, copy and paste. See [DeeperSettings build order](../dev/Roles/Developer/buildOrder_DeeperSettings_V01.md).\n",
   "headings": [
    {
     "level": 1,
@@ -90,6 +90,11 @@ export const DOCS = [
     "level": 2,
     "text": "Saving",
     "id": "saving"
+   },
+   {
+    "level": 2,
+    "text": "Where next",
+    "id": "where-next"
    }
   ]
  },
@@ -231,7 +236,7 @@ export const DOCS = [
   "id": "05-tunnels-and-axes",
   "file": "05_Tunnels_and_Axes.md",
   "title": "Tunnels and Axes",
-  "text": "# 5. Tunnels and Axes\n\nApplies to: V191 · Status: verified against code on 2026-10-09 · Real devices: not verified.\n\n[Guide index](README.md) · Previous: [Firing and Payloads](04_Firing_and_Payloads.md) · Next: [Chronos, Player and Timeline](06_Chronos_Player_and_Timeline.md)\n\nA **tunnel** is a long line through the middle of the space with nodes along it, like a ruler you can stand inside. The app (module name OmniAxinator, \"Axinator\") draws seven: one for each hand, plus the X, Y and Z axes. All pass through the **root** node at the centre (0,0,0).\n\n| Tunnel | Runs between | Steppable? |\n|---|---|---|\n| OmniHand | clock 11 and 5 | Yes: Product / Tier |\n| Conscious Hand | 2 and 8 | Yes: Perspective / Scale |\n| Logical Hand | 7 and 1 | View only |\n| Creative Hand | 4 and 10 | View only |\n| X axis | 3 and 9 | View only |\n| Y axis | vertical | View only |\n| Z axis | 12 and 6 | View only |\n\n## Stepping along a tunnel\n\n1. Open the ⟐ AXIS pad (OmniHand) or ◬ AXIS pad (ConsciousHand).\n2. Press a direction, or use the keys listed in [Hands](02_The_Four_Hands.md). One press = one step; hold to repeat.\n3. The marker moves to the next node. Step speed, travel time and the repeat interval are in the hand's settings ([Settings](09_Settings_and_Admin.md)).\n\nSome node names and values in these tunnels are still placeholders.\n\n## Click a node on a tunnel\n\nClick (do not drag) a tunnel node. A small menu appears with:\n- **◎ TakeMeThere** flies the camera into that node.\n- **⟐ Root** returns to the root.\nEscape closes the menu. Hovering shows a tooltip.\n\nThe same actions (and more: Back, Forth, Υ up, Υ down, Reset marker, Tunnel, Follow pads, Settings) are also on the pad since V191: click the round chip on the OmniHand or ConsciousHand pad (it shows the marker's current node). See [Hands](02_The_Four_Hands.md).\n\n## When is a tunnel visible?\n\nA tunnel shows when it is not switched off AND (it is pinned OR \"Tunnels follow the pads\" is on and that hand's pad is open). The pad's ◎ satellite toggles pin/off for OmniHand and ConsciousHand. Hand tunnels are drawn faint on purpose: about 70% strength, nodes about 63%. The tunnel body is grey; the marker, ticks and labels use the tunnel's colour (OmniHand orange, Conscious purple, Logical green, Creative RGB).\n\n## The panels\n\n| Panel | Open from | Contains |\n|---|---|---|\n| ⟐OmniAxinator | ⟐Admin slot 18, ribbon Realities > Axes > Axinator | \"Tunnels follow the pads\" checkbox; per-tunnel rows under \"Hand tunnels\" and \"Axes\" (a \"pad\" badge means visible only because its pad is open); \"Show all\"; \"Hide all\" |\n| ⟐DimensionalAxesSettings | ⟐Admin slot 17, ribbon Dim. Axes | \"Tunnels follow the pads\"; \"Reset Both Markers to Default\" |\n\nHand settings also have \"Pin this tunnel visible\" and \"Reset marker to the root (origin)\".\n",
+  "text": "# 5. Tunnels and Axes\n\nApplies to: V191 · Status: verified against code on 2026-10-09 · Real devices: not verified.\n\n[Guide index](README.md) · Previous: [Firing and Payloads](04_Firing_and_Payloads.md) · Next: [Chronos, Player and Timeline](06_Chronos_Player_and_Timeline.md)\n\nA **tunnel** is a long line through the middle of the space with nodes along it, like a ruler you can stand inside. The app (module name OmniAxinator, \"Axinator\") draws seven: one for each hand, plus the X, Y and Z axes. All pass through the **root** node at the centre (0,0,0).\n\n| Tunnel | Runs between | Steppable? |\n|---|---|---|\n| OmniHand | clock 11 and 5 | Yes: Product / Tier |\n| Conscious Hand | 2 and 8 | Yes: Perspective / Scale |\n| Logical Hand | 7 and 1 | View only |\n| Creative Hand | 4 and 10 | View only |\n| X axis | 3 and 9 | View only |\n| Y axis | vertical | View only |\n| Z axis | 12 and 6 | View only |\n\n## Stepping along a tunnel\n\n1. Open the ⟐ AXIS pad (OmniHand) or ◬ AXIS pad (ConsciousHand).\n2. Press a direction, or use the keys listed in [Hands](02_The_Four_Hands.md). One press = one step; hold to repeat.\n3. The marker moves to the next node. Step speed, travel time and the repeat interval are in the hand's settings ([Settings](09_Settings_and_Admin.md)).\n\nSome node names and values in these tunnels are still placeholders.\n\n## Click a node on a tunnel\n\nClick (do not drag) a tunnel node. A small menu appears with:\n- **◎ TakeMeThere** flies the camera into that node.\n- **⟐ Root** returns to the root.\nEscape closes the menu. Hovering shows a tooltip.\n\nThe same actions (and more: Back, Forth, Υ up, Υ down, Reset marker, Tunnel, Follow pads, Settings) are also on the pad since V191: click the round chip on the OmniHand or ConsciousHand pad (it shows the marker's current node). See [Hands](02_The_Four_Hands.md).\n\n## When is a tunnel visible?\n\nA tunnel shows when it is not switched off AND (it is pinned OR \"Tunnels follow the pads\" is on and that hand's pad is open). The pad's ◎ satellite toggles pin/off for OmniHand and ConsciousHand. Hand tunnels are drawn faint on purpose: about 70% strength, nodes about 63%. The tunnel body is grey; the marker, ticks and labels use the tunnel's colour (OmniHand orange, Conscious purple, Logical green, Creative RGB).\n\n## The panels\n\n| Panel | Open from | Contains |\n|---|---|---|\n| ⟐OmniAxinator | ⟐Admin slot 18, ribbon Realities > Axes > Axinator | \"Tunnels follow the pads\" checkbox; per-tunnel rows under \"Hand tunnels\" and \"Axes\" (a \"pad\" badge means visible only because its pad is open); \"Show all\"; \"Hide all\" |\n| ⟐DimensionalAxesSettings | ⟐Admin slot 17, ribbon Dim. Axes | \"Tunnels follow the pads\"; \"Reset Both Markers to Default\" |\n\nHand settings also have \"Pin this tunnel visible\" and \"Reset marker to the root (origin)\".\n\n## V215 — whole-tunnel travel, sliding row, particle stream (OmniHand and ConsciousHand)\n\n**Both sides of the origin.** Left / Right now run the marker along the *whole* tunnel, through 0,0,0 to the far end on each side (OmniHand 11 o'clock ↔ 5 o'clock, ConsciousHand 2 ↔ 8). The chip shows `3/11` on a node and `· /11` on an empty slot.\n\n**Four extra pad buttons** (corners, like RH / LH):\n\n| Button | Does |\n|---|---|\n| ARR+ (top right) | Slides the **whole row** of tunnel nodes toward the far end, through the origin. The marker stays; the nodes move. Hold to keep it flowing. |\n| ARR− (bottom right) | Same, the other way. |\n| — (top left, bottom left) | Reserved pair. Drawn dimmed, does nothing yet. |\n\nThe row wraps: a node leaving one end fades out and returns at the other, so the flow never stops. The slide offset is remembered between sessions.\n\n**Particle stream.** A light stream of particles flows through each hand's entire tunnel. Its speed is that hand's existing ⟫ Speed (0.01×–50×), nothing new to set. ⟐OmniHands → hand → Motion → \"Tunnel particle stream\" turns it off.\n",
   "headings": [
    {
     "level": 1,
@@ -257,6 +262,11 @@ export const DOCS = [
     "level": 2,
     "text": "The panels",
     "id": "the-panels"
+   },
+   {
+    "level": 2,
+    "text": "V215 — whole-tunnel travel, sliding row, particle stream (OmniHand and ConsciousHand)",
+    "id": "v215-whole-tunnel-travel-sliding-row-particle-stream-omnihand-and-conscioushand"
    }
   ]
  },
@@ -312,7 +322,7 @@ export const DOCS = [
   "id": "07-ribbon-notify-and-dock",
   "file": "07_Ribbon_Notify_and_Dock.md",
   "title": "Ribbon, OmniNotify and Dock",
-  "text": "# 7. Ribbon, OmniNotify and Dock\n\nApplies to: V194 · Status: verified against code on 2026-10-12 · Real devices: not verified.\n\n[Guide index](README.md) · Previous: [Chronos](06_Chronos_Player_and_Timeline.md) · Next: [OmniStore and OmniValue](08_OmniStore_and_OmniValue.md)\n\n## The ribbon\n\nThe ribbon is the strip of buttons under the top bar. It has five tabs (V190 added OmniStar on the left). It remembers your tab and whether it is folded.\n\n| Tab | Groups (buttons) |\n|---|---|\n| OmniStar ✧ | Docs (this guide, with search); OmniStarLight (search sites and docs, the Q key) |\n| Home ▦ | Dashboard (Dashboard, Start HUD); Navigation (NavMap, MiniMap, Landing); Create (OmniDraw, Static, Dynamic, Behavior, Path node, Terminal node, Sound node, Music node, Song node, Node order, Floor panels); Tools (Music player (OmniMusicPlayer, was OmniMixer), Translator, Presenter, Gallery, Sound settings, Expression, BeatPad, Browser, OmniDJ, Song editor); Windows (PanelControl, Panel Tray); Assistance (Shortcuts, Terminal, Fullscreen, Refresh, Reset HUD). Refresh reloads the page; Reset HUD puts window sizes, the OmniNotify box and the userCompass back in their default places without reloading and touches no data |\n| Inspector ◧ | Panel (Inspector); Node, Look & logic, Content (the 13 sections, see [Inspector](03_Nodes_and_Inspector.md)) |\n| Realities ⟐ | Realities (Realities, Experiences, Spaces, Times, Products); Axes (Dim. Axes, Axinator, Tunnels, Domain grid); Scopes (Visor, Select, Floors, User space); Chronos (Chronos, Play, Step ◀, Step ▶, To start, Add node, Marker); Value (Store, Exchange, Wallet, Store Settings, Dev Store); Save (Save nodes) |\n| Hands ⚇ | Pads (LH, RH, OmniHand, Conscious, LH + RH together); Banner (⟐Hands, ⟐Hands LH/RH); Menus (⟐mniMenu, ⟐NavMenu); Tools (the four ⬢ menus); Settings (the four hand settings); Fire & tunnels (LH fire, RH fire, Tunnels, Axinator). Since V190 a thin divider (with a colour cap) separates each hand's buttons (LH, RH, OmniHand, Conscious) in every group |\n\nDev Store is marked DEV: a developer panel, not for normal use. Hover any button to see its key.\n\n## Folding it\n\n- Desktop: the ⌃ chevron folds the ribbon. Clicking the active tab again, or double-clicking a tab, also folds it. The mouse wheel scrolls the buttons sideways.\n- Phone (700px wide or less): only tabs show. Tap a tab and its buttons drop down over the scene. Tap the tab again, tap outside, or press Escape to close.\n\n## OmniNotify\n\n**OmniNotify** is the info box. Since V190 it docks under your profile (top left) by default; drag it elsewhere, or double-click its header to dock it back, and it remembers where you left it. Point at (or focus) any button or icon and it shows the name, a key chip, where it comes from, and what it does. Nothing happens until you hover; idle text reads \"Hover any tool, button or icon to see its name, shortcut and what it does.\"\n\n| Device | How |\n|---|---|\n| Mouse | Hover for a moment (about 0.12 s). It reverts about 1.2 s after you leave |\n| Keyboard | Focus a control; it shows at once |\n| Touch | Long-press (0.45 s); reverts after about 2.5 s |\n\nThe box also shows the latest notification line; click it for the feed. You can drag its header, resize with the bottom-right grip, double-click the header to dock it back, and fold it with the ▾ chevron (it starts folded on phones). The ⟐Notify bar in the top bar also opens the feed.\n\n## The dock\n\nThe dock is the bar at the bottom (52px).\n\n| Part | Does |\n|---|---|\n| ⚇ | Show / hide the two top hands |\n| ⚉ | Show / hide the two bottom hands (LH / RH) |\n| Centre tray | Minimized panels appear as icons; click to bring one back. Empty: \"no docked panels\" |\n| ▲ (right) | \"Panel Tray\": opens the panel tray |\n\nA panel's _ button minimizes it to the dock.\n\nThe ⚇ and ⚉ icons are half-filled when only one hand of the pair is shown. Ribbon Hands tab > **Summon** has the pair buttons plus one button per hand (LH, RH, OH, CH); the same four toggles are rows in the ⟐OmniHands panel.\n\n## The OmniDock_Realities row (V191)\n\nA second, thin dock sits directly **above** the dock: the **OmniDock_Realities**. It holds one small **wireframe icon for each main shape** a node can have (Box, Sphere, Cylinder, Cone, Torus, TorusKnot, Octahedron, Tetrahedron, Icosahedron, Dodecahedron, Plane, Circle, Ring, Capsule, Lathe, Tube, Extrude, Shape, Edges, Wireframe: the same 20 as the geometry picker). The row has its own space, so it **scrolls sideways** (drag it, swipe it, or use the mouse wheel) without a scrollbar.\n\n| Action | Does |\n|---|---|\n| Hover a shape (desktop) | The OmniNotify box shows the shape's name and its **number of nodes**, for example \"4 nodes\". The icon also turns slowly while the pointer is on it (not when your device asks for reduced motion) |\n| Tap a shape once (phone) | The same quick tip appears and the shape is marked. **Tap it again** (within 6 seconds) to open its list. A long-press also shows the tip |\n| Click a shape | Opens **⟐RealitiesInShape**, a window listing every node with that shape: its name, its kind (node, group, essence, store item, value, structural ...) and its **id**. Click a row to select that node and fly to it. The list updates by itself when nodes are added, removed or given another shape. Click the same shape again to close the window |\n| ⚙ at the right end | Opens the OmniDock_Realities settings |\n\nThe **userCompass** now lives at the **left end** of this row by default. You can still drag it anywhere (a spot you chose is remembered and wins). **Dock compass** (in the settings, or in Admin > UI Settings) puts it back in the row.\n\nThe row stays between the two bottom hands, so it never covers them or the dock. The icons get bigger or smaller with the screen width, and on a phone the row stays one line and scrolls. The X meter (the thin horizontal bar) and the bottom sheets sit above the row.\n\nSettings (Admin > UI Settings > OmniDock_Realities > Open settings, or the ⚙ on the row, or the nav item `⟐OmniDockRealitiesSettings`): **Show** the row; **icon size** with S / M / L buttons and a 60 to 160 % slider; **opacity** (20 to 100 %); **hide shapes with 0 nodes**; and for **each shape** its own colour and opacity with a reset. Everything applies at once and is remembered on this device. Counts are the nodes in the current reality; nothing here involves money.\n\n## Resizing and maximizing panels (V187)\n\nEvery panel window can be resized and maximized.\n\n- **Resize**: drag any edge or corner (eight zones; a larger grab area on a touch screen). Smallest size about 220 x 120; a panel never goes under the ribbon or the dock. Content scrolls, the title bar stays.\n- **Maximize**: the square ⛶ button in the title bar, left of minimize / close, or double-click the title bar. The panel fills the free area (full width, below the ribbon and the top hands, above the dock). The button becomes ❐; press it or double-click again to restore the exact earlier size and place. A maximized panel cannot be dragged.\n- **Remembered**: sizes are saved per panel (not positions, and never the maximized state). Reset them in Admin > UI Settings > Window sizes.\n- **Phone**: panels are bottom sheets; drag the top edge to change the height; the maximize button fills the screen between ribbon and dock.\n- Not windows, so no handles: the ribbon, dock, hands and pads, toasts, tooltips, small pickers and context menus.\n",
+  "text": "# 7. Ribbon, OmniNotify and Dock\n\nApplies to: V194 · Status: verified against code on 2026-10-12 · Real devices: not verified.\n\n[Guide index](README.md) · Previous: [Chronos](06_Chronos_Player_and_Timeline.md) · Next: [OmniStore and OmniValue](08_OmniStore_and_OmniValue.md)\n\n## The ribbon\n\nThe ribbon is the strip of buttons under the top bar. It has nine tabs: OmniStar, Home, Create, Tools, Sandbox, Inspector, Realities, Time & Value and Hands (the full list of buttons is in the ribbon walk-through the developer keeps; this page was written when there were five tabs and is being rechecked). It remembers your tab and whether it is folded.\n\n| Tab | Groups (buttons) |\n|---|---|\n| OmniStar ✧ | Docs (this guide, with search); OmniStarLight (search sites and docs, the Q key) |\n| Home ▦ | Dashboard (Dashboard, Start HUD); Navigation (NavMap, MiniMap, Landing); Create (OmniDraw, Static, Dynamic, Behavior, Path node, Terminal node, Sound node, Music node, Song node, Node order, Floor panels); Tools (Music player (OmniMusicPlayer, was OmniMixer), Translator, Presenter, Gallery, Sound settings, Expression, BeatPad, Browser, OmniDJ, Song editor); Windows (PanelControl, Panel Tray); Assistance (Shortcuts, Terminal, Fullscreen, Refresh, Reset HUD). Refresh reloads the page; Reset HUD puts window sizes, the OmniNotify box and the userCompass back in their default places without reloading and touches no data |\n| Inspector ◧ | Panel (Inspector); Node, Look & logic, Content (the 13 sections, see [Inspector](03_Nodes_and_Inspector.md)) |\n| Realities ⟐ | Realities (Realities, Experiences, Spaces, Times, Products); Axes (Dim. Axes, Axinator, Tunnels, Domain grid); Scopes (Visor, Select, Floors, User space); Chronos (Chronos, Play, Step ◀, Step ▶, To start, Add node, Marker); Value (Store, Exchange, Wallet, Store Settings, Dev Store); Save (Save nodes) |\n| Hands ⚇ | Pads (LH, RH, OmniHand, Conscious, LH + RH together); Banner (⟐Hands, ⟐Hands LH/RH); Menus (⟐mniMenu, ⟐NavMenu); Tools (the four ⬢ menus); Settings (the four hand settings); Fire & tunnels (LH fire, RH fire, Tunnels, Axinator). Since V190 a thin divider (with a colour cap) separates each hand's buttons (LH, RH, OmniHand, Conscious) in every group |\n\nDev Store is marked DEV: a developer panel, not for normal use. Hover any button to see its key.\n\n## Folding it\n\n- Desktop: the ⌃ chevron folds the ribbon. Clicking the active tab again, or double-clicking a tab, also folds it. The mouse wheel scrolls the buttons sideways.\n- Phone (700px wide or less): only tabs show. Tap a tab and its buttons drop down over the scene. Tap the tab again, tap outside, or press Escape to close.\n\n## OmniNotify\n\n**OmniNotify** is the info box. Since V190 it docks under your profile (top left) by default; drag it elsewhere, or double-click its header to dock it back, and it remembers where you left it. Point at (or focus) any button or icon and it shows the name, a key chip, where it comes from, and what it does. Nothing happens until you hover; idle text reads \"Hover any tool, button or icon to see its name, shortcut and what it does.\"\n\n| Device | How |\n|---|---|\n| Mouse | Hover for a moment (about 0.12 s). It reverts about 1.2 s after you leave |\n| Keyboard | Focus a control; it shows at once |\n| Touch | Long-press (0.45 s); reverts after about 2.5 s |\n\nThe box also shows the latest notification line; click it for the feed. You can drag its header, resize with the bottom-right grip, double-click the header to dock it back, and fold it with the ▾ chevron (it starts folded on phones). The ⟐Notify bar in the top bar also opens the feed.\n\n## The dock\n\nThe dock is the bar at the bottom (52px).\n\n| Part | Does |\n|---|---|\n| ⚇ | Show / hide the two top hands |\n| ⚉ | Show / hide the two bottom hands (LH / RH) |\n| Centre tray | Minimized panels appear as icons; click to bring one back. Empty: \"no docked panels\" |\n| ▲ (right) | \"Panel Tray\": opens the panel tray |\n\nA panel's _ button minimizes it to the dock.\n\nThe ⚇ and ⚉ icons are half-filled when only one hand of the pair is shown. Ribbon Hands tab > **Summon** has the pair buttons plus one button per hand (LH, RH, OH, CH); the same four toggles are rows in the ⟐OmniHands panel.\n\n## The OmniDock_Realities row (V191)\n\nA second, thin dock sits directly **above** the dock: the **OmniDock_Realities**. It holds one small **wireframe icon for each main shape** a node can have (Box, Sphere, Cylinder, Cone, Torus, TorusKnot, Octahedron, Tetrahedron, Icosahedron, Dodecahedron, Plane, Circle, Ring, Capsule, Lathe, Tube, Extrude, Shape, Edges, Wireframe: the same 20 as the geometry picker). The row has its own space, so it **scrolls sideways** (drag it, swipe it, or use the mouse wheel) without a scrollbar.\n\n| Action | Does |\n|---|---|\n| Hover a shape (desktop) | The OmniNotify box shows the shape's name and its **number of nodes**, for example \"4 nodes\". The icon also turns slowly while the pointer is on it (not when your device asks for reduced motion) |\n| Tap a shape once (phone) | The same quick tip appears and the shape is marked. **Tap it again** (within 6 seconds) to open its list. A long-press also shows the tip |\n| Click a shape | Opens **⟐RealitiesInShape**, a window listing every node with that shape: its name, its kind (node, group, essence, store item, value, structural ...) and its **id**. Click a row to select that node and fly to it. The list updates by itself when nodes are added, removed or given another shape. Click the same shape again to close the window |\n| ⚙ at the right end | Opens the OmniDock_Realities settings |\n\nThe **userCompass** now lives at the **left end** of this row by default. You can still drag it anywhere (a spot you chose is remembered and wins). **Dock compass** (in the settings, or in Admin > UI Settings) puts it back in the row.\n\nThe row stays between the two bottom hands, so it never covers them or the dock. The icons get bigger or smaller with the screen width, and on a phone the row stays one line and scrolls. The X meter (the thin horizontal bar) and the bottom sheets sit above the row.\n\nSettings (Admin > UI Settings > OmniDock_Realities > Open settings, or the ⚙ on the row, or the nav item `⟐OmniDockRealitiesSettings`): **Show** the row; **icon size** with S / M / L buttons and a 60 to 160 % slider; **opacity** (20 to 100 %); **hide shapes with 0 nodes**; and for **each shape** its own colour and opacity with a reset. Everything applies at once and is remembered on this device. Counts are the nodes in the current reality; nothing here involves money.\n\n## Resizing and maximizing panels (V187)\n\nEvery panel window can be resized and maximized.\n\n- **Resize**: drag any edge or corner (eight zones; a larger grab area on a touch screen). Smallest size about 220 x 120; a panel never goes under the ribbon or the dock. Content scrolls, the title bar stays.\n- **Maximize**: the square ⛶ button in the title bar, left of minimize / close, or double-click the title bar. The panel fills the free area (full width, below the ribbon and the top hands, above the dock). The button becomes ❐; press it or double-click again to restore the exact earlier size and place. A maximized panel cannot be dragged.\n- **Remembered**: sizes are saved per panel (not positions, and never the maximized state). Reset them in Admin > UI Settings > Window sizes.\n- **Phone**: panels are bottom sheets; drag the top edge to change the height; the maximize button fills the screen between ribbon and dock.\n- Not windows, so no handles: the ribbon, dock, hands and pads, toasts, tooltips, small pickers and context menus.\n",
   "headings": [
    {
     "level": 1,
@@ -423,7 +433,7 @@ export const DOCS = [
   "id": "09-settings-and-admin",
   "file": "09_Settings_and_Admin.md",
   "title": "Settings and Admin",
-  "text": "# 9. Settings and Admin\n\nApplies to: V194 · Status: verified against code on 2026-10-12 · Real devices: not verified.\n\n[Guide index](README.md) · Previous: [OmniStore](08_OmniStore_and_OmniValue.md) · Next: [Keyboard and Touch](10_Keyboard_and_Touch_Cheatsheet.md)\n\n## Where settings live\n\nOpen the left drawer (☰ on ⟐OmniHand, or ribbon Hands tab > Menus > ⟐mniMenu). Below the divider are two groups:\n\n| Group | For | Naming |\n|---|---|---|\n| ⟐Admin | You, the user. Settings you may change | Panels are called `<System>Settings`, e.g. OmniStoreSettings |\n| ⟐Developer | Builders and testing. Not for normal use | Panels are called `Dev<System>Settings`, e.g. DevOmniStoreSettings |\n\nBoth open a numbered list of slots. Admin slots include OmniAdminSettings (1), OmniParticleSettings (2), OmniWallpaperSettings (3), MiniMapSettings (4), OmniCameraMovementOptions (5), UserTime (6), WindowInspector (7), FloorSettings (8), ToolTipSettings (9), TerminalSettings (11), OmniMeter(Internal) (13), FloorManager (16), DimensionalAxesSettings (17), OmniAxinator (18) and OmniStoreSettings (19). Slot 10 \"⟳ Reset All JSON Data\" asks first, then clears every JSON tree; it cannot be undone. Developer slots hold test tools; leave them alone. Access control is not built: anyone can open them. Slot 7 is DevClaudeCheck (see below).\n\n## Claude Check (developer-only; not for normal use)\n\nSlot 7 of ⟐Developer opens DevClaudeCheck, a checklist the builders use to test each version and send notes back. It does nothing for normal use; ignore it. How it works is in `docs/omniproducts/CLAUDE_CHECK_DESIGN.md`.\n\n## The ⟐Admin panel (slot 1)\n\nStaged: changes apply when you press ⇩.\n\n| Group | Options |\n|---|---|\n| Theme | Panel theme (Dark, Light, Custom); for Custom type Background, Border and Accent as rgba values and press \"Apply Custom Colors\" (applies at once) |\n| Theme presets (V205) | One click sets a **wallpaper and all the panel colours** together. Seven ship with the app (Midnight, Daylight, Ember, Ocean, Forest, Violet, High contrast). **Save current as theme** stores the wallpaper now showing (a slot, the default picture or a plain colour, and its alpha) plus the panel colours now in use as a theme of your own (up to 24; rename, replace with what is on screen, delete). A video wallpaper is switched off when a theme is applied; a theme that uses a wallpaper slot needs that slot to still be filled in this browser. Applies at once. |\n| Domain Grid | Grid colour, Opacity (0–1), Wireframe, Visible |\n| User Space | Colour, Size multiplier, Visible, Spinning, Texture |\n| UI Settings | Panel opacity (0.3 to 1); **Window sizes: Reset** puts every panel back to its original size and forgets saved sizes (V187); the **userCompass** section (V188, below) |\n| Data Management | ⌫ Clear Scene, ⬇ Export Reality, ⬆ Import Reality |\n\n### userCompass (Admin > UI Settings > userCompass, V188; own panel since V190)\n\nThe userCompass is the small clear globe in its own little panel. **Drag it anywhere** (it remembers the spot on this device); it stays inside the window and never covers the ribbon. Its controls apply **at once** (no ⇩ needed) and are remembered on this device. Clicking the globe, or right-clicking it, opens this section.\n\n| Option | Choices | Default |\n|---|---|---|\n| Show | on / off | on |\n| Size | Small 32 / Medium 44 / Large 56 px | Medium |\n| Spin | Off / Slow (28 s per turn) / Normal (14 s) / Fast (7 s) | Normal; **Off** if your device asks for reduced motion |\n| Mode | Spin, or Heading (the globe turns with the way the camera faces, like a compass) | Spin |\n| Line colour | White / Cyan / Accent (your theme's accent colour) | White |\n| Opacity | 30 to 100 % | 85 % |\n| Reset position | puts the panel back at its default spot | |\n| Reset userCompass | puts all of the above back, and the position | |\n\nSince V191 it sits by default at the **left end of the OmniDock_Realities row** just above the dock (see [Ribbon, OmniNotify and Dock](07_Ribbon_Notify_and_Dock.md)); **Reset position** or **Dock compass** puts it back there. If the row is hidden it falls back to the old spots: the strip under the logo, or when that strip is not free (narrow window, phone, or a moved OmniNotify box) the right edge under the ribbon. It is a small widget, not a window: it moves but has no resize handles or maximize. Click it (without dragging) to open this section; with the keyboard, focus it and press Enter, or use the arrow keys to move it (Shift for bigger steps).\n\n### OmniDock_Realities (Admin > UI Settings > OmniDock_Realities, V191)\n\nShow or hide the row of wireframe shapes above the dock, **Open settings** (icon size S / M / L plus a slider, opacity, a colour and opacity for each shape, hide shapes with 0 nodes, reset), and **Dock compass** (puts the userCompass back at the left end of the row). Stored on this device (`omni:dock-realities-v1`). Details: [Ribbon, OmniNotify and Dock](07_Ribbon_Notify_and_Dock.md).\n\n### OmniState_StrictAlign (Admin > UI Settings > OmniState_StrictAlign, V191)\n\nThe ` key moves any node along one axis (the checked one) with exact numbers. Controls apply at once and are remembered on this device (`omni:strictalign-v1`).\n\n| Option | Choices | Default |\n|---|---|---|\n| Step | 0.001 to 100 (also set in the panel's Step box and chips) | 0.1 |\n| Decimals (precision) | 0 to 6: every move is rounded to this many decimals and set as an exact value (V192) | 4 |\n| Shift = 10 x step | on: Shift multiplies the step by 10, Alt divides it by 10. Off: Shift uses the fixed Shift step below (V192) | on |\n| Shift step | 0.001 to 1000 (used when Shift = 10 x step is off; an older save that chose its own keeps using it) | 1 |\n| Show axis line | on / off | on |\n| Close after Enter | on / off | off |\n| Snap drag to step | on / off | on |\n| Reset StrictAlign | puts all of the above back | |\n\nKeys are in [Keyboard and Touch](10_Keyboard_and_Touch_Cheatsheet.md). A node that cannot be moved (a tracking node, a behaviour-locked or structural node, an object that is not an OmniNode) says why in the panel. If several nodes are set to move together, each moves by the same amount along the axis.\n\n### Reticle (Admin > UI Settings > Reticle, V190)\n\nA faint decorative technical circle in the middle of the screen, behind every panel. It cannot be clicked. It turns slowly (not when your device asks for reduced motion). Controls apply at once: **Show** (on by default), **Opacity** (5 to 100 %, default 15 %), **Reset reticle**.\n\n### Sound (Admin > UI Settings > Sound, V194)\n\nGlobal options for every node that makes sound: master volume, the speaker (mute), how many sounds play at once, mute on phones, ask before sound, the Enable sound prompt and the particle limit. They apply at once. The table is in [Sound nodes](12_Sound_Nodes.md). The window that edits one node's sound, ⟐SoundNodeSettings, is also in the ⟐Admin drawer (next free slot after the fixed ones).\n\n**Clear Scene** asks to confirm, then removes every created object. Cannot be undone. **Export Reality** downloads a .zip of all settings plus saved images, audio and video. **Import Reality** restores from such a zip and reloads the page. Export before you clear.\n\n## FloorNodeMakerSettings (Admin slot 20)\n\nOpens from the ⟐Admin special slot 20 or ribbon Home > Create > Floor panels. It is a normal window (resize, maximize; a bottom sheet on a phone).\n\n1. **Piece**: choose I, O, T, S, Z, J, L or an extra (single, double, three-cell). **Rotate** turns it a quarter turn; **Mirror** flips it.\n2. **Grid** (12 x 12 by default, 6 to 24): with the Piece tool, click an empty cell to stamp the piece there (hover shows its footprint; red means it does not fit) and click a panel to remove that panel only. With the Face tool, click a panel, then give it a picture, GIF or video by file or https link; **Clear** removes it.\n3. **Place in scene** stamps the whole blueprint at the camera target; **Place at cell** uses a floor cell you type; **Place with pointer** lets you click the floor. Placing over existing panels is refused.\n\n| Setting | Range / default |\n|---|---|\n| Grid size | 6 to 24, default 12. Shrinking drops pieces that no longer fit |\n| Cell size | 1 to 200, default 20 (the floor grid unit); \"= floor unit\" resets it |\n| Panel thickness | 0.02 to 2, default 0.2 |\n| Colour, Opacity | default light blue, 0.1 to 1 (default 0.9) |\n| Snap to the floor grid | On: pieces sit exactly on floor cells |\n| Grid overlay on the floor | Draws the placement grid near the camera target |\n| Max panels | 20 to 1000, default 400, counted over the whole scene |\n\nThe media list shows stored files (in use / unused); **Clean unused** deletes the unused ones. Media is kept in this browser and goes with Export Reality / Import Reality (60 files at most). **Reset** restores the settings and keeps the blueprint.\n\n## Hand settings\n\nOpen with a pad's ⚙, ribbon Hands tab > Settings, or drawer ⟐OmniHands. Four tabs, one per hand.\n\n| Section | What |\n|---|---|\n| » Speed | Slider (0.01 to 50, logarithmic), exact box and presets (0.05, 0.25, 1, 5, 50) |\n| ✦ Ammo (LH, RH) | Current ammo, Release all, Max fired at once (1–32), Pair for two-node behaviours, Nearest nodes (1–8); Magazine: Load all, Clear, Reset to default |\n| ⟐ Fire (LH, RH) | See [Firing](04_Firing_and_Payloads.md): master switch, element kind, chain options, fire distance (2–60), max alive (1–200), word delay (50–3000) |\n| Movement | LH steps; RH altitude and orbit speeds (shared with ⟐CameraMovementOptions) |\n| Tunnels | Pin this tunnel, followPads, step and axis duration (0.1–3 s), hold-to-repeat (100–2000 ms), travel stagger, clock hour, reset marker |\n| ⟐Hands banner | Show hands banner, Show bottom hands |\n| ⚇ Pad | Show pad on start, Re-dock pad |\n| Reset | \"Reset <product> settings to defaults\" resets that hand only |\n\n## Safe resets\n\n| To undo | Use | Effect |\n|---|---|---|\n| One hand's settings | Reset <product> settings to defaults | Only that hand |\n| A tunnel marker | Reset marker to the root; Reset Both Markers to Default | Only the marker |\n| Store look | Look tab > Reset to default | Only the look |\n| Store wallet | Reset sandbox | Only the wallet |\n| Everything you built | Clear Scene | Removes objects; **permanent** |\n| Everything | Clear browser site data ([Troubleshooting](11_Troubleshooting.md)) | Erases all saved data |\n\nPanel opacity and the theme make panels see-through or recoloured; they do not change what is saved in your scene.\n",
+  "text": "# 9. Settings and Admin\n\nApplies to: V194 · Status: verified against code on 2026-10-12 · Real devices: not verified.\n\n[Guide index](README.md) · Previous: [OmniStore](08_OmniStore_and_OmniValue.md) · Next: [Keyboard and Touch](10_Keyboard_and_Touch_Cheatsheet.md)\n\n## Where settings live\n\nOpen the left drawer (☰ on ⟐OmniHand, or ribbon Hands tab > Menus > ⟐mniMenu). Below the divider are two groups:\n\n| Group | For | Naming |\n|---|---|---|\n| ⟐Admin | You, the user. Settings you may change | Panels are called `<System>Settings`, e.g. OmniStoreSettings |\n| ⟐Developer | Builders and testing. Not for normal use | Panels are called `Dev<System>Settings`, e.g. DevOmniStoreSettings |\n\nBoth open a numbered list of slots. Admin slots include OmniAdminSettings (1), OmniParticleSettings (2), OmniWallpaperSettings (3), MiniMapSettings (4), OmniCameraMovementOptions (5), UserTime (6), WindowInspector (7), FloorSettings (8), ToolTipSettings (9), TerminalSettings (11), OmniMeter(Internal) (13), FloorManager (16), DimensionalAxesSettings (17), OmniAxinator (18) and OmniStoreSettings (19). Slot 10 \"⟳ Reset All JSON Data\" asks first, then clears every JSON tree; it cannot be undone. Developer slots hold test tools; leave them alone. Access control is not built: anyone can open them. Slot 7 is DevClaudeCheck (see below).\n\n## Claude Check (developer-only; not for normal use)\n\nSlot 7 of ⟐Developer opens DevClaudeCheck, a checklist the builders use to test each version and send notes back. It does nothing for normal use; ignore it. How it works is in `docs/omniproducts/CLAUDE_CHECK_DESIGN.md`.\n\n## The ⟐Admin panel (slot 1)\n\nStaged: changes apply when you press ⇩.\n\n| Group | Options |\n|---|---|\n| Theme | Panel theme (Dark, Light, Custom); for Custom type Background, Border and Accent as rgba values and press \"Apply Custom Colors\" (applies at once) |\n| Theme presets (V205) | One click sets a **wallpaper and all the panel colours** together. Seven ship with the app (Midnight, Daylight, Ember, Ocean, Forest, Violet, High contrast). **Save current as theme** stores the wallpaper now showing (a slot, the default picture or a plain colour, and its alpha) plus the panel colours now in use as a theme of your own (up to 24; rename, replace with what is on screen, delete). A video wallpaper is switched off when a theme is applied; a theme that uses a wallpaper slot needs that slot to still be filled in this browser. Applies at once. |\n| Domain Grid | Grid colour, Opacity (0–1), Wireframe, Visible |\n| User Space | Colour, Size multiplier, Visible, Spinning, Texture |\n| UI Settings | Panel opacity (0.3 to 1); **Window sizes: Reset** puts every panel back to its original size and forgets saved sizes (V187); the **userCompass** section (V188, below) |\n| Data Management | ⌫ Clear Scene, ⬇ Export Reality, ⬆ Import Reality |\n\n### userCompass (Admin > UI Settings > userCompass, V188; own panel since V190)\n\nThe userCompass is the small clear globe in its own little panel. **Drag it anywhere** (it remembers the spot on this device); it stays inside the window and never covers the ribbon. Its controls apply **at once** (no ⇩ needed) and are remembered on this device. Clicking the globe, or right-clicking it, opens this section.\n\n| Option | Choices | Default |\n|---|---|---|\n| Show | on / off | on |\n| Size | Small 32 / Medium 44 / Large 56 px | Medium |\n| Spin | Off / Slow (28 s per turn) / Normal (14 s) / Fast (7 s) | Normal; **Off** if your device asks for reduced motion |\n| Mode | Spin, or Heading (the globe turns with the way the camera faces, like a compass) | Spin |\n| Line colour | White / Cyan / Accent (your theme's accent colour) | White |\n| Opacity | 30 to 100 % | 85 % |\n| Reset position | puts the panel back at its default spot | |\n| Reset userCompass | puts all of the above back, and the position | |\n\nSince V191 it sits by default at the **left end of the OmniDock_Realities row** just above the dock (see [Ribbon, OmniNotify and Dock](07_Ribbon_Notify_and_Dock.md)); **Reset position** or **Dock compass** puts it back there. If the row is hidden it falls back to the old spots: the strip under the logo, or when that strip is not free (narrow window, phone, or a moved OmniNotify box) the right edge under the ribbon. It is a small widget, not a window: it moves but has no resize handles or maximize. Click it (without dragging) to open this section; with the keyboard, focus it and press Enter, or use the arrow keys to move it (Shift for bigger steps).\n\n### OmniDock_Realities (Admin > UI Settings > OmniDock_Realities, V191)\n\nShow or hide the row of wireframe shapes above the dock, **Open settings** (icon size S / M / L plus a slider, opacity, a colour and opacity for each shape, hide shapes with 0 nodes, reset), and **Dock compass** (puts the userCompass back at the left end of the row). Stored on this device (`omni:dock-realities-v1`). Details: [Ribbon, OmniNotify and Dock](07_Ribbon_Notify_and_Dock.md).\n\n### OmniState_StrictAlign (Admin > UI Settings > OmniState_StrictAlign, V191)\n\nThe ` key moves any node along one axis (the checked one) with exact numbers. Controls apply at once and are remembered on this device (`omni:strictalign-v1`).\n\n| Option | Choices | Default |\n|---|---|---|\n| Step | 0.001 to 100 (also set in the panel's Step box and chips) | 0.1 |\n| Decimals (precision) | 0 to 6: every move is rounded to this many decimals and set as an exact value (V192) | 4 |\n| Shift = 10 x step | on: Shift multiplies the step by 10, Alt divides it by 10. Off: Shift uses the fixed Shift step below (V192) | on |\n| Shift step | 0.001 to 1000 (used when Shift = 10 x step is off; an older save that chose its own keeps using it) | 1 |\n| Show axis line | on / off | on |\n| Close after Enter | on / off | off |\n| Snap drag to step | on / off | on |\n| Reset StrictAlign | puts all of the above back | |\n\nKeys are in [Keyboard and Touch](10_Keyboard_and_Touch_Cheatsheet.md). A node that cannot be moved (a tracking node, a behaviour-locked or structural node, an object that is not an OmniNode) says why in the panel. If several nodes are set to move together, each moves by the same amount along the axis.\n\n### Reticle (Admin > UI Settings > Reticle, V190)\n\nA faint decorative technical circle in the middle of the screen, behind every panel. It cannot be clicked. It turns slowly (not when your device asks for reduced motion). Controls apply at once: **Show** (on by default), **Opacity** (5 to 100 %, default 15 %), **Colour** (any colour, or **Follow theme** for the theme's accent, the default), **Brightness** (40 to 200 %, default 100 %), **Shadow** (0 to 100, default 0: a soft dark shadow behind the lines so they stay readable on a bright wallpaper), **Reset reticle**. Your choices are remembered in this browser (V271).\n\n### Sound (Admin > UI Settings > Sound, V194)\n\nGlobal options for every node that makes sound: master volume, the speaker (mute), how many sounds play at once, mute on phones, ask before sound, the Enable sound prompt and the particle limit. They apply at once. The table is in [Sound nodes](12_Sound_Nodes.md). The window that edits one node's sound, ⟐SoundNodeSettings, is also in the ⟐Admin drawer (next free slot after the fixed ones).\n\n**Clear Scene** asks to confirm, then removes every created object. Cannot be undone. **Export Reality** downloads a .zip of all settings plus saved images, audio and video. **Import Reality** restores from such a zip and reloads the page. Export before you clear.\n\n## FloorNodeMakerSettings (Admin slot 20)\n\nOpens from the ⟐Admin special slot 20 or ribbon Home > Create > Floor panels. It is a normal window (resize, maximize; a bottom sheet on a phone).\n\n1. **Piece**: choose I, O, T, S, Z, J, L or an extra (single, double, three-cell). **Rotate** turns it a quarter turn; **Mirror** flips it.\n2. **Grid** (12 x 12 by default, 6 to 24): with the Piece tool, click an empty cell to stamp the piece there (hover shows its footprint; red means it does not fit) and click a panel to remove that panel only. With the Face tool, click a panel, then give it a picture, GIF or video by file or https link; **Clear** removes it.\n3. **Place in scene** stamps the whole blueprint at the camera target; **Place at cell** uses a floor cell you type; **Place with pointer** lets you click the floor. Placing over existing panels is refused.\n\n| Setting | Range / default |\n|---|---|\n| Grid size | 6 to 24, default 12. Shrinking drops pieces that no longer fit |\n| Cell size | 1 to 200, default 20 (the floor grid unit); \"= floor unit\" resets it |\n| Panel thickness | 0.02 to 2, default 0.2 |\n| Colour, Opacity | default light blue, 0.1 to 1 (default 0.9) |\n| Snap to the floor grid | On: pieces sit exactly on floor cells |\n| Grid overlay on the floor | Draws the placement grid near the camera target |\n| Max panels | 20 to 1000, default 400, counted over the whole scene |\n\nThe media list shows stored files (in use / unused); **Clean unused** deletes the unused ones. Media is kept in this browser and goes with Export Reality / Import Reality (60 files at most). **Reset** restores the settings and keeps the blueprint.\n\n## Hand settings\n\nOpen with a pad's ⚙, ribbon Hands tab > Settings, or drawer ⟐OmniHands. Four tabs, one per hand.\n\n| Section | What |\n|---|---|\n| » Speed | Slider (0.01 to 50, logarithmic), exact box and presets (0.05, 0.25, 1, 5, 50) |\n| ✦ Ammo (LH, RH) | Current ammo, Release all, Max fired at once (1–32), Pair for two-node behaviours, Nearest nodes (1–8); Magazine: Load all, Clear, Reset to default |\n| ⟐ Fire (LH, RH) | See [Firing](04_Firing_and_Payloads.md): master switch, element kind, chain options, fire distance (2–60), max alive (1–200), word delay (50–3000) |\n| Movement | LH steps; RH altitude and orbit speeds (shared with ⟐CameraMovementOptions) |\n| Tunnels | Pin this tunnel, followPads, step and axis duration (0.1–3 s), hold-to-repeat (100–2000 ms), travel stagger, clock hour, reset marker |\n| ⟐Hands banner | Show hands banner, Show bottom hands |\n| ⚇ Pad | Show pad on start, Re-dock pad |\n| Reset | \"Reset <product> settings to defaults\" resets that hand only |\n\n## Safe resets\n\n| To undo | Use | Effect |\n|---|---|---|\n| One hand's settings | Reset <product> settings to defaults | Only that hand |\n| A tunnel marker | Reset marker to the root; Reset Both Markers to Default | Only the marker |\n| Store look | Look tab > Reset to default | Only the look |\n| Store wallet | Reset sandbox | Only the wallet |\n| Everything you built | Clear Scene | Removes objects; **permanent** |\n| Everything | Clear browser site data ([Troubleshooting](11_Troubleshooting.md)) | Erases all saved data |\n\nPanel opacity and the theme make panels see-through or recoloured; they do not change what is saved in your scene.\n\n### Symbols, not emoji (V274)\nThe interface uses plain Unicode symbols, not emoji, so every icon takes the theme colour. For example: save ⇩, delete ⌫, pin ⚓︎, sound ♪ and mute ⊘, play/pause ▶ ❚❚, lock ⚿ / unlock ⚷, target ◎, search ⌕. Emoji still appear where they are your content: the emoji picker, store goods, currency flags and value-type icons.\n",
   "headings": [
    {
     "level": 1,
@@ -484,6 +494,11 @@ export const DOCS = [
     "level": 2,
     "text": "Safe resets",
     "id": "safe-resets"
+   },
+   {
+    "level": 3,
+    "text": "Symbols, not emoji (V274)",
+    "id": "symbols-not-emoji-v274"
    }
   ]
  },
@@ -491,7 +506,7 @@ export const DOCS = [
   "id": "10-keyboard-and-touch-cheatsheet",
   "file": "10_Keyboard_and_Touch_Cheatsheet.md",
   "title": "Keyboard and Touch Cheatsheet",
-  "text": "# 10. Keyboard and Touch Cheatsheet\n\nApplies to: V195 (V201 additions below) · Status: verified against code on 2026-10-12 (V195 rows for Q, Ctrl/Cmd+K and Expression typing written from the V195 code) · Real devices: not verified.\n\n[Guide index](README.md) · Previous: [Settings and Admin](09_Settings_and_Admin.md) · Next: [Troubleshooting](11_Troubleshooting.md)\n\nKeys are ignored while you type in a text box. \"Everywhere\" means anywhere in the app. Keys listed here were checked in the code; the in-app Assistance > Keyboard Shortcuts panel lists only some of them.\n\n| Key | Where it works | What it does |\n|---|---|---|\n| **Camera** | | |\n| W A S D | Everywhere | LH pad: forward, left, back, right |\n| R / F | Everywhere | Camera up / down |\n| (E / Q) | Removed in V195 | E and Q no longer move the LH pad (Q opens OmniStarLight). Use the ASC / DSC corner buttons on the LH pad |\n| Arrow Up / Down | Everywhere | RH pad: rise / fall |\n| Arrow Left / Right | Everywhere | RH pad: orbit left / right around the current target (the selected node, else the point just ahead of you), not the scene origin (V192) |\n| Y / H | Everywhere | RH pad corner buttons: orbit up / down around the current target; keeps going all the way around, over the top and under the bottom (V192; V191 stopped 5 degrees short of straight up / down) |\n| U / V | Everywhere | LH pad corner buttons: orbit up / down, the same continuous orbit as Y / H (V192) |\n| C | Everywhere (not while hovering Chronos) | Return to the landing view |\n| **Hands** | | |\n| 1 / 2 | Everywhere | ⟐OmniHand ☰ / ⟐ConsciousHand ☰ (top-row digits or numpad) |\n| 3 / 4 | Everywhere | OmniHand / ConsciousHand ⬢ Tools |\n| Left Shift / Right Shift | Everywhere | LH ⬢ / RH ⬢ Tools |\n| Numpad / * - + | Everywhere | OmniHand pad up, down, left, right |\n| Numpad 7 9 5 6 | Everywhere | ConsciousHand pad up, down, left, right |\n| [ / ] | Everywhere | Cycle ammo on the last-touched LH/RH pad |\n| Space / Enter | Fire button focused | Fire |\n| **Panels and tools** | | |\n| N | Everywhere | OmniDraw mode picker |\n| B | Everywhere | OmniBrowser window |\n| P | Everywhere | OmniPresenter |\n| G | Everywhere | OmniGallery |\n| T | Everywhere, unless a button has focus | OmniTranslator |\n| K | Everywhere | OmniMusicPlayer (was OmniMixer) |\n| Q | Everywhere, not while typing in a text box, not in Expression typing | OmniStarLight: search sites and docs; Up/Down + Enter pick, Escape closes (V195; it was Ctrl/Cmd+K) |\n| Ctrl+K (Cmd+K on Mac) | Everywhere, also inside a text box | **Expression typing** on / off: your keys become a two-handed instrument (V195). While it is on, ALL other keys are taken by it except Esc and browser shortcuts. Esc leaves. See [Expression typing](13_Expression_Typing.md) |\n| PageUp / PageDown | In the Docs panel | Scroll the page; at the end, turn to the next/previous page |\n| M | Everywhere (not while hovering Chronos) | Mini map |\n| Enter | Everywhere, unless a button has focus | Start HUD |\n| O / Shift+O | Everywhere | Show/hide the User Space sphere / toggle its spin |\n| 0 or 9 (top row) | Everywhere | Domain grid sphere |\n| ( and ) | Everywhere | Wallpaper sphere spin direction |\n| F1 | Everywhere | Terminal (before V191 the ` key also opened it; ` now belongs to StrictAlign) |\n| ` (Backquote) | Everywhere, not while typing in a text box | **OmniState_StrictAlign** on / off: move the selected node along ONE axis with exact coordinates (V191) |\n| F3 | Everywhere | Camera auto-rotate |\n| F6 | Everywhere | Window inspector dev tool |\n| J | Only while OmniMeter(External) is on | OmniStemming |\n| F4 | Everywhere | Fullscreen on/off |\n| F2 | Everywhere | Reload the page |\n| Escape | Everywhere | Closes the open drawer, speed popover, Axinator node menu, ribbon overlay, terminal; cancels placing/path mode and deselects; leaves fullscreen |\n| **Only while a panel is hovered or focused** | | |\n| Space, ← →, Home, End, I, O, M, C, Delete, + -, Escape | Chronos window | See [Chronos](06_Chronos_Player_and_Timeline.md) |\n| → ↓ / ← ↑, Space, Esc, Home, End | OmniPresenter open | Next / previous, play, stop, first / last |\n\nY, H, U and V do nothing while Ctrl, Cmd or Alt is held (browser shortcuts keep working), and are ignored while you type in a text box. Not checked on a device.\n\nNote: R and F are bound both to the camera and the RH pad. Whether they move you twice has not been checked on a device.\n\n## Expression typing keys (V195; only while the mode is on)\n\nPress Ctrl/Cmd+K to turn it on, Esc to leave. Full page: [Expression typing](13_Expression_Typing.md).\n\n| Key | What it does |\n|---|---|\n| A S D F G (white) and W E R T Y (black) | Left hand: C D E F G and C# D# F# G# A#, octave 3. Z X C V play G A B C |\n| J K L ; ' (white) and U I O P [ (black) | Right hand: C D E F G and C# D# F# G# A#, octave 4. M , . / play G A B C |\n| Space | Sustain pedal while held |\n| B / N | Octave down / up (which hand: Admin or the settings window) |\n| Left Shift + Up / Down | Modulation up / down (it stays) |\n| Right Shift + Up / Down | Pitch bend up / down (springs back) |\n| Right Shift + Left / Right | Second axis (pan), springs back |\n| Enter / Ctrl or Cmd + Enter | Play-stop request / record request (needs a music node; see the page) |\n| Esc | Leave the mode |\n\n## OmniState_StrictAlign keys (V191, upgraded in V192)\n\nPress ` with a node selected. A small panel shows the node's exact **world** X, Y, Z. Only the **checked** axis can change; the other two are locked.\n\n**Pick any node:** while the mode is on, click any node in the scene to make it the target (the panel names it). In Path or Place mode, a click in the scene only picks a node while this mode is on (it cannot connect or place anything).\n\n**One axis at a time:** each coordinate has a **checkmark**. Check X, Y or Z and the others uncheck; the last checkmark cannot be unchecked. The keys below do the same.\n\n**Step:** the **Step** box (the \"space iterator\") is how far one arrow press moves the node, in world units. Type any number from 0.001 to 100 and press Enter, or tap a preset chip: **0.01, 0.1, 1, 10**. It is saved on this device. The **-** and **+** arrow buttons move the node by one step along the checked axis; **hold** them to repeat. Shift = 10 x step, Alt = step / 10 (on the buttons and the wheel). Every move is an exact value rounded to the **Decimals** setting (default 4), so 100 steps of 0.1 land exactly on 10.\n\n| Key | While the mode is on |\n|---|---|\n| 1 2 3 or x y z | Check the X, Y or Z axis |\n| Arrow Up / Right, PageUp | One step up along the axis (**Shift** = 10 x step) |\n| Arrow Down / Left, PageDown | One step down |\n| Mouse wheel over the node or its line | One step (the wheel zooms as usual elsewhere) |\n| Enter | Jump to the checked axis field to type an exact value; Enter again moves the node there |\n| Ctrl+Z (Cmd+Z) | Undo the last move made in this mode (a whole hold of the arrow button is one undo) |\n| Esc or ` | Leave the mode |\n\nTouch: tap a node to pick it, tick an axis, tap the - / + buttons (hold to repeat), drag the coloured line with a finger, and type in the field.\n\nA node that cannot be moved (a tracking node, a behaviour-locked or structural node, an object that is not an OmniNode) says why in the panel; the arrow buttons are dimmed.\n\n## CryptX keyboard (right edge; launcher > Keyboard) (V192)\n\nThe ⟐ quick launcher's **Keyboard** entry opens a keyboard that slides out from the right edge. **Click a key to type it** (into the text box that has the focus, and to the app's own key handlers). At the **bottom** of the panel two arrows work the drawer: **◂** pulls the next column of keys out, **▸** pushes the last one back in (the order is Control, three letter rows, digits, symbols). **Drag the strip on the panel's left edge** to move it anywhere on screen; dragging never presses a key, it stays inside the window, and it remembers its place and drawer state on this device. **×** closes it. With a mouse: wheel over the panel moves the highlight, right-click pushes a column in, middle-click closes; the mouse's back / forward buttons pull a column out / push it in. Keys are lowercase only (no Shift layer yet).\n\n## Panel windows (V187)\n\n| Action | Mouse | Touch |\n|---|---|---|\n| Resize | Drag an edge or corner | Drag an edge or corner (larger grab area) |\n| Maximize / restore | ⛶ button or double-click the title bar | ⛶ button (36 px) |\n\nNo key was added for maximize (Esc and Alt+Enter already have other uses).\n\n## Firing shortcuts without a physical keyboard (V201)\n\nEvery shortcut in the Keyboard Shortcuts list can be fired three ways. They all send the same real key press, so the app cannot tell them from the keyboard.\n\n- **OmniKeys > Command** (V202: the **Command** button in the header of the Kryptx keyboard opens it; or switch to the QWERTY view with the keyboard button and pick the Command tab): a strip of buttons under the mode note, one per shortcut. It also has Tab, Backspace, Delete, Home, End, Page Up and Page Down, which the key grid has no button for (dashed). The key grid still works as before: click a modifier to hold it, then a key.\n- **The command terminal:** `key q`, `key ctrl+k`, `key pagedown`, `key numpad7` send one key press; `shortcut fullscreen` fires a listed shortcut by words; `shortcut` alone lists them all.\n- **The list itself:** Ribbon Home > Assistance > Keyboard Shortcuts. All three read one table (`utils/OmniShortcutTable.js`), so a new shortcut added there shows up in all of them.\n\n## Touch\n\n| Mouse/keyboard | Touch |\n|---|---|\n| Hover for OmniNotify | Long-press 0.45 s |\n| Drag to orbit | One-finger drag |\n| Zoom with wheel | Pinch |\n| Right-drag pan | Not checked |\n| Ctrl+wheel zoom in timeline | Two-finger pinch |\n| Keys | Use the on-screen pads and ribbon (every key has a button) |\n\nTouch behaviour is untested on real devices; see the [index appendix](README.md#unverified-needs-a-human-on-a-real-device).\n\n## Keys that do NOT exist yet\n\n| Wanted | Status |\n|---|---|\n| Undo, redo (Ctrl/Cmd+Z, Shift+Z) | Planned, not available yet |\n| Copy, cut, paste (C, X, V with Ctrl/Cmd) | Planned, not available yet |\n| Arrow keys in the store | Not bound |\n| Ctrl/Cmd+F1 | Not bound |\n\nSee [DeeperSettings build order](../dev/Roles/Developer/buildOrder_DeeperSettings_V01.md), item D5.\n",
+  "text": "# 10. Keyboard and Touch Cheatsheet\n\nApplies to: V195 (V201 additions below) · Status: verified against code on 2026-10-12 (V195 rows for Q, Ctrl/Cmd+K and Expression typing written from the V195 code) · Real devices: not verified.\n\n[Guide index](README.md) · Previous: [Settings and Admin](09_Settings_and_Admin.md) · Next: [Troubleshooting](11_Troubleshooting.md)\n\nKeys are ignored while you type in a text box. \"Everywhere\" means anywhere in the app. Keys listed here were checked in the code; the in-app Assistance > Keyboard Shortcuts panel lists only some of them.\n\n| Key | Where it works | What it does |\n|---|---|---|\n| **Camera** | | |\n| W A S D | Everywhere | LH pad: forward, left, back, right |\n| R / F | Everywhere | Camera up / down |\n| (E / Q) | Removed in V195 | E and Q no longer move the LH pad (Q opens OmniStarLight). Use the ASC / DSC corner buttons on the LH pad |\n| Arrow Up / Down | Everywhere | RH pad: rise / fall |\n| Arrow Left / Right | Everywhere | RH pad: orbit left / right around the current target (the selected node, else the point just ahead of you), not the scene origin (V192) |\n| Y / H | Everywhere | RH pad corner buttons: orbit up / down around the current target; keeps going all the way around, over the top and under the bottom (V192; V191 stopped 5 degrees short of straight up / down) |\n| U / V | Everywhere | LH pad corner buttons: orbit up / down, the same continuous orbit as Y / H (V192) |\n| C | Everywhere (not while hovering Chronos) | Return to the landing view: camera (0, 2.5, -20), looking straight down -Z (V262) |\n| **Hands** | | |\n| 1 / 2 | Everywhere | ⟐OmniHand ☰ / ⟐ConsciousHand ☰ (top-row digits or numpad) |\n| 3 / 4 | Everywhere | OmniHand / ConsciousHand ⬢ Tools |\n| Left Shift / Right Shift | Everywhere | LH ⬢ / RH ⬢ Tools |\n| Numpad / * - + | Everywhere | OmniHand pad up, down, left, right |\n| Numpad 7 9 5 6 | Everywhere | ConsciousHand pad up, down, left, right |\n| [ / ] | Everywhere | Cycle ammo on the last-touched LH/RH pad |\n| Space / Enter | Fire button focused | Fire |\n| **Panels and tools** | | |\n| N | Everywhere | OmniDraw mode picker |\n| B | Everywhere | OmniBrowser window |\n| P | Everywhere | OmniPresenter |\n| G | Everywhere | OmniGallery |\n| T | Everywhere, unless a button has focus | OmniTranslator |\n| K | Everywhere | OmniMusicPlayer (was OmniMixer) |\n| Q | Everywhere, not while typing in a text box, not in Expression typing | OmniStarLight: search sites and docs; Up/Down + Enter pick, Escape closes (V195; it was Ctrl/Cmd+K) |\n| Ctrl+K (Cmd+K on Mac) | Everywhere, also inside a text box | **Expression typing** on / off: your keys become a two-handed instrument (V195). While it is on, ALL other keys are taken by it except Esc and browser shortcuts. Esc leaves. See [Expression typing](13_Expression_Typing.md) |\n| PageUp / PageDown | In the Docs panel | Scroll the page; at the end, turn to the next/previous page |\n| M | Everywhere (not while hovering Chronos) | Mini map |\n| Enter | Everywhere, unless a button has focus | Start HUD |\n| O / Shift+O | Everywhere | Show/hide the User Space sphere / toggle its spin |\n| 0 or 9 (top row) | Everywhere | Domain grid sphere |\n| ( and ) | Everywhere | Wallpaper sphere spin direction |\n| F1 | Everywhere | Terminal (before V191 the ` key also opened it; ` now belongs to StrictAlign) |\n| ` (Backquote) | Everywhere, not while typing in a text box | **OmniState_StrictAlign** on / off: move the selected node along ONE axis with exact coordinates (V191) |\n| F3 | Everywhere | Camera auto-rotate |\n| F6 | Everywhere | Window inspector dev tool |\n| J | Only while OmniMeter(External) is on | OmniStemming |\n| F4 | Everywhere | Fullscreen on/off |\n| F2 | Everywhere | Reload the page |\n| Escape | Everywhere | Closes the open drawer, speed popover, Axinator node menu, ribbon overlay, terminal; cancels placing/path mode and deselects; leaves fullscreen |\n| **Only while a panel is hovered or focused** | | |\n| Space, ← →, Home, End, I, O, M, C, Delete, + -, Escape | Chronos window | See [Chronos](06_Chronos_Player_and_Timeline.md) |\n| → ↓ / ← ↑, Space, Esc, Home, End | OmniPresenter open | Next / previous, play, stop, first / last |\n\nY, H, U and V do nothing while Ctrl, Cmd or Alt is held (browser shortcuts keep working), and are ignored while you type in a text box. Not checked on a device.\n\nNote: R and F are bound both to the camera and the RH pad. Whether they move you twice has not been checked on a device.\n\n## Expression typing keys (V195; only while the mode is on)\n\nPress Ctrl/Cmd+K to turn it on, Esc to leave. Full page: [Expression typing](13_Expression_Typing.md).\n\n| Key | What it does |\n|---|---|\n| A S D F G (white) and W E R T Y (black) | Left hand: C D E F G and C# D# F# G# A#, octave 3. Z X C V play G A B C |\n| J K L ; ' (white) and U I O P [ (black) | Right hand: C D E F G and C# D# F# G# A#, octave 4. M , . / play G A B C |\n| Space | Sustain pedal while held |\n| B / N | Octave down / up (which hand: Admin or the settings window) |\n| Left Shift + Up / Down | Modulation up / down (it stays) |\n| Right Shift + Up / Down | Pitch bend up / down (springs back) |\n| Right Shift + Left / Right | Second axis (pan), springs back |\n| Enter / Ctrl or Cmd + Enter | Play-stop request / record request (needs a music node; see the page) |\n| Esc | Leave the mode |\n\n## OmniState_StrictAlign keys (V191, upgraded in V192)\n\nPress ` with a node selected. A small panel shows the node's exact **world** X, Y, Z. Only the **checked** axis can change; the other two are locked.\n\n**Pick any node:** while the mode is on, click any node in the scene to make it the target (the panel names it). In Path or Place mode, a click in the scene only picks a node while this mode is on (it cannot connect or place anything).\n\n**One axis at a time:** each coordinate has a **checkmark**. Check X, Y or Z and the others uncheck; the last checkmark cannot be unchecked. The keys below do the same.\n\n**Step:** the **Step** box (the \"space iterator\") is how far one arrow press moves the node, in world units. Type any number from 0.001 to 100 and press Enter, or tap a preset chip: **0.01, 0.1, 1, 10**. It is saved on this device. The **-** and **+** arrow buttons move the node by one step along the checked axis; **hold** them to repeat. Shift = 10 x step, Alt = step / 10 (on the buttons and the wheel). Every move is an exact value rounded to the **Decimals** setting (default 4), so 100 steps of 0.1 land exactly on 10.\n\n| Key | While the mode is on |\n|---|---|\n| 1 2 3 or x y z | Check the X, Y or Z axis |\n| Arrow Up / Right, PageUp | One step up along the axis (**Shift** = 10 x step) |\n| Arrow Down / Left, PageDown | One step down |\n| Mouse wheel over the node or its line | One step (the wheel zooms as usual elsewhere) |\n| Enter | Jump to the checked axis field to type an exact value; Enter again moves the node there |\n| Ctrl+Z (Cmd+Z) | Undo the last move made in this mode (a whole hold of the arrow button is one undo) |\n| Esc or ` | Leave the mode |\n\nTouch: tap a node to pick it, tick an axis, tap the - / + buttons (hold to repeat), drag the coloured line with a finger, and type in the field.\n\nA node that cannot be moved (a tracking node, a behaviour-locked or structural node, an object that is not an OmniNode) says why in the panel; the arrow buttons are dimmed.\n\n## CryptX keyboard (right edge; launcher > Keyboard) (V192)\n\nThe ⟐ quick launcher's **Keyboard** entry opens a keyboard that slides out from the right edge. **Click a key to type it** (into the text box that has the focus, and to the app's own key handlers). At the **bottom** of the panel two arrows work the drawer: **◂** pulls the next column of keys out, **▸** pushes the last one back in (the order is Control, three letter rows, digits, symbols). **Drag the strip on the panel's left edge** to move it anywhere on screen; dragging never presses a key, it stays inside the window, and it remembers its place and drawer state on this device. **×** closes it. With a mouse: wheel over the panel moves the highlight, right-click pushes a column in, middle-click closes; the mouse's back / forward buttons pull a column out / push it in. Keys are lowercase only (no Shift layer yet).\n\n## Panel windows (V187)\n\n| Action | Mouse | Touch |\n|---|---|---|\n| Resize | Drag an edge or corner | Drag an edge or corner (larger grab area) |\n| Maximize / restore | ⛶ button or double-click the title bar | ⛶ button (36 px) |\n\nNo key was added for maximize (Esc and Alt+Enter already have other uses).\n\n## Firing shortcuts without a physical keyboard (V201)\n\nEvery shortcut in the Keyboard Shortcuts list can be fired three ways. They all send the same real key press, so the app cannot tell them from the keyboard.\n\n- **OmniKeys > Command** (V202: the **Command** button in the header of the Kryptx keyboard opens it; or switch to the QWERTY view with the keyboard button and pick the Command tab): a strip of buttons under the mode note, one per shortcut. It also has Tab, Backspace, Delete, Home, End, Page Up and Page Down, which the key grid has no button for (dashed). The key grid still works as before: click a modifier to hold it, then a key.\n- **The command terminal:** `key q`, `key ctrl+k`, `key pagedown`, `key numpad7` send one key press; `shortcut fullscreen` fires a listed shortcut by words; `shortcut` alone lists them all.\n- **The list itself:** Ribbon Home > Assistance > Keyboard Shortcuts. All three read one table (`utils/OmniShortcutTable.js`), so a new shortcut added there shows up in all of them.\n\n## Touch\n\n| Mouse/keyboard | Touch |\n|---|---|\n| Hover for OmniNotify | Long-press 0.45 s |\n| Drag to orbit | One-finger drag |\n| Zoom with wheel | Pinch |\n| Right-drag pan | Not checked |\n| Ctrl+wheel zoom in timeline | Two-finger pinch |\n| Keys | Use the on-screen pads and ribbon (every key has a button) |\n\nTouch behaviour is untested on real devices; see the [index appendix](README.md#unverified-needs-a-human-on-a-real-device).\n\n## Keys that do NOT exist yet\n\n| Wanted | Status |\n|---|---|\n| Undo, redo (Ctrl/Cmd+Z, Shift+Z) | Planned, not available yet |\n| Copy, cut, paste (C, X, V with Ctrl/Cmd) | Planned, not available yet |\n| Arrow keys in the store | Not bound |\n| Ctrl/Cmd+F1 | Not bound |\n\nSee [DeeperSettings build order](../dev/Roles/Developer/buildOrder_DeeperSettings_V01.md), item D5.\n\n## Lineup walk and doc pages (V252)\n\nAlt+W walk / stop · Alt+, / Alt+. previous / next stop · Alt+[ / Alt+] page back / forward. See [44](44_Ribbon_Walk_and_Pages.md).\n",
   "headings": [
    {
     "level": 1,
@@ -532,6 +547,11 @@ export const DOCS = [
     "level": 2,
     "text": "Keys that do NOT exist yet",
     "id": "keys-that-do-not-exist-yet"
+   },
+   {
+    "level": 2,
+    "text": "Lineup walk and doc pages (V252)",
+    "id": "lineup-walk-and-doc-pages-v252"
    }
   ]
  },
@@ -1071,7 +1091,7 @@ export const DOCS = [
   "id": "20-doc-nodes",
   "file": "20_Doc_Nodes.md",
   "title": "Doc nodes (DocNode)",
-  "text": "# 20. Doc nodes (DocNode)\n\nApplies to: V203 · Status: written from the V203 code (the node, the ⟐OmniDoc window, the Inspector block); tested in jsdom and once in headless Chromium with a generated PDF. **Not tried on a phone or with your own documents yet.**\n\n[Guide index](README.md) · Related: [Nodes and Inspector](03_Nodes_and_Inspector.md), [Audio library](18_Audio_Library.md)\n\n## What a doc node is\n\nA **doc node** is a flat sheet in the space that shows a document: a **PDF**, a **markdown** or **text** file, an **image**, or a **page of this guide**. You read it where it hangs, like a poster, and walk up to it for detail.\n\nIt is drawn as an ordinary picture on the sheet (a 2D canvas used as a texture). It does **not** use a web page or iframe floating over the scene (CSS3D) and it does **not** open an extra WebGL context, which is what makes embedded pages heavy on phones. To keep it light:\n\n- A sheet that is **far away, behind you, off screen or hidden** has no picture at all: just a plain sheet.\n- A sheet that is near is drawn **only as sharp as it needs to be** for its size on your screen (steps of 128, 256 ... up to 2048 pixels wide; at most 1024 on phones).\n- There is a **total budget** for all sheets together. If you have many in view, the farthest ones get less detail first.\n- Nothing is redrawn while you stand still. A sheet is redrawn only when its page, its document or its size step changes.\n\n## Make one\n\n1. Ribbon **Home > Create > Doc node** (or the **Doc** tile of the OmniDraw menu, or search **Doc node** in OmniStarLight). A sheet appears about 7 units in front of you, turned to face you with its top edge up (also when you look straight down). It starts on the **Guide index** so there is something to read at once. **⟐OmniDoc** opens.\n2. Choose another document in the **Document** list, or press **Import a file…** (or drop a file onto the window).\n3. Turn pages with **◀ ▶** or the **Page** box.\n\n## What you can import\n\n| Kind | Notes |\n|---|---|\n| PDF | Drawn with the real PDF renderer (text, images, shapes). The first PDF needs the internet once to load the PDF reader; after that it is cached by the browser. |\n| Markdown (.md) | Headings, lists, tables, code boxes, quotes, links (links are coloured, not clickable yet). Laid out into pages. |\n| Text (.txt) | Fixed-width font, long lines wrap, a form feed starts a new page. |\n| Image (PNG, JPG, GIF, WebP) | One page, fills the sheet in its own proportions. |\n| Guide pages | The pages of this guide, from the Document list. No import needed. |\n\nNot supported: Word / PowerPoint / Excel files (export to PDF first), zip files, empty files, anything over **50 MB**. The library keeps up to **60 documents and 250 MB** in this browser (IndexedDB). In a private window it works but the files vanish when you close it.\n\n## The ⟐OmniDoc window\n\n- **Doc node list, + Doc, Undo, Redo** at the top. It follows the selected doc node.\n- **Document, Import a file…** and the list of **your documents** (Rename, ×). Removing a document from the library makes sheets that show it say so.\n- **▲ Page up / ▼ Page down** buttons (and the PageUp / PageDown keys) and a **Page** box; the status line says *Opening…* or an error in plain words.\n- A **preview** of the current page and the **text of the page**, which you can select, and **Copy text**.\n- **Pages**: one page, or two pages like an open book (the sheet is twice as wide and turns two pages at a time). **Zoom %** (100–400; 100 shows the whole page) with − / + / Fit and arrows to move the zoomed view.\n- **Width** (1 to 30 units; the sheet keeps the document's proportions), **sides** (both, or front only), **quality** (auto, low = lighter, high = sharper), **paper** colour, **frame** (the coloured edge), **title**.\n\n## The Inspector block\n\nWith a doc node selected, **Appearance** has a **⟐ Doc node** block: document and page, **▲ Page up** and **▼ Page down**, **Pages**, **Zoom %**, **Width**, and **Open ⟐OmniDoc**.\n\n## Good to know\n\n- The document and the page are **saved with the node**. The file itself stays in this browser's library, so a scene moved to another browser shows *not in the library any more* until you import the file again.\n- Every change is one **Undo** step; dragging the width slider is one step.\n- The sheet is a real node: move, rotate, scale, colour (the frame) and StrictAlign work like any other node.\n- Turning pages inside the space (click the sheet, a gesture) and scrolling are not built yet; use ⟐OmniDoc or the Inspector.\n",
+  "text": "# 20. Doc nodes (DocNode)\n\nApplies to: V203 · Status: written from the V203 code (the node, the ⟐OmniDoc window, the Inspector block); tested in jsdom and once in headless Chromium with a generated PDF. **Not tried on a phone or with your own documents yet.**\n\n[Guide index](README.md) · Related: [Nodes and Inspector](03_Nodes_and_Inspector.md), [Audio library](18_Audio_Library.md)\n\n## What a doc node is\n\nA **doc node** is a flat sheet in the space that shows a document: a **PDF**, a **markdown** or **text** file, an **image**, or a **page of this guide**. You read it where it hangs, like a poster, and walk up to it for detail.\n\nIt is drawn as an ordinary picture on the sheet (a 2D canvas used as a texture). It does **not** use a web page or iframe floating over the scene (CSS3D) and it does **not** open an extra WebGL context, which is what makes embedded pages heavy on phones. To keep it light:\n\n- A sheet that is **far away, behind you, off screen or hidden** has no picture at all: just a plain sheet.\n- A sheet that is near is drawn **only as sharp as it needs to be** for its size on your screen (steps of 128, 256 ... up to 2048 pixels wide; at most 1024 on phones).\n- There is a **total budget** for all sheets together. If you have many in view, the farthest ones get less detail first.\n- Nothing is redrawn while you stand still. A sheet is redrawn only when its page, its document or its size step changes.\n\n## Make one\n\n1. Ribbon **Home > Create > Doc node** (or the **Doc** tile of the OmniDraw menu, or search **Doc node** in OmniStarLight). A sheet appears about 7 units in front of you, turned to face you with its top edge up (also when you look straight down). It starts on the **Guide index** so there is something to read at once. **⟐OmniDoc** opens.\n2. Choose another document in the **Document** list, or press **Import a file…** (or drop a file onto the window).\n3. Turn pages with **◀ ▶** or the **Page** box.\n\n## What you can import\n\n| Kind | Notes |\n|---|---|\n| PDF | Drawn with the real PDF renderer (text, images, shapes). The first PDF needs the internet once to load the PDF reader; after that it is cached by the browser. |\n| Markdown (.md) | Headings, lists, tables, code boxes, quotes, links (links are coloured, not clickable yet). Laid out into pages. |\n| Text (.txt) | Fixed-width font, long lines wrap, a form feed starts a new page. |\n| Image (PNG, JPG, GIF, WebP) | One page, fills the sheet in its own proportions. |\n| Guide pages | The pages of this guide, from the Document list. No import needed. |\n\nNot supported: Word / PowerPoint / Excel files (export to PDF first), zip files, empty files, anything over **70 MB**. The library keeps up to **60 documents and 250 MB** in this browser (IndexedDB). In a private window it works but the files vanish when you close it.\n\n## The ⟐OmniDoc window\n\n- **Doc node list, + Doc, Undo, Redo** at the top. It follows the selected doc node.\n- **Document, Import a file…** and the list of **your documents** (Rename, ×). Removing a document from the library makes sheets that show it say so.\n- **▲ Page up / ▼ Page down** buttons (and the PageUp / PageDown keys) and a **Page** box; the status line says *Opening…* or an error in plain words.\n- A **preview** of the current page and the **text of the page**, which you can select, and **Copy text**.\n- **Pages**: one page, or two pages like an open book (the sheet is twice as wide and turns two pages at a time). **Zoom %** (100–400; 100 shows the whole page) with − / + / Fit and arrows to move the zoomed view.\n- **Width** (1 to 30 units; the sheet keeps the document's proportions), **sides** (both, or front only), **quality** (auto, low = lighter, high = sharper), **paper** colour, **frame** (the coloured edge), **title**.\n\n## The Inspector block\n\nWith a doc node selected, **Appearance** has a **⟐ Doc node** block: document and page, **▲ Page up** and **▼ Page down**, **Pages**, **Zoom %**, **Width**, and **Open ⟐OmniDoc**.\n\n## Good to know\n\n- The document and the page are **saved with the node**. The file itself stays in this browser's library, so a scene moved to another browser shows *not in the library any more* until you import the file again.\n- Every change is one **Undo** step; dragging the width slider is one step.\n- The sheet is a real node: move, rotate, scale, colour (the frame) and StrictAlign work like any other node.\n- Turning pages inside the space (click the sheet, a gesture) and scrolling are not built yet; use ⟐OmniDoc or the Inspector.\n",
   "headings": [
    {
     "level": 1,
@@ -1183,6 +1203,1691 @@ export const DOCS = [
     "level": 2,
     "text": "Good to know",
     "id": "good-to-know"
+   }
+  ]
+ },
+ {
+  "id": "23-voxel-rooms",
+  "file": "23_Voxel_Rooms.md",
+  "title": "23 · OmniVoxel rooms (V210)",
+  "text": "# 23 · OmniVoxel rooms (V210)\n\nOpen **⟐OmniVoxel** from the ribbon (voxel-rooms button) or StarLight.\n\n- **Room** = one floor grid cell, fixed 20 world units per side. Add rooms in six directions: right, left, above, below, front, back. Neighbouring rooms link automatically through a door point; you can cut and restore any link. No diagonals.\n- **Subdivision**: split a room into 2, 4, 8 … 256 per side. Enter a sub-room by its index and split it again (recursive, up to depth 8).\n- **Points**: centre and door points are predefined; add your own on the room's lattice. A node's own geometry (a sphere, a box) can be taken as traversable points with *Use shape*.\n- **Lines**: link lines are automatic; add your own between two points. Modes: walk ×1, ride ×3, fast ×8.\n- **Route**: pick a start and an end point; the shortest (by travel time) path is highlighted. Removing or cutting a piece of the route clears it.\n- **Layers**: rooms, points, lines, lattice can be toggled. Rooms, cut links, your points and lines are saved on this device; shapes are re-taken from the nodes.\n- **Voxel nodes (V211)**: every room has an **OmniVoxelNode**, a small gold diamond at its centre (it replaces the old centre dot). Select it to select the room; its Inspector block shows the room, its level and its links, with **Open ⟐OmniVoxel**. Removing a room removes its node.\n- Coming next: capsule avatar travelling the lines, follow camera with a \"Follow avatar\" button.\n\n# Also in V211\n- **Meters off by default**: the centre \"⟐ Ground (y …)\" tag and the internal OmniMeter gauges start hidden. Turn them on from their settings; if you had them on before, they were reset once.\n- **OmniDock_Realities placement**: open its settings (⚙) → *Where it sits*: Bottom, Top, Left, Right or Floating panel (drag it by the grip; the place is remembered). To hide it, switch *Show* off.\n\n# OmniScan (V212)\nOpen **⟐OmniScan** from the ribbon (◎) or StarLight. It reads the node in the middle circle of the screen: the nearest node inside the circle wins; if nothing is in it, it shows the node you selected. **Pin** holds one node while you look around. **Text** is a plain summary; **JSON** is the data (developers see the full record, everyone else a short one; developers open on JSON). **Copy** copies what you see. The **Circle size** slider sets how wide the scan circle is and is remembered.\n\n# OmniNote (V213)\nCreate one from the ribbon (✎ Note node) or StarLight; **⟐OmniNote** opens the editor. The note is a sheet in the space that shows what you write.\n- **Toolbar**: undo / redo, style (paragraph, headings 1–6, quote, code), font, size, bold, italic, underline, strikethrough, subscript, superscript, text colour, highlight, clear formatting, align (left, centre, right, justify), bullet and numbered lists, indent / outdent, line spacing, links (https / mailto), pictures (PNG, JPEG, GIF, WebP, shrunk to fit), horizontal rule.\n- **Tables**: choose rows × columns and Insert; put the cursor in a cell to add or remove a row or column, or delete the table.\n- **Find and replace** (Aa = match case), with a word and character count.\n- **Sheet**: width, grow-with-the-text or a fixed shape, paper and ink colours, base font, size, margin, line spacing, sharpness (512 / 1024 / 2048), both sides or front only, frame.\nYour text is cleaned as you type: scripts, remote pictures and unknown styling are dropped. Far-away notes are not drawn until you come near.\n\n# Avatar, follow camera and point nodes (V214)\n- **Point nodes**: every point you add is now a small pink node (like the gold voxel node of a room). Select it to see it; its Inspector block has **Go here**, **Place avatar here** and **Open ⟐OmniVoxel**.\n- **Avatar**: a gold capsule. In ⟐OmniVoxel → *Avatar*, choose a point and press **Place**, then pick another and press **Go**. It travels along the lines (walk ×1, ride ×3, fast ×8) and only ever stops at points. **Stop** finishes the line it is on and stands on the next point. Giving it a new destination while it moves re-routes from the next point.\n- **Follow camera**: the camera follows the avatar by default and keeps your distance and angle. As soon as you move the camera yourself (orbit, pan, zoom, WASD, the pads, take-me-there) it lets go; **Follow avatar** brings it back.\n- The avatar's place and the follow setting are remembered on this device.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "23 · OmniVoxel rooms (V210)",
+    "id": "23-omnivoxel-rooms-v210"
+   },
+   {
+    "level": 1,
+    "text": "Also in V211",
+    "id": "also-in-v211"
+   },
+   {
+    "level": 1,
+    "text": "OmniScan (V212)",
+    "id": "omniscan-v212"
+   },
+   {
+    "level": 1,
+    "text": "OmniNote (V213)",
+    "id": "omninote-v213"
+   },
+   {
+    "level": 1,
+    "text": "Avatar, follow camera and point nodes (V214)",
+    "id": "avatar-follow-camera-and-point-nodes-v214"
+   }
+  ]
+ },
+ {
+  "id": "24-omnivibration",
+  "file": "24_OmniVibration.md",
+  "title": "OmniVibration (V216)",
+  "text": "# OmniVibration (V216)\n\nLooped, rhythmic motion for **you** and for **any node**: bouncing with an object, dancing with the user. Open it from the ribbon (〰), from OmniStarLight (\"vibration\"), or by the nav item ⟐OmniVibration.\n\n## Using it\n1. **Move**: choose *You* or the selected node.\n2. **Vibration**: Bounce, Hop, Sway, Pulse, Shake, Float, Dance, or one of yours.\n3. **Sustain**: seconds to keep going (0 = until you stop it). **Attack** eases it in, **Release** eases it out after Stop, so the motion carries on for a moment after you let go.\n4. **Start**. **Stop (release)** fades it out, **Stop now** snaps back. Several vibrations on one target add together.\n\n## What a vibration is\nA loop of *channels*. Each channel moves one thing (position x/y/z, rotation x/y/z, scale, glow) with a wave (sine, tri, saw, square, pulse, bounce, steps), a size, a speed multiplier and a phase. Timing is either **Free** (cycles per second) or **Beat** (BPM, ready for OmniMusicMix to drive later). **Swing** pushes every second beat late, so the loop is uneven but still repeats. **steps** loops your own list of values (-1 to 1), eased between, for patterns that are not a plain wave. Keep speed multipliers to simple ratios (0.5, 1, 1.5, 2) so the loop repeats exactly.\n\nEdit under \"Edit this vibration\". Built-ins are copied, never overwritten; your own are saved on this device.\n\n## On you\nA view effect only: the camera and the avatar capsule move (bob, sway, turn, squash, glow). Your real position never changes, and the avatar's follow camera is not fooled into letting go.\n\n## On nodes\nAdded on top of where the node is, and taken away exactly afterwards. Drag a vibrating node and it keeps vibrating around its new place. Saved positions and node behaviours use the node's real place, so a bounce is never baked in.\n\n## For builders\n`window.dispatchEvent(new CustomEvent('omni:vibration-start', { detail: { target: 'user' | nodeId, programId: 'dance', hold: 3, attack: 0.1, release: 1 } }))` and `omni:vibration-stop { target | runId, immediate }`. Service: `Extra.SERVICES.vibration` (start, stop, stopAll, runs, programs, saveProgram). Next build: the LH/RH Boost button starts a vibration and sustains it after a dash.\n\n## Boost (V220)\nHold the **BOOST** button that appears above the LH or RH pad (it shows with the pad). Your speed is multiplied by the Boost multiplier on top of Speed, eased in and out. Settings: ⟐OmniHands → LH / RH → ↯ Boost. Terminal: `Omni Boost start hand(lh)`, `Omni Boost stop`, `Omni Boost set hand(lh) key(mult) value(5)`.\n\nLayered effects (any mix):\n- **OmniVibration while boosting** — any program, run on you, sustained until the boost ends (attack and release are the Boost's own).\n- **Afterimage** — capsule ghosts left behind + speed streaks on the screen.\n- **Glitch** — RGB-split bands and a small canvas shudder.\n- **multiPointPosition** — while you move, your view blinks between random points scattered around your path. You still arrive at point B; the scatter ends when you stop.\nSustain keeps the boost on for a moment after you let go.\n\n## The LH orb (V221)\nTap **◉ ORB** (beside BOOST above the LH pad) or type `Omni Orb open`. A greyscale sphere of possibility opens: words orbit it (Opportunities, Unknowns, Undefined, Possibilities, ? ...), and the tools in your LH magazine stream into its core. Hover or tap a word or tool for its tooltip; click a tool to load it as your ammo. **Hold the core** to charge, **release** to fire the loaded ammo (the same as the pad's Activation). Edit the words, speed and charge time in ⟐OmniHands → LH → ◉ Orb, or `Omni Orb words value(\"Maybe, Open, ?\")`. The RH, ConsciousHand and OmniHand orbs come later.\n\n**V224 fix:** the BOOST and ◉ ORB buttons did not react to hover or taps (the UI layer lets clicks pass through to the scene and the two buttons did not opt back in). Fixed.\n\n## The orb, explained (V225)\n- The white dots spiralling into the core are the **tools in your LH magazine** (Orbit, Anchor, Follow ...), not nodes from your scene. The ringed one is loaded. Click a dot to load that tool.\n- The words orbiting on the rings are decoration and tooltips.\n- Releasing the core fires the loaded tool at the node you have selected (else the node nearest the screen centre).\n- The orb is a **round panel** now. Drag it by the empty rim around the picture; the × at the top closes it.\n- **Panel opacity** (⟐OmniHands → LH → ◉ Orb, 0.15 faint to 1 solid) makes the whole orb more or less see-through. `Omni Setting set hands.lh.orbOpacity value(0.5)` does the same.\n\n## Charged shots (V229)\nHolding the orb's core now matters. The charge ring has a mark at 40%.\n- **Under 40%**: the shot is normal, exactly as before (the pad's Activation button always fires this way).\n- **40% to just under full**: a strong shot. The behaviour's strength-type settings (speed, radius, strength, range, amplitude, rate, push, max speed) are multiplied by 1.5 at the mark, rising to 2. Two tracers fly out.\n- **Full ring**: the strongest shot, x2.5, and a behaviour that works on several other nodes (Attract, Repel and the like) reaches 2 more of them. Three tracers fly out.\n- Values stay inside each setting's own limits, and things that are not \"how much\" (axis, offsets, phase, timing) are never changed.\n- Firing the same tool on the same node with a **stronger** charge upgrades it in place. Firing it again with the same or a weaker charge undoes it, as before.\n- From the terminal: `Omni Orb fire charge(0.5)` (strong) or `charge(1)` (full).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OmniVibration (V216)",
+    "id": "omnivibration-v216"
+   },
+   {
+    "level": 2,
+    "text": "Using it",
+    "id": "using-it"
+   },
+   {
+    "level": 2,
+    "text": "What a vibration is",
+    "id": "what-a-vibration-is"
+   },
+   {
+    "level": 2,
+    "text": "On you",
+    "id": "on-you"
+   },
+   {
+    "level": 2,
+    "text": "On nodes",
+    "id": "on-nodes"
+   },
+   {
+    "level": 2,
+    "text": "For builders",
+    "id": "for-builders"
+   },
+   {
+    "level": 2,
+    "text": "Boost (V220)",
+    "id": "boost-v220"
+   },
+   {
+    "level": 2,
+    "text": "The LH orb (V221)",
+    "id": "the-lh-orb-v221"
+   },
+   {
+    "level": 2,
+    "text": "The orb, explained (V225)",
+    "id": "the-orb-explained-v225"
+   },
+   {
+    "level": 2,
+    "text": "Charged shots (V229)",
+    "id": "charged-shots-v229"
+   }
+  ]
+ },
+ {
+  "id": "25-axioms-perspectives-and-dimensions",
+  "file": "25_Axioms_Perspectives_and_Dimensions.md",
+  "title": "Axioms, Perspectives and Dimensions (V217)",
+  "text": "# Axioms, Perspectives and Dimensions (V217)\n\nOpen **⟐OmniDimensions** from the ribbon (◇), OmniStarLight (\"dimension\", \"axiom\"), or the nav item. The same pickers sit in the hand tool menus.\n\n## Axioms (OmniHand) and perspectives (ConsciousHand)\nThe OmniHand holds the higher-order setting, the **axiom**: Identity, Information, Space, Time, Power, Expression (in that order). The ConsciousHand then offers **perspectives of that axiom**; change the axiom and the perspective list changes with it. Each axiom remembers the perspective you last used on it.\n\n- OmniHand tools menu (the chip on its pad) has the **Axiom** picker.\n- ConsciousHand tools menu has the **Perspective** picker for the current axiom (and the multiplier box when the perspective has one).\n\n**Time really works.** Perspectives: *Moment* (motion holds still), *Real time*, *Hyperlapse ×N*, *Slow-mo ×N*, *Bullet time ×N*, *Looped event* (a stretch of N seconds that repeats). It scales OmniVibration, node behaviours, the tunnel particle streams and the Dimensional Node cubes. The camera, UI and pads stay in real time so you can always move. Leave Time and motion returns to normal. The other axioms' perspectives are labels for now; Dimensional Nodes already react to all of them. The perspective lists are a first draft in `data/OmniAxiomData.js`.\n\n## Dimensional nodes\nA glass cube, a pocket tuned to one channel (an axiom and a perspective, or \"any\" perspective). While your view doesn't match it stays veiled (a faint \"?\"). When it matches, it opens: the inside is x-rayed (a spinning frame, a core and a satellite) and its head signature appears. Inspector: pick its axiom/perspective, signature, and whether it shows the x-ray or only the signature; \"Tune to what I am viewing\" and \"Tune my view to this node\". A blank axiom means \"inherit the channel of my Space\".\n\nThe first time you run V217 in a space with none, **twelve demo nodes** are scattered around the origin (two or three per axiom, four on Time: any, Moment, Hyperlapse, Slow-mo). Try each axiom and each Time perspective and watch them open and spin at the new speed. **Scatter demo** / **Remove demo** in the panel, **+ At the camera** makes your own.\n\n## Spaces and planes\nA **space** is a named pocket holding **planes** (layers). Select a node, then \"+ node\" on a plane. A plane can be **hidden** (its nodes vanish) or **locked** (behaviours stop moving them). A space can carry a **default channel** that its blank-axiom Dimensional Nodes inherit. Deleting a plane moves its nodes to another; deleting a space or taking a node out restores it.\n\n## V218\nIdentity's perspectives are now numbered placeholders, **Identity 1** to **Identity 6**, instead of named identities. Give them real meanings in `data/OmniAxiomData.js` when they are decided.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Axioms, Perspectives and Dimensions (V217)",
+    "id": "axioms-perspectives-and-dimensions-v217"
+   },
+   {
+    "level": 2,
+    "text": "Axioms (OmniHand) and perspectives (ConsciousHand)",
+    "id": "axioms-omnihand-and-perspectives-conscioushand"
+   },
+   {
+    "level": 2,
+    "text": "Dimensional nodes",
+    "id": "dimensional-nodes"
+   },
+   {
+    "level": 2,
+    "text": "Spaces and planes",
+    "id": "spaces-and-planes"
+   },
+   {
+    "level": 2,
+    "text": "V218",
+    "id": "v218"
+   }
+  ]
+ },
+ {
+  "id": "26-omni-commands-and-files",
+  "file": "26_Omni_Commands_and_Files.md",
+  "title": "26 · Omni commands and the file system (V219)",
+  "text": "# 26 · Omni commands and the file system (V219)\n\nOpen the OmniTerminal and type commands in the **Omni language**. Words are separated by spaces. A word is `name` or `name(value)`; several values are separated by commas.\n\n```\nOmni Draw node(static) pos(0, 0, 0 )\nOmni Draw node(sphere) label(\"Hello\") color(#44ccff) scale(2)\nOmni Help\nOmni Help Draw node\n```\n\n`Omni` is optional at the start of a line when the first word is a Capitalised keyword (`Draw node(box)`). The older lowercase commands (`ls`, `cd`, `help` ...) work as before.\n\n**Tab** completes keywords, actions and property names. Unknown properties are refused and the known ones are listed.\n\n## Keywords\nHelp · Draw · Node (list/get/set/select/delete) · Setting (list/get/set) · Axiom · Vibration · Dimension · Space · File\n\nDestructive actions (deleting, removing) need the extra word `confirm`.\n\n## Files\nA small private file system lives in your browser (no server). Start: `/home`, `/home/scripts/hello.omni`, `/home/notes`, `/tmp`.\n`Omni File ls | cat | write | mkdir | rm | mv | cp | cd | pwd | tree | find | usage | run`\n\nLimits: names 64 characters, depth 16, 5000 entries, 1 MB per file, 20 MB total.\n\n## Scripts\nA `.omni` file is one Omni command per line (`#` or `//` starts a comment). Scripts contain Omni commands only, never JavaScript. Run one with `Omni File run /home/scripts/hello.omni`. A failing line stops the script and reports its line number. Scripts that run scripts are depth-limited.\n\n## OmniIDE and the formatter (V222)\nOpen **⟐OmniIDE** (ribbon, StarLight \"code editor\", or `Omni IDE open file(/home/scripts/hello.omni)`). It has a file tree, tabs, a code editor with colouring and line numbers, and a terminal under it. It needs no internet and no outside library.\n\n| Key | What it does |\n| --- | --- |\n| Ctrl/Cmd+S | Save (formats first when \"format on save\" is ticked) |\n| Shift+Alt+F | Format |\n| Ctrl/Cmd+Enter | Run the open script (the **Check** button tests it without running) |\n| Tab | Complete the Omni word before the cursor; otherwise two spaces |\n| Esc | Leave the editor |\n\n**Format** tidies a script without changing what it does: one space between words, `Keyword Action(arg) prop(value)` in the registered capitals, property names in lower case, values like `pos(0, 0, 0)`, comments kept, one blank line at most, one final newline. A line that cannot be read is left alone and marked red. `Omni File format <path>` does the same from the terminal (`prefix(remove)` drops the leading `Omni`).\n\n## Particles everywhere (V222)\nEvery tunnel carries the particle stream now: the two top hands, LH, RH, the X / Y / Z axes and the Master Tunnel (OmniChronos). Speed follows the hand's Speed (the Master Tunnel drifts slowly) and the Time axiom. Turn a hand's stream off in ⟐OmniHands.\n\n## OmniKeys on landing (V222)\nThe OmniKeys keyboard opens when you land. Close it as usual. To stop it opening: `localStorage.setItem('omni:keys-on-landing', 'off')`.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "26 · Omni commands and the file system (V219)",
+    "id": "26-omni-commands-and-the-file-system-v219"
+   },
+   {
+    "level": 2,
+    "text": "Keywords",
+    "id": "keywords"
+   },
+   {
+    "level": 2,
+    "text": "Files",
+    "id": "files"
+   },
+   {
+    "level": 2,
+    "text": "Scripts",
+    "id": "scripts"
+   },
+   {
+    "level": 2,
+    "text": "OmniIDE and the formatter (V222)",
+    "id": "omniide-and-the-formatter-v222"
+   },
+   {
+    "level": 2,
+    "text": "Particles everywhere (V222)",
+    "id": "particles-everywhere-v222"
+   },
+   {
+    "level": 2,
+    "text": "OmniKeys on landing (V222)",
+    "id": "omnikeys-on-landing-v222"
+   }
+  ]
+ },
+ {
+  "id": "27-receive-route-and-the-acquisitioner",
+  "file": "27_Receive_Route_and_the_Acquisitioner.md",
+  "title": "27 · Receive, Route and the OmniNodeAcquisitioner (V223)",
+  "text": "# 27 · Receive, Route and the OmniNodeAcquisitioner (V223)\n\nA tunnel is a **field**. Things can arrive in it, but only when you open it.\n\n## Receive (opt-in)\nSeven tunnels can receive: ConsciousHand, OmniHand, LH, RH, and the X / Y / Z axes. **Every tunnel starts closed.** Open one in ⟐OmniNodeAcquisitioner (tick **Receive**) or with `Omni Communication receive tunnel(lh) open(true)`.\n- **Mute** keeps arrivals but shows no notification and no drop animation.\n- **Allow** is the list of who may send: `*` (anyone), `user` (you), `external` (other users, later) or tunnels. An empty list means nobody.\n- **Cap** is how many pieces a tunnel holds (12 by default, up to 24). When it is full the oldest piece that is not pinned drops. Pinned pieces never drop.\n\n## Send and Route\n- `Omni Communication send to(lh) node(<id>)` or `text(\"hello\")`, optionally `via(x, rh)`.\n- `Omni Communication route id(<piece>) from(lh) to(rh) via(x)` moves a piece you already hold.\n- **via** are relays. A relay must be open and must allow the sender, or the road is blocked and you are told which tunnel refused. A route cannot loop or repeat a tunnel, and has at most four relays.\n- Only ordinary nodes can be sent for now (special kinds like notes are not). The piece carries the node's shape, colour, scale and rotation, not its position.\n\n## The OmniNodeAcquisitioner\nLeft half: what has arrived in the chosen tunnel, as pieces settling onto a 4-wide board like Tetris (node ◆ is two wide; a message ¶ is one, two or four wide by length). Right half: the inspector. A piece is **zipped**: you see what it is and who sent it. **Decipher** unzips its contents, **Re-zip** folds it up again. **Acquire** puts it in the space in front of you (a node becomes a real node; a message becomes a note). **Forward** routes it to another tunnel. **Pin** keeps it. **Drop** removes it. Under the halves you can send your selected node, or a short message, to any tunnel.\n\n## From the terminal\n`Omni Communication status | receive | mute | allow | cap | send | route | inbox | take | drop | clear confirm | open`\n\n## Not built\nNothing leaves this space yet: `external` is reserved for the Presence backend. No in-tunnel 3D animation of arrivals, no rhythm-game \"hit\" mechanic, no OmniSense symbols on pieces.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "27 · Receive, Route and the OmniNodeAcquisitioner (V223)",
+    "id": "27-receive-route-and-the-omninodeacquisitioner-v223"
+   },
+   {
+    "level": 2,
+    "text": "Receive (opt-in)",
+    "id": "receive-opt-in"
+   },
+   {
+    "level": 2,
+    "text": "Send and Route",
+    "id": "send-and-route"
+   },
+   {
+    "level": 2,
+    "text": "The OmniNodeAcquisitioner",
+    "id": "the-omninodeacquisitioner"
+   },
+   {
+    "level": 2,
+    "text": "From the terminal",
+    "id": "from-the-terminal"
+   },
+   {
+    "level": 2,
+    "text": "Not built",
+    "id": "not-built"
+   }
+  ]
+ },
+ {
+  "id": "28-remix-and-the-sandbox",
+  "file": "28_Remix_and_the_Sandbox.md",
+  "title": "Remix and the Sandbox (V226)",
+  "text": "# Remix and the Sandbox (V226)\n\n**Remix** deals your nodes a random combination, only to get ideas moving: an axiom and one of its perspectives, a palette colour, a size, a turn and a name such as \"Time · Bullet time lantern\". It uses the same colour, size and name controls as `Omni Node set`, so nothing here is special; it is just chosen for you.\n\n**The Sandbox** is a marked-off area for these experiments, apart from your portfolio. It is a Dimensional Space called \"Sandbox\" with its own spawn point (default x 60, away from the middle of the scene). Remix on the Sandbox never touches a portfolio node, and clearing it only deletes Sandbox nodes.\n\n## Buttons (ribbon, and OmniStarLight search \"remix\" or \"sandbox\")\n- ⚂ **Remix**: every node, or only the selected one. An Undo button sits on the note that appears.\n- ⚗ **Sandbox**: makes 6 random nodes in the Sandbox and remixes them. Tap again for more (up to 24 per tap, 60 in all).\n- ✺ **Sparks**: five ideas as text only; nothing changes.\n\n## Commands\n```\nOmni Sandbox spawn n(8) layout(ring) scheme(triad) seed(7)\nOmni Sandbox remix axiom(time)\nOmni Sandbox add(myNode)      # bring an existing node in (it stays where it is)\nOmni Sandbox remove(myNode)   # take it out; it is not deleted\nOmni Sandbox hide | show | lock | unlock\nOmni Sandbox centre pos(60, 1, 0)\nOmni Sandbox list\nOmni Sandbox clear confirm    # deletes only what is in the Sandbox\nOmni Remix roll scope(sandbox) what(color, scale, label, motion, layout) seed(7)\nOmni Remix undo\n```\nSame seed, same deal, so a combination you like can be found again. `what(...)` chooses which parts change (colour, scale, spin, label, motion, layout); `motion` starts a looped OmniVibration on each node.\n\n## Limits\nRemix handles up to 60 nodes at a time and keeps one level of undo (colour, size, turn, name, position; it stops motion it started). Verified in a simulated browser only.\n\n# The ribbon, split into nine tabs (V227)\nThe old Home tab held 54 buttons in one row. Nothing was removed or renamed; buttons only moved to the tab that matches their job.\n\n| Tab | What is in it |\n|---|---|\n| OmniStar | Docs, OmniStarLight |\n| Home | Dashboard, Navigation, Windows, Sound, Assistance |\n| Create | Draw (4 modes) · Nodes (path, terminal, note, order, floor panels, voxel rooms) · Media nodes (sound, music, song, mix, doc, poly) |\n| Tools | Build (IDE, Acquisitioner, Scan, Dimensions, Vibration) · Studio (mixer, translator, presenter, gallery, expression, BeatPad, browser, DJ) · Editors |\n| Sandbox | Sandbox, Remix, Sparks (OmniConstruction and the painter will land here) |\n| Inspector | one button per Inspector section |\n| Realities | Realities, Axes, Scopes, Save |\n| Time & Value | the OmniChronos controls · Store, exchange, wallet, talent |\n| Hands | unchanged |\n\nOn a phone the tab row scrolls sideways and shows icons; the active tab shows its name. For developers: the layout is the `RIBBON_LAYOUT` and `RIBBON_ORDER` tables in `ui/OmniRibbon.js`; a new button goes into the tab list that fits it.\n\n# Targeting, brighter (V227)\nThe Z-target markers are now bright (unlit, additive, with a soft glow behind each), solid by default, spin about three times faster, breathe in and out as if focusing, and white bolts strike the target from the markers. ⟐OmniTargetingSettings has Opacity, Glow, Speed and Bolts per second (0 turns the bolts off, speed 0 holds still). This is a glow built into the markers, not a screen-wide bloom pass.\n\n# Target side switch (V228)\nWhile something is targeted, a small **TARGET  ◀ Left · ● Centre · Right ▶** switch appears at the top centre under the ribbon. It moves the target to the left or right of the screen (leaving the other side free for panels) or back to the centre. It is the same setting as Z / L / R in ⟐OmniTargetingSettings, and the two stay in step. It goes away when the target is let go.\n\n# OmniNotify at the left edge (V230)\nThe docked OmniNotify box now sits flush with the left edge of the screen, directly under the Global Bar. Before, it started at the profile column (64 px in), which left a gap under the logo. The ribbon starts just to its right as before. A box you have dragged elsewhere stays where you put it; double-click its header to dock it again.\n\n# The meters, made visible (V231)\nBoth OmniMeters used to start silently, which looked like \"nothing happened\".\n- **OmniMeter (Internal)** now switches the three axis meters on the first time you open it (if you had none on), says \"⟐OmniMeter on\" in OmniNotify, and its ⚙ button sits above floating windows (the Inspector used to cover it on a phone). If you choose to show only some axes, that choice is kept.\n- **OmniMeter (External / Pointing)** now shows a small chip at the bottom centre while it is on: **◎ OmniPointing on**, with **Stem** (OmniStemming) and **Off** buttons, and says so in OmniNotify. On a phone, tap the floor for the point menu (there is no hover). Points sit on a 20-unit grid, so near the start every spot reads (0, -0.08, 0): move a few steps away to see it change.\n- Both have buttons on the ribbon's **Tools** tab (Build group); the buttons light up while the meter is on.\n- On a phone, the ribbon's dropped-down buttons now sit above floating windows.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Remix and the Sandbox (V226)",
+    "id": "remix-and-the-sandbox-v226"
+   },
+   {
+    "level": 2,
+    "text": "Buttons (ribbon, and OmniStarLight search \"remix\" or \"sandbox\")",
+    "id": "buttons-ribbon-and-omnistarlight-search-remix-or-sandbox"
+   },
+   {
+    "level": 2,
+    "text": "Commands",
+    "id": "commands"
+   },
+   {
+    "level": 2,
+    "text": "Limits",
+    "id": "limits"
+   },
+   {
+    "level": 1,
+    "text": "The ribbon, split into nine tabs (V227)",
+    "id": "the-ribbon-split-into-nine-tabs-v227"
+   },
+   {
+    "level": 1,
+    "text": "Targeting, brighter (V227)",
+    "id": "targeting-brighter-v227"
+   },
+   {
+    "level": 1,
+    "text": "Target side switch (V228)",
+    "id": "target-side-switch-v228"
+   },
+   {
+    "level": 1,
+    "text": "OmniNotify at the left edge (V230)",
+    "id": "omninotify-at-the-left-edge-v230"
+   },
+   {
+    "level": 1,
+    "text": "The meters, made visible (V231)",
+    "id": "the-meters-made-visible-v231"
+   }
+  ]
+ },
+ {
+  "id": "29-omniconstruction-the-painter",
+  "file": "29_OmniConstruction_the_Painter.md",
+  "title": "OmniConstruction: the Painter (V232)",
+  "text": "# OmniConstruction: the Painter (V232)\n\nSpray small nodes into the Sandbox by dragging, like a spray can. Everything painted is a normal node in the Sandbox, so Sandbox hide / lock / remix / clear all work on it.\n\n## Use\n1. Sandbox tab → **Paint** (✐). A \"Painting\" chip appears with Undo and Off.\n2. Drag across the scene (mouse or finger). The camera does not turn while the brush is on.\n3. **Undo paint** (or the chip's Undo) takes back the last stroke. Esc or Off turns the brush off.\n\n## Brush (Omni commands)\n`Omni Construction set shape(box) color(#ff8800) size(.5) radius(1.5) density(3) spacing(.6) jitterColor(.15) mode(ground) rainbow(true)`\n- **mode(ground)** sprays on the floor plane at `height()`; **mode(air)** sprays `distance()` in front of the camera.\n- `Omni Construction on [brush props]`, `off`, `get`, `undo`.\n- The brush is remembered between visits.\n\n## Limits\nThe Sandbox holds 60 nodes, so a stroke stops with a notice when it is full. Undo a stroke or `Omni Sandbox clear confirm`.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OmniConstruction: the Painter (V232)",
+    "id": "omniconstruction-the-painter-v232"
+   },
+   {
+    "level": 2,
+    "text": "Use",
+    "id": "use"
+   },
+   {
+    "level": 2,
+    "text": "Brush (Omni commands)",
+    "id": "brush-omni-commands"
+   },
+   {
+    "level": 2,
+    "text": "Limits",
+    "id": "limits"
+   }
+  ]
+ },
+ {
+  "id": "30-ide-themes-brackets-and-open-hand",
+  "file": "30_IDE_Themes_Brackets_and_Open_Hand.md",
+  "title": "OmniIDE: themes, settings, brackets, and Omni Open Hand (V233)",
+  "text": "# OmniIDE: themes, settings, brackets, and Omni Open Hand (V233)\n\n## settings_IDE.json\nThe IDE reads `/home/settings_IDE.json` (created the first time the IDE opens). Press ⚙ in the IDE bar, or `Omni IDE settings`, to open it. **Save (Ctrl/Cmd+S) to apply.**\n\n| Key | Values |\n|---|---|\n| `theme` | `omni-dark`, `midnight`, `paper` (light), `terminal` (green glow), `dusk`. Also the dropdown in the bar, or `Omni IDE theme(midnight)` |\n| `fontFamily`, `fontSize` (8-28), `lineHeight` (1.1-2.4), `tabSize` (1-8) | the editor text |\n| `opacity` | 0.2-1. How solid the IDE areas are; lower lets the space show through |\n| `sidebar` | `{ \"shade\": \"darker\" / \"lighter\" / \"same\", \"amount\": 0-0.6 }`: the file-tree area compared with the editor |\n| `text` | `{ \"color\": \"#rrggbb\" or null, \"shadow\": { \"enabled\", \"x\", \"y\", \"blur\", \"color\" } }` |\n| `brackets` | `autoClose`, `autoSkip`, `wrapSelection`, `colorPairs`, `highlightMatch` (all true by default) |\n| `extensions` | `[]`: a list of names, **reserved, does nothing yet** |\n\nA bad key or value is listed in the IDE terminal and ignored; everything else still applies. Broken JSON keeps the last good settings and tells you the line.\n\n## Bracket finishers\n- Type `(` `[` `{` `\"` `'` and the closer appears after the cursor. Type the closer and you step over it.\n- Select text and type an opener to wrap it.\n- Backspace between an empty pair removes both.\n- Enter between `{ }`, `( )` or `[ ]` opens an indented line and keeps the closer below. Enter elsewhere keeps the line's indent.\n- Pairs are coloured by depth, the pair next to the caret is highlighted, and a bracket with no partner is underlined red. Brackets inside strings and comments are ignored.\n\n## Omni Open Hand\n`Omni Open Hand(rh) [context(menu|pad|tools|orbiter)] [state(open|close|toggle)]`\nOpens the same thing the hand's button opens. Hands: `lh`, `rh`, `conscious`, `omni`. `context` defaults to `menu` (☰), `tools` is the radial (⬢), `pad` is ⚇. `state` defaults to `open`; the hand has to be on screen.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OmniIDE: themes, settings, brackets, and Omni Open Hand (V233)",
+    "id": "omniide-themes-settings-brackets-and-omni-open-hand-v233"
+   },
+   {
+    "level": 2,
+    "text": "settingsIDE.json",
+    "id": "settingside-json"
+   },
+   {
+    "level": 2,
+    "text": "Bracket finishers",
+    "id": "bracket-finishers"
+   },
+   {
+    "level": 2,
+    "text": "Omni Open Hand",
+    "id": "omni-open-hand"
+   }
+  ]
+ },
+ {
+  "id": "31-orbnodes-the-hand-orbs",
+  "file": "31_OrbNodes_the_Hand_Orbs.md",
+  "title": "OrbNodes: the orb of every hand (V234)",
+  "text": "# OrbNodes: the orb of every hand (V234)\n\nEach hand has an **orb** that sits **behind its ⬢ tools menu**. Open it with the hand's **⦿ Orb-it** cell (or `Omni Orb open hand(rh)`). The old ◉ ORB button is gone.\n\n## What an orb shows\n- **Words = potentials**: what you could do. About 30 synonyms around the hand's idea, plus the same idea in the other top-20 languages (a language test). A dozen are in view and one swaps at random every second or so.\n- **Tools streaming into the core = what is available right now.**\n\n| Hand | Idea (potentials) | Tools (available) |\n|---|---|---|\n| LH | possibility (greyscale) | the magazine |\n| RH | making: Ideas, Colors, Materials, Textures, Vectors, Points ... | the magazine |\n| ConsciousHand | perspective: Perspectives, Previews, Insights, Philosophies, Eyesights ... | its pad options |\n| OmniHand | the OmniProducts (OmniStar product list) | the products you can open now; the ones you cannot yet stay in the orbit, dim, with the reason |\n\n## Using it\n- **Click a word** to choose it (it stays in view). **Click a tool**: LH/RH load it as ammo; OmniHand opens that product.\n- **Hold the core, release**: LH/RH fire the loaded ammo. ConsciousHand and OmniHand **summon** an orb into the scene; a fuller charge makes a bigger one.\n- **✦ Summon** puts an orb **in the scene**, 8 units in front of you: a core node you can select, move or delete, with the chosen words looping around it. (What a combination of words does in the scene is not built yet. Scene orbs are not saved with the scene yet.)\n- Drag the rim to move an orb.\n\n## Look: ⟐OmniHands → the hand → ⦿ Orb-it\nWords (and Reset to the full list), words shown at once, orbit speed, panel colour, opacity, and **one picture or video per hand** (pictures up to 8 MB, videos up to 40 MB, kept in this browser).\n\n## Omni commands\n`Omni Orb open|close [hand(lh|rh|conscious|omnihand)]` · `Omni Orb words hand(rh) value(\"A, B\")` (value(reset) restores) · `Omni Orb summon hand(rh) words(\"Ideas, Colors\") [pos(x, y, z)] [scale(1..3)]` · `Omni Orb list` · `Omni Orb clear confirm` · `Omni Orb fire hand(lh|rh) [charge(0..1)]`\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OrbNodes: the orb of every hand (V234)",
+    "id": "orbnodes-the-orb-of-every-hand-v234"
+   },
+   {
+    "level": 2,
+    "text": "What an orb shows",
+    "id": "what-an-orb-shows"
+   },
+   {
+    "level": 2,
+    "text": "Using it",
+    "id": "using-it"
+   },
+   {
+    "level": 2,
+    "text": "Look: ⟐OmniHands → the hand → ⦿ Orb-it",
+    "id": "look-omnihands-the-hand-orb-it"
+   },
+   {
+    "level": 2,
+    "text": "Omni commands",
+    "id": "omni-commands"
+   }
+  ]
+ },
+ {
+  "id": "32-omninotifyofhands",
+  "file": "32_OmniNotifyOfHands.md",
+  "title": "OmniNotifyOfHands (V235)",
+  "text": "# OmniNotifyOfHands (V235)\n\nA small **circle panel** for each hand that repeats whatever the hand's orb is saying, plus a one-line state.\n\n## What it shows\n- **Main text** – the orb's hover text (word + its description) or its last message (\"Fired.\").\n- **State line** – ammo loaded, orb speed, words chosen, orb open/closed.\n\n## Where it sits\n- Lower hands (LH, RH): **above the movement pad** (12 o'clock) and **beside the tools menu** (9 o'clock for RH; mirrored to 3 o'clock for LH).\n- Upper hands: just below the pad.\n- Always kept inside the window.\n\n## Panel behaviour\n- **Drag** anywhere on the circle to move it (position is remembered).\n- **Grip** on the lower-right rim resizes it; it stays a circle (96–320 px).\n- **–** button minimises it to a small dot; tap the dot to restore.\n- **Double-click** resets it to its default spot.\n\n## Setting\n⟐OmniHands → ⦿ Orb-it → \"Notify circle\": `orb` (default, only while the hand's orb is open), `always`, or `off`.\n\n## Notes\nIt has its own drag/resize/minimise chrome and is not registered with the Panel Tray. Class name: `OmniNotifyOfHands`, element id `omni-notify-of-hands-<hand>`; the circle is general-purpose, so other state options can be added later.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OmniNotifyOfHands (V235)",
+    "id": "omninotifyofhands-v235"
+   },
+   {
+    "level": 2,
+    "text": "What it shows",
+    "id": "what-it-shows"
+   },
+   {
+    "level": 2,
+    "text": "Where it sits",
+    "id": "where-it-sits"
+   },
+   {
+    "level": 2,
+    "text": "Panel behaviour",
+    "id": "panel-behaviour"
+   },
+   {
+    "level": 2,
+    "text": "Setting",
+    "id": "setting"
+   },
+   {
+    "level": 2,
+    "text": "Notes",
+    "id": "notes"
+   }
+  ]
+ },
+ {
+  "id": "33-scene-file-omni-json",
+  "file": "33_Scene_File_omni_json.md",
+  "title": "The scene file: .omni.json (V236)",
+  "text": "# The scene file: `.omni.json` (V236)\n\nSave the whole scene as one JSON file and load it back later (or hand it to Claude to read, explain or write).\n\n## Save\n- Ribbon: **Realities → Save → Export scene** downloads `<name>-<date>.omni.json`.\n- Command: `Omni Scene export name(My reality)` downloads it; `Omni Scene export path(/home/scenes/a)` writes it into the in-browser file system instead.\n\n## Check (nothing changes)\n`Omni Scene check path(/home/scenes/a.omni.json)` says what is inside (\"12 nodes (3 musicNode, 9 node), 14 edges\") and lists anything it would fix or skip.\n\n## Load\n- Ribbon: **Import scene** opens the file picker and REPLACES the scene (it asks first).\n- `Omni Scene import path(...) confirm` replaces. `Omni Scene import path(...) mode(merge)` adds beside what is there; a node whose id already exists gets a new id, and everything that pointed at it (parent, group lists, song clips) is updated.\n- No `path(...)`: the file picker opens.\n\n## What the file holds\n```\n{ \"schema\": \"omni-scene/1\", \"app\": \"OmniStarOS\", \"version\": \"...\", \"name\": \"...\", \"exportedAt\": \"...\",\n  \"counts\": {...}, \"nodes\": [ {node record as the app saves it} ], \"edges\": [ {\"from\":\"id\",\"to\":\"id\",\"style\":{...}} ] }\n```\nEvery node record is saved in full, so music, sound, song, mix, doc, poly, voxel, note, dimensional, store and value nodes keep their own data.\n\n## Not in the file yet\nHand settings, painter strokes, scene orbs, uploaded media (images, video, audio in this browser), path nodes' recorded paths and terminal shells' side stores. Those come in later versions.\n\n## Safety\nFiles are never trusted: max 8 MB, 2000 nodes, 6000 edges; bad ids, duplicate ids, broken links, odd numbers and unsafe keys are cleaned or skipped with a warning. A file that is not an Omni scene file, or has no nodes, changes nothing.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "The scene file: .omni.json (V236)",
+    "id": "the-scene-file-omni-json-v236"
+   },
+   {
+    "level": 2,
+    "text": "Save",
+    "id": "save"
+   },
+   {
+    "level": 2,
+    "text": "Check (nothing changes)",
+    "id": "check-nothing-changes"
+   },
+   {
+    "level": 2,
+    "text": "Load",
+    "id": "load"
+   },
+   {
+    "level": 2,
+    "text": "What the file holds",
+    "id": "what-the-file-holds"
+   },
+   {
+    "level": 2,
+    "text": "Not in the file yet",
+    "id": "not-in-the-file-yet"
+   },
+   {
+    "level": 2,
+    "text": "Safety",
+    "id": "safety"
+   }
+  ]
+ },
+ {
+  "id": "34-doc-bookmarks-and-orb-panels",
+  "file": "34_Doc_Bookmarks_and_Orb_Panels.md",
+  "title": "Doc bookmarks and quiet orb panels (V237)",
+  "text": "# Doc bookmarks and quiet orb panels (V237)\n\n## Bookmarks in ⟐OmniDoc\n- Each document (a PDF, a guide page, any source) keeps up to **20 bookmarks**. They belong to the document, so the same PDF shows the same bookmarks in every doc node, and they are remembered in this browser.\n- **＋ Bookmark page N** saves the page you are on. A page can only be bookmarked once. The 21st bookmark is refused with a message; delete one first.\n- Click the **p. N** button to go to that page. Click the **title** to rename it (Enter or click away to save). **×** deletes it.\n\n## Orb panels no longer print instructions\nThe text at the bottom of each hand's orb (hints such as \"Click words to choose them…\") is hidden. The same text still appears in the small **OmniNotifyOfHands** circle beside the hand, which is where it belongs (⟐OmniHands → ⦿ Orb-it → \"Notify circle\" to show or hide that circle).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Doc bookmarks and quiet orb panels (V237)",
+    "id": "doc-bookmarks-and-quiet-orb-panels-v237"
+   },
+   {
+    "level": 2,
+    "text": "Bookmarks in ⟐OmniDoc",
+    "id": "bookmarks-in-omnidoc"
+   },
+   {
+    "level": 2,
+    "text": "Orb panels no longer print instructions",
+    "id": "orb-panels-no-longer-print-instructions"
+   }
+  ]
+ },
+ {
+  "id": "35-typing-in-notes",
+  "file": "35_Typing_in_Notes.md",
+  "title": "Typing freely in notes (V238)",
+  "text": "# Typing freely in notes (V238)\n\nWhile the cursor is in the ⟐OmniNote text (or its title / settings fields), **every key goes to the note**. Scene movement keys (W A S D …), hand and ribbon shortcuts, Ctrl/Cmd shortcuts (OmniStarLight, undo and the like) and the typing-instrument keys do not fire. The browser's own editing still works: select all, copy, paste, undo, redo, bold and italic act on the note.\n\n**Escape** takes the cursor out of the note and works as usual after that. Click outside the note and the shortcuts are back.\n\nFor developers: mark any element with `data-omni-typing` to give it the same behaviour (utils/OmniTypingShield.js).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Typing freely in notes (V238)",
+    "id": "typing-freely-in-notes-v238"
+   }
+  ]
+ },
+ {
+  "id": "36-starting-scene-decor",
+  "file": "36_Starting_Scene_Decor.md",
+  "title": "The starting scene is clean (V239)",
+  "text": "# The starting scene is clean (V239)\n\nThe loose decoration shapes are no longer created: the cross of 7 shapes (four cardinal arms, centre, up, down), the 5 portal spheres with their orbit rings, and the 2 moving spheres with trails. The OmniBrowser layered gridSphere, the Platform rings, the targeting reticle and everything you build are untouched.\n\nThey are kept in the code. To bring one back: `Omni Decor show name(landingRoom)` (or `portalSpheres`, `trackingNodes`), then reload. `Omni Decor hide name(...)` turns it off again; `Omni Decor list` shows the state.\n\nThe NavMap fast-travel list was built from the cross of shapes, so it has no entries while that is off.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "The starting scene is clean (V239)",
+    "id": "the-starting-scene-is-clean-v239"
+   }
+  ]
+ },
+ {
+  "id": "37-meaning-demo",
+  "file": "37_Meaning_Demo.md",
+  "title": "37 — Meaning Demo (10 seconds)",
+  "text": "# 37 — Meaning Demo (10 seconds)\n\nA short scripted scene that shows how change in one property reads as meaning.\nThree nodes appear ahead of you: A, B (a neighbour) and C.\n\n| Time | Axiom | What changes | What it reads as |\n|---|---|---|---|\n| 1.5–3.5 s | Power ↯ | A grows and glows | strength |\n| 3.5–5.5 s | Time ⧖ | B spins faster | urgency |\n| 5.5–7.5 s | Expression ❖ | C shifts cool → warm | mood |\n| 7.5–9.5 s | Space ▦ | A and B move apart | distance |\n\nRun it\n- Ribbon: Sandbox > Demos > Meaning demo\n- Command: `Omni Demo play name(meaning)`\n- No captions (for testing with other people): `Omni Demo play name(meaning) captions(false)`\n- Stop early: Esc, or `Omni Demo stop`\n- List demos: `Omni Demo list`\n\nThe demo nodes delete themselves at the end. Your own nodes are untouched.\nDesign background: docs/architecture/OMNISEMANTICS_DESIGN.md\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "37 — Meaning Demo (10 seconds)",
+    "id": "37-meaning-demo-10-seconds"
+   }
+  ]
+ },
+ {
+  "id": "38-doc-page-layouts",
+  "file": "38_Doc_Page_Layouts.md",
+  "title": "38 — Doc page layouts (V242)",
+  "text": "# 38 — Doc page layouts (V242)\n\nLay the pages of a document out in space. Each page becomes its own doc node, so every page is sharp up close and drops out when far (the same pixel budget as any sheet).\n\n`Omni Doc layout id(myDoc) layout(tunnel) pages(4) [start(1)]`  — no id: the selected doc node.\n`Omni Doc layouts` — lists them.\n\n| Layout | Shape |\n|---|---|\n| row | side by side |\n| grid | rows and columns |\n| tunnel | a vertical square tunnel, 4 walls per ring, rings stacked up; pages face inward |\n| helix (spiral) | a spiral staircase, 6 pages a turn, pages face the axis |\n| sphereIn (sphere) | pages on the inside of a sphere, facing the middle |\n| sphereOut (external) | pages on the outside, facing away |\n\nPage counts: 1, 2, 4, 6, 8, 10, 25 (anything else snaps to the nearest). `start(n)` begins at page n.\nThe new nodes are placed around a point 7 units ahead of you. Existing nodes are left alone.\n\nNot built yet: pages that animate / flip through a long document in a window (so 25 nodes can show 300 pages), and the carousel. Each page node turns its own page for now.\n\nUpload limit: documents may now be up to **70 MB** each (the library total is still 250 MB).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "38 — Doc page layouts (V242)",
+    "id": "38-doc-page-layouts-v242"
+   }
+  ]
+ },
+ {
+  "id": "39-avatar-walk-and-hover",
+  "file": "39_Avatar_Walk_and_Hover.md",
+  "title": "39 — Avatar walk and hover (V242)",
+  "text": "# 39 — Avatar walk and hover (V242)\n\nThe capsule avatar now moves with its speed:\n- **Standing**: a very small breathing motion.\n- **Walking** (speed 10 or less): step bounce and a gentle side rock; the pace follows the speed.\n- **Hovering** (speed over 10, i.e. riding lines at x3 and x8): the avatar lifts off the floor, breathes slowly and leans into the direction of travel. It eases in over a few units of speed so crossing 10 does not pop.\n\nIt is an offset on the point the avatar stands on, so it works at any height or floor (y = 0, 10, -860) with no per-floor animations. The camera follows the point, not the bounce. Model: utils/OmniGaitModel.js (HOVER_SPEED = 10).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "39 — Avatar walk and hover (V242)",
+    "id": "39-avatar-walk-and-hover-v242"
+   }
+  ]
+ },
+ {
+  "id": "40-semantics-cube",
+  "file": "40_Semantics_Cube.md",
+  "title": "40 — The semantics cube (V243)",
+  "text": "# 40 — The semantics cube (V243)\n\nA six-face cube, one face per axiom: ◉ Identity, ⓘ Information, ▦ Space, ⧖ Time, ↯ Power, ❖ Expression. This is the SKIN of the OmniSemanticsVoxelNode; it is drawn by a PolyNode, so tap a face for its menu. Each face has the axiom's tag and fires `semantics:<axiom>` when clicked.\n\n- `Omni Semantics create skin(default) id(sem1) pos(0, 5, 0)` — skins: default (symbol + name, axiom colours), plain (names only), contrast (black on white), blank (every face \"not defined\").\n- `Omni Semantics face id(sem1) axiom(time) icon(⧖) label(Clock) [event(my:event)]` — axiom by name or 1-6.\n- `Omni Semantics list`\n\nFaces can also hold a picture or video from the library (page 41 covers lineups and attachments). To show meaning by CHANGE on a face's axiom, see page 78. See docs/architecture/OMNISEMANTICS_DESIGN.md.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "40 — The semantics cube (V243)",
+    "id": "40-the-semantics-cube-v243"
+   }
+  ]
+ },
+ {
+  "id": "41-lineups-and-attachments",
+  "file": "41_Lineups_and_Attachments.md",
+  "title": "41 — Lineups and attachments (V244)",
+  "text": "# 41 — Lineups and attachments (V244)\n\nThe skeleton side of the OmniVoxelNode: put nodes in a sequence on a shape, reorder them, and carry things at a node's core. It works on any node (voxel nodes, poly cubes, semantics cubes, plain nodes).\n\n- `Omni Lineup create id(story) layout(helix) ids(a, b, c) [center(x, y, z)] [spacing(3)]` — layouts: row, grid, tunnel, helix, sphereIn, sphereOut; any number of nodes up to 60. No center: 12 units ahead of you.\n- `Omni Lineup place id(story) node(d) index(1)` — put a node at sequence number 1 (no index: last). The others shift and every node glides to its new slot. A node is in one lineup at a time.\n- `Omni Lineup take id(story) node(d)` · `Omni Lineup arrange` (glide everything back to its slot after you dragged some) · `Omni Lineup delete id(story)` (nodes stay where they are).\n- `Omni Lineup attach node(a) to(b) [off(0, 3, 0)]` — a travels with b and keeps its offset (default: where it is now). Loops are refused. `Omni Lineup detach node(a)`.\n- `Omni Lineup list` — each lineup in sequence order, and what carries what.\n\nSaved apart from the nodes (browser storage `omni:lineups:v1`); deleting a node removes it from lineups and attachments. ## Walking a lineup (V247)\n`Omni Lineup walk id(story) [seconds(2.5)] [hold(1.5)] [distance(8)] [from(1)] [loop(true)] [auto(false)] [captions(false)]` — the camera flies to each node in sequence order, holds, and goes on; a caption shows \"2 / 5 · label\". Esc ends it (or `Omni Lineup halt`).\n- Tunnel, helix and sphereIn: the camera goes INSIDE the shape and looks out at each node (you walk through it). sphereOut: outside, looking back. Row and grid: in front of the node.\n- `auto(false)`: it waits at each stop; step with `Omni Lineup next` / `Omni Lineup prev`.\n- `from(3)` starts at sequence number 3; `loop(true)` wraps around to the start.\n- Orbit controls are off during the walk and handed back at the end. A fly already in progress (such as the opening descent) is stopped when the walk starts.\n\nNot built yet: the lineup inside `.omni.json`, a sequence number shown on the node, a button for it in the ribbon.\n\n## Sequence numbers (V255)\n\nEvery node that is in a lineup shows a small round number above it: its place in the sequence (1, 2, 3 ...). The numbers follow the nodes when they glide, keep a steady size on screen, show through other things, and can not be picked or moved. They are not saved with the nodes.\n\n- Ribbon: Sandbox > Lineup > **Numbers** turns them on and off.\n- Command: `Omni Lineup numbers(on)`, `numbers(off)`, `numbers(toggle)`; add `total(true)` to show 2/6 instead of 2.\n- Your choice is remembered in this browser.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "41 — Lineups and attachments (V244)",
+    "id": "41-lineups-and-attachments-v244"
+   },
+   {
+    "level": 2,
+    "text": "Sequence numbers (V255)",
+    "id": "sequence-numbers-v255"
+   }
+  ]
+ },
+ {
+  "id": "42-vibration-beat-landing",
+  "file": "42_Vibration_Beat_Landing.md",
+  "title": "42 — Vibration: beat landing, song sync, eases (V245)",
+  "text": "# 42 — Vibration: beat landing, song sync, eases (V245)\n\n**Beat lands at** (per vibration, ⟐OmniVibration > Edit this vibration): where in the motion the beat falls. It looks at the FIRST channel.\n- Ground: the beat hits when the body is on the floor. Apex: in the air, at the top. Middle: halfway up. \"Start of the loop\" is the old behaviour.\n- The small number after it moves the motion a little later (+) or earlier (-), in beats (-0.5 to 0.5), for a feel that is slightly ahead of or behind the beat.\n\n**Tempo from**: \"The BPM above\" (typed; set Timing to Beat) or \"The playing song\": the vibration follows the song's beat position (so a late start, a seek or a tempo change stays in time) and keeps the last tempo if the song stops. If no song has played, it runs at the typed BPM.\n\n**Wave: ease**: one hump per beat (floor, apex, floor) where the rise follows a GSAP-named ease: linear, power1-4, sine, expo, circ, back, elastic, bounce, each .in / .out / .inOut. power2.out is a good jump (fast up, slow at the top).\n\nCommands: `Omni Vibration start target(user) program(bounce) sync(song) land(apex) offset(0.1) [bpm(120)]`.\n\n**Wave: curve (V246)** — draw the motion yourself. Choose wave \"curve\" on a channel: it starts as a copy of the wave it replaces. In the editor: drag a point to move it, tap empty space to add one, select a point and press Delete (or the Delete point button) to remove it. The two ends are one point of the loop, so they move together, up and down only. **Snap** (off, 1/4, 1/8, 1/16) makes points jump to a grid for stepwise edits. The yellow dashed line is where the BEAT falls (shown when \"Beat lands at\" is not \"Start of the loop\") and it follows your edits. Up to 16 points; smooth between them.\n\n**Beat follows this channel**: the small radio button under each channel picks which channel the beat landing is measured on (default: the first).\n\nRemember to Save as new (or Save changes) before pressing Start: Start plays the saved vibration.\n\n## Bending the curve with handles (V254)\n\nIn the curve editor, tap a point to select it. Two round handles appear on either side. Drag one to bend that side of the curve into a smooth Bezier. With **Mirror** on, the other handle turns the opposite way so the joint stays smooth; turn it off to make a sharp corner.\n\n- **Smooth** draws handles on every point at once, a quick way to round off a drawn curve.\n- **Straighten** removes the handles of the selected point (or of all points when none is selected).\n- A point with no handles yet shows a small grab spot a little to each side of it.\n- Curves you drew before V254 play exactly as they did: a segment with no handles keeps the old soft ease.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "42 — Vibration: beat landing, song sync, eases (V245)",
+    "id": "42-vibration-beat-landing-song-sync-eases-v245"
+   },
+   {
+    "level": 2,
+    "text": "Bending the curve with handles (V254)",
+    "id": "bending-the-curve-with-handles-v254"
+   }
+  ]
+ },
+ {
+  "id": "43-doc-windows",
+  "file": "43_Doc_Windows.md",
+  "title": "43 — Doc windows: a few sheets, a whole document (V250)",
+  "text": "# 43 — Doc windows: a few sheets, a whole document (V250)\n\nA window is N sheets in a layout that show N consecutive pages of a long document. Turn it like a carousel and the same few sheets page through hundreds of pages (only N sheets ever pay for pixels).\n\n- `Omni Doc window id(myDoc) layout(helix) pages(8) name(w1) [start(1)]` — makes the sheets (1-25) around a point ahead of you. Layouts: row, grid, tunnel, helix, sphereIn, sphereOut. No id: the selected doc node.\n- `Omni Doc flip name(w1) [dir(-1)] [by(3)] [seconds(0.6)]` — turns the window by `by` pages. Each page: the first sheet shrinks away, the others glide one place over, and it grows back at the end showing the next page. `dir(-1)` goes back. Stops at the first / last page.\n- `Omni Doc goto name(w1) page(120)` — jump straight to a first page (stops a flip in progress).\n- `Omni Doc windows` lists them; `Omni Doc unwindow name(w1)` forgets one (the sheets stay as ordinary doc nodes). Deleting any sheet drops the window.\n\nSaved in browser storage; the sheets themselves are saved with the scene. Not built yet: a button / key for flipping, flipping by looking at the window, a ribbon entry.\n\nAlso in V249 (your fix): page-layout rotations are now in three.js's own Euler order, so pages in the sphere, helix and tunnel face the right way. V250 adds a test that checks the facing of every page of every layout.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "43 — Doc windows: a few sheets, a whole document (V250)",
+    "id": "43-doc-windows-a-few-sheets-a-whole-document-v250"
+   }
+  ]
+ },
+ {
+  "id": "44-ribbon-walk-and-pages",
+  "file": "44_Ribbon_Walk_and_Pages.md",
+  "title": "44 · Ribbon: Walk and Pages",
+  "text": "# 44 · Ribbon: Walk and Pages\n\n[Guide index](README.md)\n\nThe **Sandbox** tab now has two groups so you do not have to type commands:\n\n- **Lineup** — *Walk lineup* starts a camera walk along the first lineup (tap again or press Esc to stop); *Prev stop* / *Next stop* move during a walk.\n- **Pages** — *Pages back* / *Pages forward* flip the newest doc window one page.\n\nIf there is no lineup or doc window yet, a note tells you the command that makes one (`Omni Lineup create`, `Omni Doc window`).\n\n## Keys (V252)\n\n| Keys | What it does |\n|---|---|\n| Alt+W | Start walking the first lineup / stop |\n| Alt+, and Alt+. | Previous stop / next stop during a walk |\n| Alt+[ and Alt+] | Flip the newest doc window back / forward one page |\n\nThey do nothing while you are typing in a text box. They are also listed in the Keyboard Shortcuts panel.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "44 · Ribbon: Walk and Pages",
+    "id": "44-ribbon-walk-and-pages"
+   },
+   {
+    "level": 2,
+    "text": "Keys (V252)",
+    "id": "keys-v252"
+   }
+  ]
+ },
+ {
+  "id": "45-scene-file-extras",
+  "file": "45_Scene_File_Extras.md",
+  "title": "45 · What the scene file carries now",
+  "text": "# 45 · What the scene file carries now\n\n[Guide index](README.md)\n\nAn exported `.omni.json` now also holds (V253):\n\n- **Lineups** and what is attached to what, with the order of each lineup.\n- **Doc windows** (the paged sheets), so a PDF layout opens on the page you left it on.\n- **Your own vibration programs**, curves included.\n- **Semantics cubes.** These always travelled, because the cube's faces are saved inside the node itself.\n\nImporting puts everything back. If you add a file to a scene that already has a lineup, window or program with the same name, the new one is renamed (`L_2`, `w_2`, `mine_2`) and you get a note. Anything that points at a node missing from the file is dropped with a note. Files from before V253 still load.\n\nStill **not** in the file: hand settings, painter strokes, scene orbs and media stored in the browser (see the scene-file notes).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "45 · What the scene file carries now",
+    "id": "45-what-the-scene-file-carries-now"
+   }
+  ]
+ },
+ {
+  "id": "46-painter-surface-labs-sounds",
+  "file": "46_Painter_Surface_Labs_Sounds.md",
+  "title": "46 · The painter: surfaces, labs, sounds, right hand",
+  "text": "# 46 · The painter: surfaces, labs, sounds, right hand\n\n[Guide index](README.md)\n\nThe painter (Sandbox tab > Painter > **Paint**) now does four more things (V256).\n\n## Paint onto a node (OmniObjectPainter)\nSwitch the painter to **surface** mode (ribbon **Spray / Surface**, or `Omni Construction set paint(surface)`). Now a drag paints colour onto the surface of the node under your finger or mouse, with a soft round brush.\n- `dab(4..96)` is the brush width, `soft(0..1)` is the edge (0 hard, 1 airbrush).\n- It paints the nearest node under the pointer. Sprites and text can not be painted.\n- **Undo** takes back the last stroke (20 are kept). `Omni Construction clearpaint(id)` gives one node its own look back; with no id, every painted node.\n- Paint is **not saved** with the scene yet: it lasts until you reload.\n\n## Labs\nA lab is a named brush setup. Built in: Confetti, Stars, Moss, Pebbles, Crayon, Airbrush. Ribbon **Next lab** steps through them, or:\n- `Omni Construction lab(Airbrush)` use one · `Omni Construction labs` list\n- `Omni Construction savelab(My lab)` save the current brush · `Omni Construction deletelab(My lab) confirm`\nLabs never change your hand, sound or volume settings.\n\n## Sounds\nLittle tones: turning the painter on and off, each spray or dab, the end of a stroke, undo, a full Sandbox, choosing a lab. The colour sets the note and a bigger brush sounds lower. `sound(false)` turns them off, `volume(0..1)` sets the level. (Made with the browser's own synthesizer, so no sound files.)\n\n## Right hand\nWhile the painter is on, the right hand's page-1 tools steer the brush; press again to step again:\n- **Color** next colour · **Texture** next shape (spray) or edge softness (surface) · **Material** spray / surface · **DataTypes** ground / air.\n`Omni Construction set hand(none)` turns this off. Other hands and the page-2 tools are never touched.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "46 · The painter: surfaces, labs, sounds, right hand",
+    "id": "46-the-painter-surfaces-labs-sounds-right-hand"
+   },
+   {
+    "level": 2,
+    "text": "Paint onto a node (OmniObjectPainter)",
+    "id": "paint-onto-a-node-omniobjectpainter"
+   },
+   {
+    "level": 2,
+    "text": "Labs",
+    "id": "labs"
+   },
+   {
+    "level": 2,
+    "text": "Sounds",
+    "id": "sounds"
+   },
+   {
+    "level": 2,
+    "text": "Right hand",
+    "id": "right-hand"
+   }
+  ]
+ },
+ {
+  "id": "47-pictures-videos-and-reskin",
+  "file": "47_Pictures_Videos_and_Reskin.md",
+  "title": "47 · Pictures and videos on the meaning cube, and reskinning voxel rooms",
+  "text": "# 47 · Pictures and videos on the meaning cube, and reskinning voxel rooms\n\n[Guide index](README.md)\n\n## Pictures and videos on a face (V257)\nAny face of a poly node, including the six-face meaning cube, can now show a **video** as well as a picture.\n\n1. Select the cube and open its face settings (tap a face, then *Open face settings*).\n2. Set the face's content to **image** or **video**, then **Import…** a file (or pick one already in the library).\n3. A video face shows a still picture with a ▶ badge. Tap the face and choose **Play the video**; tap again and choose **Pause the video**. A small red dot shows it is playing.\n\nFrom a script: `Omni Semantics face id(cube) axiom(time) video(libraryId)`, or `image(libraryId)`. `image(none)` / `video(none)` takes it off again. Changing only the label or event keeps the picture.\n\n**Limits:** a video file can be up to **40 MB** (mp4, mov, webm, ogg video). **Two videos play at once**; starting a third stops the one that started first. The picture on the face updates about 12 times a second and the sound plays normally. If the browser will not play a video, you get a plain message. Videos are kept in the browser's library like documents (the library total stays at 270 MB).\n\n## Reskin a voxel-room node\nA voxel node (the small diamond in a room's centre) is the **skeleton**; a meaning cube is its **skin**.\n- `Omni Semantics reskin id(voxelNodeId) skin(contrast)` puts a cube above the voxel; it follows the voxel when it moves.\n- Run it again with another skin (`default`, `plain`, `contrast`, `blank`) to swap the skin without touching the voxel.\n- `Omni Semantics reskin all(true) skin(plain)` does every voxel node.\n- `Omni Semantics unskin id(voxelNodeId) confirm` takes the cube off.\nThe cube is named `skin_<voxel id>`, so it saves, loads and travels in the scene file like any node.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "47 · Pictures and videos on the meaning cube, and reskinning voxel rooms",
+    "id": "47-pictures-and-videos-on-the-meaning-cube-and-reskinning-voxel-rooms"
+   },
+   {
+    "level": 2,
+    "text": "Pictures and videos on a face (V257)",
+    "id": "pictures-and-videos-on-a-face-v257"
+   },
+   {
+    "level": 2,
+    "text": "Reskin a voxel-room node",
+    "id": "reskin-a-voxel-room-node"
+   }
+  ]
+ },
+ {
+  "id": "48-timenode-and-timepad",
+  "file": "48_TimeNode_and_TimePad.md",
+  "title": "TimeNode, TimeCube and the OmniTimePad (V259)",
+  "text": "# TimeNode, TimeCube and the OmniTimePad (V259)\n\nA **TimeCube** is a cube that knows about a stretch of time. A **sequence** is a line of TimeCubes. It is a poly node underneath, so everything a poly node does still works.\n\n## What you see\n- **Six sides:** Start date, End date, Start time, End time, Title and notes, Status. Press a side and a panel opens beside the cube (same paper material as a doc node). Press the same side again to close it. Only one panel is open at a time.\n- **A ring** around the cube, like a doorknob seen along the z axis.\n- **A spinning icosahedron** on the ring. It starts at the top and travels once round the ring as the time is fulfilled. Colours: grey waiting, cyan running, green fulfilled. **Halted:** it stops where it is and glows amber. Halting stops only that cube.\n\n## Making them\n`Omni Time create title(Kickoff) startdate(2026-06-01) starttime(09:00) enddate(2026-06-01) endtime(11:00) zone(America/New_York)`  (property names are lowercase in commands)\n`Omni Time create after(<cubeId>) title(Review) ...` joins a line to the cube before it, in the same sequence.\nOr select a TimeCube and use **＋ Add the next cube** in the Inspector's **TimeNode** section.\n\n## Clocks\n- **The calendar** (default): runs between its start and end date/time.\n- **Its own:** starts when you **activate** it (Inspector, `Omni Time activate id(...)`, or a TimePad button) and lasts as long as end minus start, at its own **speed**.\n- **Chain:** an own-clock cube can start by itself when the cube before it is fulfilled.\n- **Halt / resume / reset / replay:** `Omni Time halt id(...)`, etc. **Loop** replays a finished cube over and over, for analysis only; it never changes the dates.\n- **Repeat:** none, day, week, month or year, with a count (0 = forever). Month ends clamp (Jan 31 repeats on Feb 28).\n- Times are stored with a zone (default UTC), so daylight saving is handled.\n\n## Calendar views and filters\n`Omni Time view span(7d)`: 1d, 3d, 5d, 7d, 14d, 1m, 3m, 6m, 1y, 2y, 3y, 5y, 10y, 20y, or `custom` with `days(45)`. The Inspector has the same picker.\n`Omni Time filter unit(month) key(2026-06)` filters by minute, hour, day, week, month or year (keys: `2026-06-01T09:30`, `2026-06-01T09`, `2026-06-01`, `W2026-06-01`, `2026-06`, `2026`). Weeks start on Monday.\n\n## The OmniTimePad\nA sound board for events. Each button runs a list of timed actions on cubes.\n```\nOmni Time pad name(Show)\nOmni Time button pad(Show) label(Go)\nOmni Time action pad(Show) button(Go) op(activate) target(<cubeId>) at(0)\nOmni Time action pad(Show) button(Go) op(halt) target(<cubeId>) at(5000)\nOmni Time press pad(Show) button(Go)\n```\nOps: activate, halt, resume, reset, replay, loop-on, loop-off. `at` is milliseconds after the press. Pads are saved in your browser.\n\n## Limits (honest)\n- The calendar clock is the real clock. Binding a cube to the scene clock (OmniChronos) is not done yet.\n- There is no on-screen TimePad board yet; use the commands (or send `omni:timepad-request {action:'press', pad, button}`).\n- Pads are not in the scene file yet. Tested in headless Chromium only, not on a real GPU or touch device.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "TimeNode, TimeCube and the OmniTimePad (V259)",
+    "id": "timenode-timecube-and-the-omnitimepad-v259"
+   },
+   {
+    "level": 2,
+    "text": "What you see",
+    "id": "what-you-see"
+   },
+   {
+    "level": 2,
+    "text": "Making them",
+    "id": "making-them"
+   },
+   {
+    "level": 2,
+    "text": "Clocks",
+    "id": "clocks"
+   },
+   {
+    "level": 2,
+    "text": "Calendar views and filters",
+    "id": "calendar-views-and-filters"
+   },
+   {
+    "level": 2,
+    "text": "The OmniTimePad",
+    "id": "the-omnitimepad"
+   },
+   {
+    "level": 2,
+    "text": "Limits (honest)",
+    "id": "limits-honest"
+   }
+  ]
+ },
+ {
+  "id": "49-claimnode",
+  "file": "49_ClaimNode.md",
+  "title": "ClaimNode: DimensionalScripting in the space (V260)",
+  "text": "# ClaimNode: DimensionalScripting in the space (V260)\n\nA **ClaimNode** holds one claim that is **true, false and undefined at the same time**, and shows how much of each at a scale you choose. Every testimony says who spoke, so anyone reading can tell people, bots, AI and sensors apart.\n\n## What you see\nA core sphere inside a flat **gauge ring** cut into three arcs: **green = true, red = false, yellow = undefined**. The core is tinted with the blend. When nothing is undefined at the chosen scale **and** the claim has at least one **Law**, it is **objective** and the colours become white / black / grey.\nA **private** claim that is locked shows a grey ring and a padlock, and nothing else.\n\n## Make one\nRibbon **Create > Time and logic > Claim node**, the **Claim** tile of the node menu, or\n`Omni Claim create claim(The cup is half full) id(cup) scale(10) laws(conservation of mass)`\nSelect it: the Inspector has a **ClaimNode** section.\n\n## How \"true, false, undefined\" is worked out\nThe claim lives on an extent from 0 to 1 (a cup's fill level, a stretch of time ...). A **testimony** covers a region of it with a verdict. The **scale** cuts the extent into that many cells. Each cell is judged on its own:\n- everyone who covers the whole cell says true → **true**; everyone says false → **false**\n- they disagree → undefined (**conflict**); only part of the cell is covered, so a boundary lies inside it → undefined (**mixed**); nobody covers it → undefined (**absence**); only witnesses too coarse to see that finely cover it → undefined (**too coarse**)\n\nThe three shares always add up to 1. \"Half full\" is half undefined at 2 cells (the line falls inside a cell) and fully resolved at 100. A boundary with real thickness stays undefined at every scale.\n\n## Testimonies (who said what)\n`Omni Claim testify id(cup) by(ann) kind(human) verdict(true) from(0) to(0.52) saw(water to the line) means(about half)`\nkind: human, bot, ai, sensor, animal, other, unknown. **saw** (observation) and **means** (interpretation) are kept apart. `resolution` is the finest detail the witness can see; `source` makes copies of one source count once; `conditions(light=day)` records what it was seen under. The Inspector shows a *Who said what* table and a form.\n\n## Truth levels, theories, history\n- **Promote:** testimonies that agree, come from independent sources and were seen under different conditions become *subjective truth* (`Omni Claim promote`). Many copies of one source do not count.\n- **Theories:** `Omni Claim theory id(cup) text(...)` stages one; `confirm` / `reject` with a reason. A rejected theory is kept, with its reason.\n- **Change the conditions** (add a lime): `Omni Claim state id(cup) conditions(lime=true) reason(added a lime)`. The old state is closed and kept, never erased. `Omni Claim path id(cup)` lists the history.\n- **Undefined, on the record:** `Omni Claim unknown id(cup) layer(known_unknown) text(...)`.\n\n## Public and private\n`Omni Claim private id(cup) key(my secret)` seals the claim (AES-GCM, key from PBKDF2). Only the title stays visible. **The key is never saved**; lose it and the claim cannot be read. `unlock` opens it for this session, `lock` seals it again, `public` takes the seal off. A sealed claim travels sealed inside the scene file.\n\n## OmniCell\nThe share curve (true / false / undefined at scales 1 to 1024) is registered for the OmniCell chart for that node.\n\n## Not built yet\n## Walking in, awareness and branch realities (V261)\n- `Omni Claim view id(x)` (or the ⌂ Walk in button in the Inspector) opens three rooms round the node: TRUE, FALSE and UNDEFINED, each sized by its share at the current scale. Every testimony is a few particles in the room of its verdict, coloured by who said it and moving the way its experience says. It is a view only and is never saved. A locked private claim shows nothing.\n- **Awareness**: `Omni Claim aware id(x) name(Camera) type(natural|intentional) familiar(...) accepts(...)`. `Omni Claim identify id(x) subject(s)` asks each awareness: not familiar = undefined; familiar but declined = a **branch reality** is born (an intentional awareness reveals its values by what it declines); otherwise identified.\n- **Branches**: `Omni Claim branches`, `branch … status(dormant|forked|merged|active)`, and `grow` turns one into a ClaimNode of its own joined by a line. Merging makes the declining awareness accept the subject.\nTested in headless Chromium only.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "ClaimNode: DimensionalScripting in the space (V260)",
+    "id": "claimnode-dimensionalscripting-in-the-space-v260"
+   },
+   {
+    "level": 2,
+    "text": "What you see",
+    "id": "what-you-see"
+   },
+   {
+    "level": 2,
+    "text": "Make one",
+    "id": "make-one"
+   },
+   {
+    "level": 2,
+    "text": "How \"true, false, undefined\" is worked out",
+    "id": "how-true-false-undefined-is-worked-out"
+   },
+   {
+    "level": 2,
+    "text": "Testimonies (who said what)",
+    "id": "testimonies-who-said-what"
+   },
+   {
+    "level": 2,
+    "text": "Truth levels, theories, history",
+    "id": "truth-levels-theories-history"
+   },
+   {
+    "level": 2,
+    "text": "Public and private",
+    "id": "public-and-private"
+   },
+   {
+    "level": 2,
+    "text": "OmniCell",
+    "id": "omnicell"
+   },
+   {
+    "level": 2,
+    "text": "Not built yet",
+    "id": "not-built-yet"
+   },
+   {
+    "level": 2,
+    "text": "Walking in, awareness and branch realities (V261)",
+    "id": "walking-in-awareness-and-branch-realities-v261"
+   }
+  ]
+ },
+ {
+  "id": "50-select-and-connect",
+  "file": "50_Select_and_Connect.md",
+  "title": "Select and Connect (V265)",
+  "text": "# 50. Select and Connect (V265)\n\nApplies to: V265 · Status: built, tested in headless Chromium only · Real devices: not verified.\n\n## What it does\nPick one node as the **origin**, then click other nodes to collect them and join them with lines.\n\n## How\n1. Right-click a node (or click its tooltip header) and choose **☑ Select / Connect…**. The node gets a gold ring and a small bar appears under the ribbon.\n2. Click other nodes. Each pick gets a blue ring and a dotted preview line to the origin. Click a picked node again to un-pick it.\n3. Press **⟡ Connect**. Everything picked is joined to the origin with ordinary lines, and from then on **every node you click gets a line at once**.\n4. **Pattern**: *Star* (every line starts at the origin) or *Chain* (each pick joins the one before it, the first joins the origin).\n5. **Clear** forgets the picks (lines already drawn stay). **⌫ Delete picked** deletes the picked nodes after asking. **Done** or **Esc** leaves.\n\nThe rings and preview lines are an overlay and are never saved. The lines drawn by Connect are ordinary lines and are saved with the scene.\n\n## Commands\n`Omni Select start id(node)` · `pick id(node)` · `connect [pattern(star|chain)]` · `clear` · `delete confirm` · `done` · `status`\n\n## Not built yet\nLine meanings (step, flow, optional ...), arrowheads and the travelling light are designed but not built; every line is still a plain link. The transform bar (move / rotate / scale of a selection) comes next.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "50. Select and Connect (V265)",
+    "id": "50-select-and-connect-v265"
+   },
+   {
+    "level": 2,
+    "text": "What it does",
+    "id": "what-it-does"
+   },
+   {
+    "level": 2,
+    "text": "How",
+    "id": "how"
+   },
+   {
+    "level": 2,
+    "text": "Commands",
+    "id": "commands"
+   },
+   {
+    "level": 2,
+    "text": "Not built yet",
+    "id": "not-built-yet"
+   }
+  ]
+ },
+ {
+  "id": "51-sticky-notes",
+  "file": "51_Sticky_Notes.md",
+  "title": "Sticky Notes",
+  "text": "# Sticky Notes\n\nA sticky note is a small note node that can stick to another node and follow it.\n\n**Make one**\n- Click a node, open its tooltip menu, choose \"Stick a note on this\".\n- Or Ribbon > Create > Nodes > Sticky note (sticks to the selected node, if any).\n- Or the draw-mode picker tile \"sticky\".\n- Or by command: `Omni Sticky create text \"hello\" color pink`.\n\n**Colours:** yellow, pink, blue, green, orange, purple. Change them in the note inspector swatches or with `Omni Sticky color <id> <name>`.\n\n**Moving:** the note follows its target. Drag the note and it keeps the new offset. Several notes on one node stack.\n\n**Unstick:** the Unstick button in the inspector, or `Omni Sticky detach <id>`. Deleting the target frees its notes.\n\n**Other commands:** `Omni Sticky attach`, `text`, `list`.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Sticky Notes",
+    "id": "sticky-notes"
+   }
+  ]
+ },
+ {
+  "id": "52-transform-bar",
+  "file": "52_Transform_Bar.md",
+  "title": "Transform Bar",
+  "text": "# Transform Bar\n\nA small bar that follows the selected node so you can move, rotate or scale **any** node with exact numbers.\n\n**Open it:** node tooltip menu > \"Move / Rotate / Scale…\", Ribbon > Tools > Transform bar, or `Omni Transform open`.\n\n- **Move / Rotate / Scale** tabs. Type a number in X, Y or Z, or use − / + (the Step box sets the size; rotate is in degrees).\n- **Keep shape (scale all 3)** is ON by default: change one scale box and all three grow by the same ratio, so you never get a stretched shape. Untick it to scale one axis.\n- **World / Local** changes the rotate − / + buttons: World turns the node about the world axes, Local changes its own angle.\n- **Group:** while Select / Connect is active, the bar works on the origin and every picked node together (rotation turns them about their shared centre).\n- **Reset** returns to how the node was when the bar picked it. **Undo** steps back (50 steps).\n- **Pin** docks the bar at the bottom (phones use this automatically). ▁ collapses it.\n- Tracking / structural nodes are locked and the bar says so.\n\nCommands: `Omni Transform open|close|set|lock|undo|reset` (for example `Omni Transform set mode(scale) axis(x) value(2)`, `Omni Transform lock off`).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Transform Bar",
+    "id": "transform-bar"
+   }
+  ]
+ },
+ {
+  "id": "53-line-meanings",
+  "file": "53_Line_Meanings.md",
+  "title": "Lines with Meanings",
+  "text": "# Lines with Meanings\n\nA line can now say something. Pick a **meaning** and it takes a matching look; you can still tweak the look afterwards.\n\n| Meaning | Look | Says |\n|---|---|---|\n| Link | solid | a plain connection |\n| Flow | solid, arrow at the second node | goes from the first to the second |\n| Step | dotted, arrow | the next step in a sequence |\n| Optional | thin dashed, grey | may or may not apply |\n| Depends on | dashed, arrow | the first needs the second |\n| Strong | bold solid, white | a strong tie |\n| Weak | thin dotted, grey | a loose tie |\n| Contains | solid, dot at the first node | the first holds the second |\n| Both ways | arrows at both ends | works both directions |\n| Note | thin dotted, yellow | a note attached (sticky notes use this) |\n| Conflicts | double line, red | cannot both hold |\n| Drives | thin pink, arrow | a rhythm sets the beat a node moves to |\n| Highlight | bold, glowing | draws the eye |\n\n**Where:** Edge Inspector (click a line, or the ✎ in the edge list): Meaning, Ends, Dotted, Caption and ✦ Pulse. Select / Connect has a meaning picker for the lines it draws.\n\n**Caption:** short text shown at the middle of a line when the camera is near (nearest 12).\n\n**Pulse:** a travelling light runs along a line, flashes the node it reaches and continues along the path. It is never saved. Select / Connect pulses each new line.\n\n**Commands:** `Omni Line meanings|meaning|style|list|pulse|captions`, for example `Omni Line meaning from(a) to(b) meaning(step)`, `Omni Line style from(a) to(b) stroke(dotted) weight(bold) ends(both) label(hello)`, `Omni Line pulse from(a) to(b)`.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Lines with Meanings",
+    "id": "lines-with-meanings"
+   }
+  ]
+ },
+ {
+  "id": "54-flashcards",
+  "file": "54_Flashcards.md",
+  "title": "Flashcards node",
+  "text": "# Flashcards node\n\nOne node is one deck. Each card has a front and a back; each side can hold text, a picture and a sound clip.\n\n**Make one:** Ribbon > Create > Nodes > Flashcards, the draw-mode picker tile \"Flashcards\", or `Omni Flash create title(Spanish) cards(hola|hello;adios|goodbye)`.\n\n**Edit:** select the node, then Inspector > \"Edit cards\" (or its tooltip menu > \"Study / edit cards\"). Add, delete and move cards, type each side, add a picture (it is shrunk to fit) and a short sound clip (about 100 KB or less). \"Read aloud\" speaks each side as it appears.\n\n**Study:** the study bar sits at the bottom. Flip (Space), Again (1), Got it (2), Previous ([), Next (]).\n- *Got it* takes the card out of this round. *Again* sends it to the back to come round once more.\n- When the queue is empty the card shows \"Round done\". Restart goes again; the shuffle button starts in a new order.\n\n**Files:** Export JSON (keeps pictures and sounds) or CSV (text only: front,back). Import replaces the deck or adds to it.\n\n**Commands:** `Omni Flash create|add|flip|next|prev|got|again|restart|study|edit|list|export|import`.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Flashcards node",
+    "id": "flashcards-node"
+   }
+  ]
+ },
+ {
+  "id": "55-rhythm-node",
+  "file": "55_Rhythm_Node.md",
+  "title": "Rhythm node",
+  "text": "# Rhythm node\n\nA **beat source**. Every beat can animate any node you bind to it, so geometry can have a beat. beat = animation, and what the beat *means* is up to you.\n\n**Make one:** Ribbon > Create > Nodes > Rhythm, the draw-mode picker tile \"Rhythm\", or `Omni Rhythm create`. If a node is selected when you press the Ribbon button, that node is bound to the new rhythm and it starts.\n**Put any node on a beat:** its tooltip menu > \"Put this on a beat\" (uses your active rhythm, or makes one).\n\n**The panel** (Inspector > Edit rhythm): Start / Stop, Tap tempo, BPM, swing, 4..32 steps (click to cycle rest, soft, accent; or type a pattern like `x...o...x...o...`), \"start when the scene loads\", and the list of what it moves.\n\n**Animations:** pulse, bounce, kick (one full spin), squash, flash, wobble, shake, sway, breathe. Each binding has amount, decay, ease, \"every Nth beat\", \"accents only\", and a free \"what it means\" (heartbeat, tick, breath, alarm, engine, dance...).\n\n**Follow a music node:** pick a MusicNode (and a track) and its hits become the beats, with the hit's loudness as the accent.\n\n**Lines:** binding draws a **Drives** line (rhythm to node). On accents a light travels along it (switch off in the panel).\n\n**Safe by design:** the animation is an offset. It never changes the saved scale / position / rotation, and the node is put back exactly when the last animation ends. Move or scale it with the TransformBar mid-beat and it keeps your new place.\n\n**Commands:** `Omni Rhythm create|start|stop|tempo|pattern|bind|unbind|trigger|follow|edit|list|anims`, for example `Omni Rhythm bind id(r) to(cube) anim(bounce) means(heartbeat)`.\n\nNot in this version: an audible click, several patterns in one node, recording taps into the pattern.\n\n\n## Look (V272)\nThe node is a glassy octahedron with a bright core that swells on every beat and a ring of step blocks round its middle. The ♩ glyph marks it in the menus. The Rhythm panel takes its colours, font and header from the OS theme, so it changes with the theme you pick.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Rhythm node",
+    "id": "rhythm-node"
+   },
+   {
+    "level": 2,
+    "text": "Look (V272)",
+    "id": "look-v272"
+   }
+  ]
+ },
+ {
+  "id": "56-epistemics",
+  "file": "56_Epistemics.md",
+  "title": "Epistemics: how a thing gets passed down",
+  "text": "# Epistemics: how a thing gets passed down\n\nAn **Epistemics node** is one step in the life of a piece of information. It never says what is true. It shows how the thing was made, what was kept, what was lost, and what pushes on it.\n\n## One node, ten layers\nA node has a **layer**. Pick it in the Inspector.\n\n| Layer | Shape | Meaning |\n|---|---|---|\n| Event | sphere | Something that happened. The root. |\n| Observation | sphere | One person or sensor seeing it. |\n| Memory | sphere | An observation after time has worked on it. |\n| Rumour | sphere | Passed on without checking. |\n| Gossip | sphere | Told person to person, with colour added. |\n| Narrative | cube | A story a group tells itself. |\n| Meta view | cube | A view about the other views. |\n| Documentary | cube | A record meant to last. |\n| Absence | hollow wire | Something that should exist and does not. |\n| What-if | ghost sphere | How it could have gone. |\n\nSpheres are things alike in kind. Cubes are containers with a limited number of faces. The shape follows the layer, so changing the layer changes the shape.\n\n## How a node looks\n- **Solid or faint** = how well-grounded it is (certainty). It is worked out from the layer's own evidence, or from a linked claim. You never type it in.\n- **Bigger** = carries more information.\n- **Glowing** = emotionally charged.\n\n## Make the next layer\nSelect a node and press **Epistemics** in the Ribbon (Create > Nodes), or use \"Make the next layer\" in its tooltip menu. You get a lossy copy: words drop out, attributes shift. A line joins the two and says how: **Derives**, **Distorts** or **Spreads to**. The source node is never changed. The same `seed` gives the same copy.\n\n## Trace a claim\nSelect a Claim node and press **Epistemics** (or \"Trace this claim\" in its tooltip menu). It lays out the event, one observation per testimony (a disagreeing witness gets a Conflicts line), absences from what is unknown, and a what-if for each open branch.\n\nLink any epistemics node to a claim (Inspector > Linked claim) and its certainty comes from that claim's testimonies.\n\n## The Bridge Rumor example\n`Omni Epistemics example bridge` builds a bridge closure that three people see, memory blurs, and a rumour turns into \"it collapsed\". It becomes gossip, then a local story, while the news record says otherwise. A missing inspection report and an earlier announcement sit beside it. Building it twice adds nothing.\n\n## Commands\n`Omni Epistemics create | set | derive | trace | example | report | list | layers`\n\nExamples:\n- `Omni Epistemics create layer(rumor) text(The bridge collapsed) id(r1)`\n- `Omni Epistemics set id(r1) attr(propagation) value(0.9)`\n- `Omni Epistemics derive id(r1) to(gossip) seed(7)`\n- `Omni Epistemics report id(r1)`\n\n## Run a story forward\nPick an Event and run it: `Omni Epistemics run start from(eventId) seed(7) steps(6) witnesses(3)`, then `run step` (one step at a time), `run play` (a step every 1.6 seconds, change with every(...)), `run pause`, `run stop`, `run status`, and `run undo`.\n- Each step, every node that has not passed its story on rolls against a chance. The Event gets `witnesses` Observations. A winner makes the next layer (observe, remember, propagate, gossip, narrate) the same way Derive does, so each new node keeps its lineage and a line joins it to its source; the line lights up as the story passes.\n- A node passes its story on once. Narratives, Documentaries, Absences and What-ifs end a chain.\n- The chances are model output with chosen coefficients, squashed to 0..1: a memory spreads with emotional gravity, herd and incentive; a rumour with its strength and herd; gossip becomes a narrative with herd, identity, trust and authority.\n- The same seed gives the same run (the nodes are named from the seed). A different seed rolls different dice under the same rules.\n- When the steps are used up, or nothing more can happen, the run makes ONE Documentary that sums it up (what it started as, how many nodes, the strongest story, how many fields acted) and says it is model output. It never says what is true.\n- A run makes at most 60 nodes and 12 per step. `run undo` deletes the nodes the run made and keeps the Event.\n\n## Fields\nA field is a sphere of influence you place in the space: `Omni Epistemics field create kind(herd) radius(8) strength(0.6)`. Kinds: herd, emotionalGravity, incentive, authority, identity. A node inside feels the field most at the centre, fading to nothing at the edge. Many fields add up by closing the gap to 1, so they never pass 1. `field set id(...) kind(...) radius(...) strength(...)`, `field list`, and `Omni Epistemics pressure id(node)` shows what the fields are doing to a node. Fields change the chances, never the rules. The ribbon button \"Story field\" and the draw-mode tile make one; the Inspector has the kind, radius, strength and the run buttons.\n\n## Not yet\nContainers as cubes (up to six perspectives) and the tunnel lens are still to come.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Epistemics: how a thing gets passed down",
+    "id": "epistemics-how-a-thing-gets-passed-down"
+   },
+   {
+    "level": 2,
+    "text": "One node, ten layers",
+    "id": "one-node-ten-layers"
+   },
+   {
+    "level": 2,
+    "text": "How a node looks",
+    "id": "how-a-node-looks"
+   },
+   {
+    "level": 2,
+    "text": "Make the next layer",
+    "id": "make-the-next-layer"
+   },
+   {
+    "level": 2,
+    "text": "Trace a claim",
+    "id": "trace-a-claim"
+   },
+   {
+    "level": 2,
+    "text": "The Bridge Rumor example",
+    "id": "the-bridge-rumor-example"
+   },
+   {
+    "level": 2,
+    "text": "Commands",
+    "id": "commands"
+   },
+   {
+    "level": 2,
+    "text": "Run a story forward",
+    "id": "run-a-story-forward"
+   },
+   {
+    "level": 2,
+    "text": "Fields",
+    "id": "fields"
+   },
+   {
+    "level": 2,
+    "text": "Not yet",
+    "id": "not-yet"
+   }
+  ]
+ },
+ {
+  "id": "57-opening-screen-and-keyring",
+  "file": "57_Opening_Screen_and_KeyRing.md",
+  "title": "Opening screen and the key ring (OmniPassKeyRing)",
+  "text": "# Opening screen and the key ring (OmniPassKeyRing)\n\n**Light by default.** White background, black words, stars and loading bar, at about 68 percent opacity. The stars are a **plexus**: points joined by faint lines when they are near each other, written for this app (no library). Open the **gear** (bottom left) to change anything. Everything is saved in this browser.\n\n## The gear\n- **Look**: Light or Dark, background colour, colour of words and stars, overall opacity, logo star opacity, star field opacity.\n- **Plexus**: points, link distance, line opacity, speed, point size.\n- **Spaces**: tick the spaces you want. By default all twelve rotate behind the logo, smallest to largest (or the other way round), each zooming into the next like Powers of Ten: Planck, subatomic, atomic, molecular, cellular, tissue, terrestrial, planetary, stellar, galactic, intergalactic, universal. You can set how long each stays and how long the zoom takes, and show or hide the name of the space at the bottom.\n- **Loading bar**: plain, or a moving rainbow spectrum. Light moves inside the beam and small particles ride just outside it.\n- **Key ring**: ask for the key ring on Enter (on by default) and the digit key length (6 or 10).\n- **Motion**: Reduce motion shows one still frame. Your system's reduced-motion setting is always honoured.\n\nThe version label sits at the bottom right: `OmniOS_sandbox_A00_V276`.\n\n## Enter and the key ring\nPress **Enter**. The words and bar let go, the fall begins from twice the old height, and halfway down (where the old fall began) it holds while a glass panel slides in from the right:\n1. **Visitor**: who is visiting. \"Guest\" is fine; the last name you used is remembered.\n2. **Glyph**: pick one of 50 generic glyphs. The glyph alone says nothing; you decide what it stands for.\n3. **String bound to the glyph**: type the string the glyph stands for. The glyph and the string go together.\n4. **Digit key**: 6 or 10 digits.\n\nThis is a **showcase**. Any complete entry opens the gate, except the demo code: digits all zeros (000000, or ten zeros). That is denied, so you can see the error. The message never says which field was wrong. The third wrong try pauses the gate for 5 seconds, then 15, then 45 (the last repeats), and a correct entry resets it. When the gate opens, the opening screen fades and the fall carries on to the landing, exactly as before. It is not security: the check runs in the page. Real protection needs a server check or an encrypted Reality.\n\nEmbedded copies (an OmniBrowser inside the app) never ask. Add `?gate=off` to the address to skip it.\n\n## For builders\n- `utils/OmniSpaces.js`: the twelve spaces as pure functions (where point i of n sits at time t), the rotation and the zoom between two. One fixed pool of points is moved between formations, so memory does not grow.\n- `utils/OmniKeyGlyphs.js`: the 50 glyphs (10 outlines x 5 marks), drawn as svg from numbers.\n- `utils/OmniGate.js`: the entry rules and the wait protocol (time is passed in).\n- `utils/OmniGateSettings.js`: the saved settings (`omni:gate-v1`). `look` set in the gear wins over the dev intro colours (`omni:dev-intro-v1`); both default to light.\n- `ui/OmniGateGear.js`, `ui/OmniGateForm.js`: the gear panel and the form. `boot/OmniStarBoot.js` draws the spaces, plexus, beam particles and the fall's streaks.\n\nLater: the glyph made from the typed string (a typo check), deriving the real password from the keys, an encrypted vault, and a server check. See claude/OMNIPASSKEYRING_DESIGN.md.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Opening screen and the key ring (OmniPassKeyRing)",
+    "id": "opening-screen-and-the-key-ring-omnipasskeyring"
+   },
+   {
+    "level": 2,
+    "text": "The gear",
+    "id": "the-gear"
+   },
+   {
+    "level": 2,
+    "text": "Enter and the key ring",
+    "id": "enter-and-the-key-ring"
+   },
+   {
+    "level": 2,
+    "text": "For builders",
+    "id": "for-builders"
+   }
+  ]
+ },
+ {
+  "id": "58-stored-video-and-stored-reality",
+  "file": "58_Stored_Video_and_Stored_Reality.md",
+  "title": "Stored video and stored reality",
+  "text": "# Stored video and stored reality\n\n## Stored video node\nA flat plane that plays one video from your library, with a **key** so a green (or blue) backdrop disappears and only the person is left.\n- Make one: Ribbon, Nodes, **Stored video** (or the node picker).\n- Select it. In the Inspector choose a video from the library or add a file. It starts playing on the plane.\n- **Key out** turns the key on or off. **Key colour**: pick any colour, or press green, blue or magenta. **Similarity**: how far from the key colour still counts as backdrop. **Smoothness**: the soft edge around the person. **Spill removal**: pulls the green tint out of the edges that stay.\n- Width sets the size; the height follows the video. Sound is off until you tick it (browsers block sound before a click).\n- A shadow on the backdrop is still removed, because the key looks at colour, not brightness. Clean, even lighting on the screen gives the best result.\n- Up to three videos play at once. A video more than 160 units from the camera pauses.\n\n## Stored reality node\nA whole course kept in one small glass box. Stored, it costs one box and one cloud of points however many nodes are inside, so busy areas stay smooth.\n- Make one: Ribbon, Nodes, **Stored reality**. Name it in the Inspector.\n- **Store**: put nodes inside the box (or select one) and press *Store nodes in the box*. They leave the scene and the box shows a point for each, plus the counts and the first names. You can read what is inside before opening it.\n- **Expand**: lays the nodes out again around the box, with the same names and lines. **Store** again keeps them again.\n- **Voxel**: type a room such as `2,0,1` to move the box to the centre of that room. A room is a fixed size, so the box always fits.\n- Limits: 400 nodes and 1200 lines per box. Not kept inside yet: path-node and terminal side stores, and library media (the library is shared).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Stored video and stored reality",
+    "id": "stored-video-and-stored-reality"
+   },
+   {
+    "level": 2,
+    "text": "Stored video node",
+    "id": "stored-video-node"
+   },
+   {
+    "level": 2,
+    "text": "Stored reality node",
+    "id": "stored-reality-node"
+   }
+  ]
+ },
+ {
+  "id": "59-edge-node-profiler-and-arrangements",
+  "file": "59_Edge_Node_Profiler_and_Arrangements.md",
+  "title": "Edge node, Profiler, and arrangements of pages",
+  "text": "# Edge node, Profiler, and arrangements of pages\n\n## Edge node\nA node that sits on the line between two nodes and says how you travel it.\n- Make one: select a node that has a line to another node, then Ribbon, Nodes, **Edge node** (or the picker). Or `Omni EdgeNode create from(a) to(b) mode(tunnel)`.\n- **Way**: *Line* (ride along it), *Tunnel* (rings round the route, you go through), *Torus* (loop a ring first, then go on), *Orbit* (fly to a ring round the end and circle it).\n- **Control points**: each has *along* (0.01 start to 0.99 end), *side* and *up* (world units). No points is a straight line; one bends it once; more make a curve through all of them. They follow the nodes when either moves.\n- **Ride** flies the camera along the route; **Ride back** goes the other way (if Two ways is on). **Speed** is units per second. **Look**: along the route, or at the destination.\n- The diamond sits half way between the two nodes. If one node is deleted the diamond turns red.\n- The Presenter rides an edge node when it moves from one step to the next across it.\n\n## Profiler\nA notebook of the people and things you meet, in the OmniStar tab next to **Profile**. Select a node and press *Track selected*: visits are logged. When a claim gets a testimony, the speaker is added and logged for you. Every node you make is a line in the Journal. Add notes, tags and lines of your own. Locked claims are never read. Saved in this browser only.\n\n## Page up and Page down in an arrangement\nWhen a doc is shown as a spiral, grid, row, tunnel or sphere, **Page down** moves a whole set: 2, 4, 6, 8, 10 or 25 pages, whatever the sheet count is. **Shift + Page down** moves one page. The last set stops at the end of the document (it can overlap the one before it).\n\n**Select all** (Doc node Inspector, when the node is in an arrangement) outlines every sheet. Then **Delete all** removes the arrangement, **Save** writes it as an `.omni.json` (a path saves inside the app, blank downloads it), and **Move by / To me** moves the whole object.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Edge node, Profiler, and arrangements of pages",
+    "id": "edge-node-profiler-and-arrangements-of-pages"
+   },
+   {
+    "level": 2,
+    "text": "Edge node",
+    "id": "edge-node"
+   },
+   {
+    "level": 2,
+    "text": "Profiler",
+    "id": "profiler"
+   },
+   {
+    "level": 2,
+    "text": "Page up and Page down in an arrangement",
+    "id": "page-up-and-page-down-in-an-arrangement"
+   }
+  ]
+ },
+ {
+  "id": "60-mbta-course",
+  "file": "60_MBTA_Course.md",
+  "title": "MBTA course (V280)",
+  "text": "# MBTA course (V280)\n\nThe first course: Boston's MBTA, from the problems older trains caused to why newer trains were bought.\nThe whole course lives inside ONE StoredRealityNode, so Expand lays out the entire reality.\n\n## Open it\n- Ribbon: Realities tab, MBTA course.\n- Or the terminal: `Omni StoredReality example mbta`\n- Select the box, then Expand (inspector or `Omni StoredReality expand`).\n- Building it twice adds nothing; the existing box is kept.\n\n## What you see when expanded\nFour lanes, front to back, each 12 units apart:\n- Overview: the question and the short answer\n- Red Line, Orange Line, Green Line, Mattapan\nLeft to right in each lane is problem, then cause, then response. Lines are step, flow or note (never rhythm \"drives\").\n\n## Honesty\n- Every node is an Epistemics node with its layer (event, observation, counterfactual, absence, ...).\n- The source is in the node's source field, the URL in its note.\n- Cautions are separate nodes: the Red Line replacement predates the 2019 derailment, no Green Line failure figure was found, and the Mattapan trolleys have not been replaced.\n- Facts are as reported at the time of writing; check the source before relying on a number.\n\n## Files\ndata/OmniMbtaCourse.js (content), systems/OmniStoredReality.js (buildExample), tests/38_mbta_course.test.mjs.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "MBTA course (V280)",
+    "id": "mbta-course-v280"
+   },
+   {
+    "level": 2,
+    "text": "Open it",
+    "id": "open-it"
+   },
+   {
+    "level": 2,
+    "text": "What you see when expanded",
+    "id": "what-you-see-when-expanded"
+   },
+   {
+    "level": 2,
+    "text": "Honesty",
+    "id": "honesty"
+   },
+   {
+    "level": 2,
+    "text": "Files",
+    "id": "files"
+   }
+  ]
+ },
+ {
+  "id": "61-source-node",
+  "file": "61_Source_Node.md",
+  "title": "Source node (V281)",
+  "text": "# Source node (V281)\n\nA SourceNode is where a claim came from, kept ONCE so many claims can cite it. An Epistemics node keeps its short source label (so it is whole on its own) and may also point at a source node; the pointer is drawn as a **Cites** line (claim to source).\n\n## Make one\n- Select an Epistemics node, then Nodes ribbon / N picker: **Source node**. It lifts the node's source label and the address in its note into a source, or reuses a matching one, and links it.\n- In the Epistemics inspector: **Make source node** (and **Unlink source**). Page / part and Quote are kept on the claim, because the same report is cited at different pages.\n- Terminal: `Omni Source create title(...) url(https://...) kind(report) trust(0.8) proximity(primary)`, `Omni Source cite claim(id) source(id) page(12)`.\n\n## What a source holds\ntitle, kind (report, news, filing, dataset, interview, archive, social, other), publisher, author, address (https only), published and checked dates, trust (0 to 1, set by you) and why, closeness (primary, secondary, tertiary), status (live, moved, dead, retracted, paywalled), archive address, note.\n\n- **Counts for:** a dead or retracted source counts for little, a third-hand one for less, a primary one a little more. A claim's support is derived from the sources it cites (weakest or best).\n- **Never fetched:** the node stores the address; the Open button opens it in a new tab.\n\n## Upkeep\n`Omni Source status`, `Omni Source recheck`, `Omni Source report` (dead, retracted or old sources and the claims resting on them; claims that cite no source node), `Omni Source merge` (folds duplicates into one).\n\n## The MBTA course\nThe course now has 21 shared source nodes; each of its 30 sourced claims cites one. The trust numbers are a first rating by the course author, each with a reason; change them in the node.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Source node (V281)",
+    "id": "source-node-v281"
+   },
+   {
+    "level": 2,
+    "text": "Make one",
+    "id": "make-one"
+   },
+   {
+    "level": 2,
+    "text": "What a source holds",
+    "id": "what-a-source-holds"
+   },
+   {
+    "level": 2,
+    "text": "Upkeep",
+    "id": "upkeep"
+   },
+   {
+    "level": 2,
+    "text": "The MBTA course",
+    "id": "the-mbta-course"
+   }
+  ]
+ },
+ {
+  "id": "62-hand-tunnel-buttons",
+  "file": "62_Hand_Tunnel_Buttons.md",
+  "title": "LH and RH tunnel buttons (V282)",
+  "text": "# LH and RH tunnel buttons (V282)\n\nThe OmniHand and ConsciousHand pads have a ◎ button that shows or hides their tunnel. The LogicalHand and CreativeHand pads also have tunnels (Λ and Ψ, view only: their pads move the camera), but their Activate button fires ammo, so they had no tunnel button. V282 adds one.\n\n- **On the pad:** a round ◎ TUNL button on the LH and RH pads, one step before Release (up and toward the middle of the screen). Lit while the tunnel is shown. On a phone there is no room, so use the ribbon.\n- **Ribbon:** Hands tab, \"Fire & tunnels\": **LH tunnel** (Λ) and **RH tunnel** (Ψ), lit while shown.\n- **Terminal:** `Omni Tunnel toggle hand(lh)` (also rh, omnihand, conscious).\n- A tunnel still shows by itself while its pad is open when \"Tunnels follow pads\" is on; the new button overrides that (it hides it until the pad is next toggled, or pins it on).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "LH and RH tunnel buttons (V282)",
+    "id": "lh-and-rh-tunnel-buttons-v282"
+   }
+  ]
+ },
+ {
+  "id": "63-orbittunnel",
+  "file": "63_OrbitTunnel.md",
+  "title": "OrbitTunnel (V283)",
+  "text": "# OrbitTunnel (V283)\n\nEvery reality has two OrbitTunnels: a **horizontal** ring lying flat round the middle, and a **vertical** ring standing up. They are torus tubes, drawn as a wireframe by default, and they sit as far out as the regular tunnels end (ring radius 8440, the far end of the longest tunnel).\n\nOpen the panel with the **◯ OrbitTunnel** button in the ribbon (Fire & tunnels), or `Omni OrbitTunnel open`.\n\n## Settings (per tunnel, saved in this browser)\n- **Look**: visible, style (wireframe or solid), colour, opacity.\n- **Scale**: ring radius, tube width, turn (vertical ring only). \"Reach of the regular tunnels\" puts the size back.\n- **Image or video** on the inner wall: paste an https link, or pick a file (a picked file lasts for this session only). Media shows in Solid style. Repeat along / round tiles it.\n- **Particles**: on/off, speed (× the regular tunnel speed), count.\n- **orbitTraversal** (your ride): your speed along the ring, roll speed round the wall, distance from the wall. Speed 0 = just circling the wall.\n\n## The ride\n**Enter horizontal / Enter vertical** flies you to the inside wall of that tunnel and rides a corkscrew: forward along the ring while circling the inside of the tube.\n- The tunnel you enter first is ridden **Loops** times (laps each).\n- Then the other tunnel follows, if it has its tick (\"Takes part in the ride\"). Then you fly back to where you were.\n- **Auto enter**: reaching a tube (for example at the end of a regular tunnel) starts the ride by itself.\n- Pause / go holds the camera; **Esc** or **Exit** leaves at any time.\n\n## Target area and the spin (V289)\nIn the panel, **Target area** chooses where the camera looks while it rides. It applies to both tunnels:\n- **Off**: along the ring (how it was).\n- **01 Right in front of me**: the heading you had when the ride began, held.\n- **02 The core (0, 0, 0)**.\n- **03 An object**: a node id (or **Use the selected node as the target**). The view follows it if it moves.\n- **04 A connection tunnel**: an EdgeNode id; the camera looks forward along it.\n\n**Spin the camera round the wall** (per tunnel, under orbitTraversal): turn it off to keep the horizon level and stop the roll. The ride still moves along the ring, and the reality stays clickable; your own movement is held by the ride until you leave it.\n\n`Omni OrbitTunnel look mode(front|core|object|tunnel|ring) target(nodeId)` · `Omni OrbitTunnel set key(spin) value(off)`\n\n## Commands\n`Omni OrbitTunnel enter tunnel(vertical)` · `Omni OrbitTunnel exit` · `Omni OrbitTunnel open` · `Omni OrbitTunnel set tunnel(horizontal) key(radius|tube|opacity|speed|roll|particleSpeed|mode|visible|loops) value(...)`\n\nComing next (V284): the **OrbitTunnelNode**, a tunnel you place in the scene with the same settings saved in the scene file.\n\n## Take Me There delay (V283)\n⟐CameraTravelSettings has a new **Start delay** (default 0.15 s, 0 to 2 s). The camera waits that long before it moves. 0 = no pause.\n\n## Hand orbs (V283)\nThe orbs of all four hands are white by default. In ⟐OmniHands → the hand → ◉ Orb, **Panel colour** has White and Black buttons and a colour picker for any colour; words, rings and the core switch to dark ink on a light panel. While you hold the core to charge, the whole system inside the orb turns faster (up to about 6x at full charge, easing back after release) and energy particles spiral into the core, more of them the longer you hold.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OrbitTunnel (V283)",
+    "id": "orbittunnel-v283"
+   },
+   {
+    "level": 2,
+    "text": "Settings (per tunnel, saved in this browser)",
+    "id": "settings-per-tunnel-saved-in-this-browser"
+   },
+   {
+    "level": 2,
+    "text": "The ride",
+    "id": "the-ride"
+   },
+   {
+    "level": 2,
+    "text": "Target area and the spin (V289)",
+    "id": "target-area-and-the-spin-v289"
+   },
+   {
+    "level": 2,
+    "text": "Commands",
+    "id": "commands"
+   },
+   {
+    "level": 2,
+    "text": "Take Me There delay (V283)",
+    "id": "take-me-there-delay-v283"
+   },
+   {
+    "level": 2,
+    "text": "Hand orbs (V283)",
+    "id": "hand-orbs-v283"
+   }
+  ]
+ },
+ {
+  "id": "64-omniteleprompt",
+  "file": "64_OmniTeleprompt.md",
+  "title": "OmniTeleprompt",
+  "text": "# OmniTeleprompt\n\nA panel that comes up from the bottom of the screen and tells you something. Open it with the ▭ button in the ribbon (OmniStar group). Esc closes it.\n\nThe gear sets: edge (bottom, left or top), size, text size, opacity, scroll speed, how many seconds before it hides itself, and dark.\n\nCommands:\n- `Omni Teleprompt show text(Hello) title(Welcome) edge(left) seconds(8)`\n- `Omni Teleprompt hide`\n- `Omni Teleprompt set edge(top) size(200) dark(true)`\n\nText is shown as plain text. Settings stay in this browser.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OmniTeleprompt",
+    "id": "omniteleprompt"
+   }
+  ]
+ },
+ {
+  "id": "65-multivideonode",
+  "file": "65_MultiVideoNode.md",
+  "title": "MultiVideoNode",
+  "text": "# MultiVideoNode\n\nCut several videos together on a timeline and let the node (and the camera) move in step with them.\n\nMake one with the ribbon button (▤) or `Omni MultiVideo create`. Select it, then **Open editor** in the Inspector.\n\n- **Clips**: add from the document library, from a file, or as a placeholder. Each clip has in/out, speed, volume, opacity, fade in/out, a chroma key, and how it comes in (cut, fade, dip, wipe, slide).\n- **Key coordinates**: at a time, a position (and optionally where the camera looks), moving the node, the camera or both, with a GSAP ease into the key. \"Use camera position\" fills in where you are now.\n- **Text**: captions in a thin layer in front of the node. Motion keys move it in simple directions (cardinal) or round the node (spherical).\n- Click the strip to scrub. Play / Pause / Stop are in the editor, the Inspector and `Omni MultiVideo play id(...)`.\n\nNothing is rendered to a file: the edit plays live and is saved with the scene. One MultiVideo plays at a time. Stop puts the node back where it started.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "MultiVideoNode",
+    "id": "multivideonode"
+   }
+  ]
+ },
+ {
+  "id": "66-logicalexpression",
+  "file": "66_LogicalExpression.md",
+  "title": "LogicalExpression",
+  "text": "# LogicalExpression\n\nYour movement signature: the hyperlapses and teleport steps that play after the fall, and again as a reward when you finish something. It always ends with you placed in the scene, facing the way you were.\n\nOpen the panel with the ribbon button. Tempo, intensity, how many teleport steps against hyperlapses, hops, reach, vibration, colour and sound shape it; **Derive from my work** draws a signature from what you have built. **Preview** plays it.\n\n- **Skip**: press Space, then click Skip twice.\n- **Calm**: the same signature without flashing or shaking. It is used automatically when your system asks for reduced motion.\n- **Any tool can play it**: `Omni LogicalExpression play kind(success) title(Done)` (works in OmniIDE), or the event `omni:logical-expression-play`.\n\nThe sound cues go out as `omni:logical-expression-cue` for the sound system to answer.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "LogicalExpression",
+    "id": "logicalexpression"
+   }
+  ]
+ },
+ {
+  "id": "67-omnisense",
+  "file": "67_OmniSense.md",
+  "title": "OmniSense (basic layout)",
+  "text": "# OmniSense (basic layout)\n\nOmniSense shows your voxel rooms as tiles on one flat 3D plane. Every room carries an OmniVon, a small equation that says what the room is.\n\n**Open it:** ribbon button (the square with lines) or `Omni Sense open`. Add rooms first in the OmniVoxel panel.\n\n**Views:** Top down looks straight at the plane. Isometric looks from a corner. Wide orbit stands back. After the camera arrives the mouse orbits as usual, so you can look around any view.\n\n**Rooms:** click a tile, or a room name in the panel. The equation shows on the OmniTeleprompt. The room always gives the Room term and its name. You can add terms, for example `⧖:\"Real time\"`. The place stays the room's. Reset goes back to what the room gives.\n\n**Commands:** `Omni Sense open view(top)`, `Omni Sense view iso`, `Omni Sense von room(0,0,0)`, `Omni Sense von room(0,0,0) text(...)`, `Omni Sense close`.\n\n**The top of a room (V291):** each room has a top, which is what it is known by when you look from above. In the OmniSense panel choose the room, then Top: the room symbol (default), your own symbol, a vector image, an image, a GIF, a video, or plain. Use a link or path, or Choose file. Big files and videos only last until you reload; a link or path is kept. Videos and GIFs play only near you or on the picked room. Command: `Omni Sense top room(0,0,0) kind(video) src(assets/a.mp4)`.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OmniSense (basic layout)",
+    "id": "omnisense-basic-layout"
+   }
+  ]
+ },
+ {
+  "id": "68-warp",
+  "file": "68_Warp.md",
+  "title": "Warp",
+  "text": "# Warp\n\nAn object in the scene can break into small tiles and glowing particles that drift apart and fade, and come back the same way backwards. Web page panels (menus, the Inspector) do not use it.\n\n- **Leave:** `Omni Warp out id(myNode)`\n- **Arrive:** `Omni Warp in id(myNode)`\n- **Make it yours:** `Omni Warp set tiles(300) dur(2) glow(#ffd36b) seed(12)`. Tiles 8 to 2000, size, spread, spin, swirl, stagger, particles 0 to 1000, glow colour, and a seed (same seed, same warp).\n- **New nodes warp in on their own:** `Omni Warp set auto(on)` (off by default).\n- If your device asks for reduced motion, there are no tiles: the object just appears or goes.\n\nThe tiles start on the object's own surface, so the break-up begins from its shape.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Warp",
+    "id": "warp"
+   }
+  ]
+ },
+ {
+  "id": "69-effects",
+  "file": "69_Effects.md",
+  "title": "Effects (OmniFX)",
+  "text": "# Effects (OmniFX)\n\nA library of named effects that a command, a key, a loop or a timeline can ask for. Today it runs the nine Rhythm animations, the Warp and the Morph node; more are listed as planned.\n\n- **See them:** `Omni FX list` (or `Omni FX list category(nodeMotion)`). Categories: nodeMotion, nodeAppearance, reality, camera. Planned entries say \"planned\" and refuse to run.\n- **Run one:** `Omni FX run fx(pulse) target(myNode)`. Targets: a node id, `selected`, `inView` (nodes the camera can see), `scene` (all nodes), or `kind` with `kind(sound)`.\n- **Tune it:** `amount(0..2)`, `attack`, `decay` for motion; `dur`, `tiles`, `spread`, `spin`, `swirl`, `stagger`, `particles` for warp; `seed(3)` (same seed, same result); `limit(10)` for the most nodes it reaches.\n- **Your node is put back exactly** when a motion effect ends. Nothing is saved.\n- **Safety:** one call reaches at most 64 nodes, at most 24 effects run at once, and a cost budget stops a big warp from freezing the page. What does not fit is dropped and the reply says why.\n- **Reduced motion:** flashing and trembling are skipped; other motion is softened; warp swaps instantly.\n\nFor developers: `utils/OmniFXModel.js` (pure, tests/57), `systems/OmniFX.js` (`SERVICES.fx`), design in docs/core-systems/OMNIFX_AND_MORPH_DESIGN.md.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Effects (OmniFX)",
+    "id": "effects-omnifx"
+   }
+  ]
+ },
+ {
+  "id": "70-morph",
+  "file": "70_Morph.md",
+  "title": "Morph node",
+  "text": "# Morph node\n\nOne body that changes between two solid shapes and a colour. Shapes: sphere, cube, octahedron, tetrahedron, icosahedron, dodecahedron, cylinder.\n\n- **Make one:** press N and choose Morph, use the Create ribbon, or `Omni Morph create id(blob) from(sphere) to(icosahedron)`.\n- **Glide:** `Omni Morph go id(blob) to(1) dur(1.2)` (to(0) = the first shape, to(1) = the second). It follows the clock, so a slow screen does not slow it.\n- **By hand:** `Omni Morph set id(blob) progress(0.5)`, or the Progress slider in the Inspector. Other settings: from, to, ease (linear, in, out, inOut), size 0.2 to 20, colorFrom and colorTo (#rrggbb), detail 1 to 5.\n- **Loop:** `Omni Morph start id(blob) loop(pingpong) period(4)` (pingpong goes there and back, repeat starts again); `Omni Morph stop id(blob)` holds it where it is.\n- **From the effect library:** `Omni FX run fx(morph) target(blob) progress(1) dur(2)`, or `target(inView)` for every Morph node you can see.\n- **Reduced motion:** a glide jumps straight to its end and loops stay still.\n- **Edges:** the shapes are drawn on one shared grid of points, so sharp edges are a little rough; a higher detail (up to 5) is crisper and costs more.\n\nNot built yet: a node turning into another kind of node (kind morph), and dissolve or tile modes.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Morph node",
+    "id": "morph-node"
+   }
+  ]
+ },
+ {
+  "id": "71-loop",
+  "file": "71_Loop.md",
+  "title": "Loop node",
+  "text": "# Loop node\n\nA Loop does the same safe thing to many nodes, with a preview first and a receipt after. A loop is plain data saved with the node, so you can read it, export it and share it.\n\n- **Make one:** press N and choose Loop, use the Create ribbon, or `Omni Loop create id(tidy) name(Reset morphs)`. The ring is blue while preview is on, amber when it is live, red after a run that failed.\n- **Pick the nodes:** `Omni Loop set id(tidy) kind(morphNode) where(older than 30d) max(50)`. Filters: `older than 30d`, `newer than 2h`, `label contains x`, `label starts with x`, `label is x`. Nodes are taken oldest first, never more than `max` (hard limit 200).\n- **Add steps:** `Omni Loop step id(tidy) warp(out)`, `fx(pulse)`, or `morph(go) to(0)`. Or type them one per line in the Inspector. Only these commands can run in a loop: warp out, warp in, fx run, morph go, morph set, morph start, morph stop. Nothing that deletes, spends or reaches the network, and a step cannot chain a second command.\n- **Preview:** `Omni Loop preview id(tidy)` lists the exact commands a run would send. Nothing runs.\n- **Run:** `Omni Loop run id(tidy) confirm`. While Preview first is on, a run without `confirm` only previews. Turn it off with `Omni Loop set id(tidy) preview(off)` when you trust the loop.\n- **On error:** skip keeps going; stop or ask stops at the first error and reports it.\n- **Receipt:** every preview and run keeps a receipt (matched, ran, failed, capped, minutes saved) on the node. The last 10 are kept.\n- **Share:** `Omni Loop export id(tidy)` prints JSON. A loop imported from outside always comes in with preview on and no schedule.\n\nNot built yet: running on a schedule (the \"every\" setting is saved but does not fire), undo, and a library of shared loops.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Loop node",
+    "id": "loop-node"
+   }
+  ]
+ },
+ {
+  "id": "72-metric",
+  "file": "72_Metric.md",
+  "title": "Metric node and the readings box",
+  "text": "# Metric node and the readings box\n\nA Metric node is a cube or a bar that shows one live reading from the device you are using. It is the first slice of OmniMonitor. Nothing leaves your device and only the node's settings are saved, never the readings.\n\n- **Make one:** press N and choose Metric, use the Create ribbon, or `Omni Metric create id(speed) metric(fps) shape(bar) size(3)`.\n- **Readings:** fps, frameMs (frame time), heapMB (JS memory), nodes, drawCalls, triangles, battery, netDown (network speed), cores, deviceMemory.\n- **Colour:** green is fine, amber is a warning, red is bad, blue is just information (cores, memory). Grey means the device cannot give that reading.\n- **Not available:** some readings are missing on some devices (JS memory is Chrome only; battery and network speed are not in every browser, and iPhone Safari gives neither). Those say \"not available\". They are never guessed.\n- **Shape:** a cube grows evenly; a bar grows up from its base. `Omni Metric set id(speed) shape(cube) size(2) min(0) max(60) smooth(0.3)` (smooth 0 follows at once, higher is calmer).\n- **Look now:** `Omni Monitor read` lists every reading; `Omni Monitor read metric(fps)` gives one. `Omni Metric list` shows your Metric nodes.\n- **Readings box:** `Omni Monitor hud on` (or `off`) shows a small box with the readings of your Metric nodes, or the main five if you have none. The Inspector has the same switch.\n\nNot built yet: readings from outside the device (venues, sensors, other devices), alerts, charts of the history, and component rooms. The history is kept in memory only (the last 60 seconds, one sample every half second).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Metric node and the readings box",
+    "id": "metric-node-and-the-readings-box"
+   }
+  ]
+ },
+ {
+  "id": "73-take",
+  "file": "73_Take.md",
+  "title": "Take node and Expression Mode",
+  "text": "# Take node and Expression Mode\n\nExpression Mode lets the keyboard drive effects on the nodes you can see, like playing an instrument. A Take node keeps a keymap and a recording of what you played. The recording is key presses with times, not video, so a visitor replays it in the live scene and keeps control of their own camera.\n\n- **Make one:** press N and choose Take, use the Create ribbon, or `Omni Take create id(opening) name(Opening)`. It starts with a home-row keymap: A pulse, S bounce, D squash, F wobble, G sway, H breathe, J kick, K flash, L shake, Q warp out, W warp in.\n- **Change the keys:** `Omni Take key id(opening) key(KeyZ) fx(bounce) target(inView)` (target can be inView, selected, scene or a node id; `when(up)` fires on release). `Omni Take unkey id(opening) key(KeyZ)`. The Inspector lists the keys too. Key names are the browser's key codes: KeyA, Digit1, Space, ArrowUp.\n- **Play live:** `Omni Expression perform id(opening)` (or the Perform button). While it is on, other hotkeys are held back and a small bar shows. Ctrl, Cmd and Alt combinations still work, and typing in a text field is never taken. Esc always leaves.\n- **Record:** `Omni Expression record id(opening)` (or the Record button). Esc finishes and saves it in the node. Only keys that do something are kept (up to 30 a second, 5000 a take, 10 minutes). The disc turns red while it records and green while it plays.\n- **Replay:** `Omni Take play id(opening) speed(1)`. The bar has a take picker, Pause, a scrub bar, speed (0.25x to 4x), Calm and Stop. Esc stops too. Replays match the performance because every effect uses the take's own clock and seed.\n- **Calm:** reduced motion, or the Calm box, turns off flashing and shaking.\n- **Other commands:** `Omni Take pause [resume(on)]`, `seek to(12)` (seconds), `speed to(2)`, `stop`, `list`.\n\nNot built yet: recording the camera as a director track, sound, timing windows (hit and miss), video export, MIDI, and holding a key to control an amount.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Take node and Expression Mode",
+    "id": "take-node-and-expression-mode"
+   }
+  ]
+ },
+ {
+  "id": "74-orbit",
+  "file": "74_Orbit.md",
+  "title": "Orbit node",
+  "text": "# Orbit node\n\nAn Orbit node is a path made of circular arcs. Either the camera rides it around a node (an outside view of a reality, like a satellite you grab), or a node rides it around the Orbit node (like an electron).\n\n- **Make one:** press N and choose Orbit, use the Create ribbon, or `Omni OrbitNode create id(sky) mode(camera) target(myReality) radius(8)`.\n- **Camera mode:** `Omni OrbitNode start id(sky)`. You glide onto the path and circle the node, always facing it. You cannot move while riding, you can only look: drag to turn your view (it stays inside a cone so you never lose the reality). Press **Esc** or the **Let go** button to glide back to exactly where you were. If you leave the node empty it circles the Orbit node itself.\n- **Node mode:** set `target(nodeId)` to the node that rides, then start. Its saved position never changes; when the ride ends it goes back.\n- **Arcs:** each arc is part of a circle in a plane: xy (a clock face in front of you), xz (flat, seen from above), yz (a clock face from the side). Write the start and end like a clock: 12 is up, 3 is right, 6 is down, 9 is left (or use degrees). `Omni OrbitNode arc id(sky) plane(xy) from(12) to(6) seconds(8)`, then another `from(3) to(9)` follows it. Options: dir(cw|ccw), repeat(1 to 16), bounce(on), and ease in the Inspector. `Omni OrbitNode set id(sky) preset(three-rings)` loads a ready-made path (circle, twelve-six-three-nine, three-rings).\n- **Settings:** radius, tilt (x y z degrees), turns (how many times the whole path repeats, 0 = forever), look(on|off).\n- **Speed and pause:** `Omni OrbitNode start id(sky) speed(2)`, `Omni OrbitNode pause id(sky)`, `Omni OrbitNode stop` (lets go of every ride).\n- **Limits:** one camera ride at a time, not while the camera is riding a tunnel, and at most 8 node rides at once. A node can only be on one orbit.\n- **Calm:** with reduced motion the glides on and off are skipped.\n\nNot built yet: a timeline panel to edit arcs by dragging, banking and spirals, and orbiting while the Orbit node's own node moves.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Orbit node",
+    "id": "orbit-node"
+   }
+  ]
+ },
+ {
+  "id": "75-sky",
+  "file": "75_Sky.md",
+  "title": "Sky node",
+  "text": "# Sky node\n\nA Sky node is a small sky inside your reality that runs its own fast day: night, dawn, day, dusk. Step inside it to see the sun, the moon and the stars move; look at it from outside and it is a sky globe. Each sky shows its own time, so two skies side by side never blend.\n\n- **Make one:** press N and choose Sky, use the Create ribbon, or `Omni Sky create id(dusk) preset(10m) start(17) size(25)`. It appears in front of you; `here(on)` centres it on you. The default radius is 25.\n- **Day length:** presets 24h, 12h, 6h, 4h, 2h, 1h, 30m, 10m, 5m (how long a 24 hour day takes to play), or `real(seconds)`. Example: `Omni Sky set id(dusk) preset(5m)`.\n- **Start and hold:** `start(6)` begins the day at 6 am. `hold(21)` freezes the sky at 9 pm; `hold(off)` lets it run again. `loop(off)` plays the day once and stops at midnight.\n- **Slow down or speed up:** `Omni Sky key id(dusk) hour(18) rate(0.5)` runs the sky at half speed from 6 pm on (rate 1 is normal, up to 16). Remove a point with `Omni Sky unkey id(dusk) key(<id>)`. The Inspector lists them.\n- **Light:** each sky has its own light. It fades in when you are inside and fades out when nobody is, and at most 4 sky lights are on at once (the ones you are inside, nearest first). `light(off)` turns it off; `level(2)` sets how strong.\n- **Clicks:** while you are inside, clicks go through the sky to what is in it. From outside you can click it to select it.\n- **Clock:** `drive(own)` (default) follows real time from when the sky was loaded and catches up if the page was hidden. `drive(primary)` follows Primary Time.\n- **What time is it:** `Omni Sky now` lists every sky's time.\n- **Stars:** `stars(0..400)`; the same seed gives the same stars.\n\nNot built yet: weather, moon phases, a timeline panel for the speed points, the TimeTunnel link (a tunnel driving several skies), and calendar units beyond hours.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Sky node",
+    "id": "sky-node"
+   }
+  ]
+ },
+ {
+  "id": "76-timetunnel",
+  "file": "76_TimeTunnel.md",
+  "title": "Time tunnel",
+  "text": "# Time tunnel\n\nA Time tunnel is one fast clock drawn as a tunnel you can see and fly through. The 24 hour cycle runs along its length; a white ring is the playhead. Slow-down and speed-up points sit in it as spheres (blue = slower, orange = faster). Skies you attach to it show the tunnel's time instead of their own.\n\n- **Make one:** press N and choose Time tunnel, use the Create ribbon, or `Omni TimeTunnel create id(day) preset(10m) start(6) length(60) radius(4)`. It appears in front of you.\n- **Day length, start, hold, loop, clock:** the same as a Sky: `preset(...)`, `real(seconds)`, `start(6)`, `hold(21)` / `hold(off)`, `loop(off)`, `drive(own|primary)`. Example: `Omni TimeTunnel set id(day) preset(5m)`.\n- **Play, pause, seek:** `Omni TimeTunnel pause id(day)`, `play`, `seek id(day) hour(18)`. A loaded tunnel always starts playing from its start; play state is not saved.\n- **Speed points:** `Omni TimeTunnel key id(day) hour(18) rate(0.5)` (rate 1 is normal, up to 16). Change one with `key id(day) key(<id>) rate(2)`, move it with `key id(day) key(<id>) hour(10)`, remove it with `unkey id(day) key(<id>)`.\n- **Timeline panel:** Inspector > Open timeline, or `Omni TimeTunnel panel id(day)`. Click the ruler to seek, drag a sphere to move a point (snaps to 15 minutes by default), + Point adds one at the playhead, Delete removes the selected one, Fit / Zoom / pan change the view (the wheel zooms). Close it with the button or `Omni TimeTunnel panel close(on)`.\n- **Skies:** `Omni TimeTunnel attach id(day) sky(dusk)` (or `Omni Sky set id(dusk) tunnel(day)`). Many skies can share one tunnel and stay in step. `Omni TimeTunnel detach sky(dusk)` gives the sky its own clock back. A sky that is held (`hold(...)`) stays held.\n- **What time is it:** `Omni TimeTunnel now`.\n\nNot built yet: riding the tunnel (the tunnel moves and you stay still), weather, and calendar units beyond hours.\n\n## Nodes (V312): the points are now nodes with a type\nWhat used to be called a speed point is now a **node**. Every node has a type:\n- **Speed** - changes how fast the clock runs from that hour on (the old speed point).\n- **Marker** - a named point on the timeline; does not change the clock.\n- **Link** - ties any scene node to that spot of the tunnel: the node sits there and follows the tunnel if you move it.\n- **Stop** - pauses the tunnel when the playhead reaches it.\n\nIn the timeline panel pick a type next to **+ Node**, then tap it to add one at the playhead. Tap a node to select it (it turns yellow in the tunnel); change its type, hour, speed, label or the node it is tied to. **Use selected** fills in the node you have selected in the scene. Drag a node along the ruler to move it.\nNodes also show in the **OmniLayerPanel** (ribbon **Layers**) under Time tunnel nodes; tapping one selects it and opens the timeline.\nThe timeline panel is **movable**: drag its title bar.\n\nCommands: `Omni TimeTunnel node id(t) type(marker) hour(3) label(Dawn)`, `node id(t) node(tn1) type(stop)` to change one, `unnode`, `nodes`, `pick`. The old `key` and `unkey` still work for speed nodes.\n\nNot yet: tapping a node sphere inside the tunnel to select it (select from the timeline or the layer panel), and a node that runs an Omni command.\n\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Time tunnel",
+    "id": "time-tunnel"
+   },
+   {
+    "level": 2,
+    "text": "Nodes (V312): the points are now nodes with a type",
+    "id": "nodes-v312-the-points-are-now-nodes-with-a-type"
+   }
+  ]
+ },
+ {
+  "id": "77-meta",
+  "file": "77_Meta.md",
+  "title": "Meta node",
+  "text": "# Meta node\n\nA Meta node is a timeline whose content is other things: nodes, text and other Meta nodes. Keys on the timeline move nodes or the camera and can bring the Teleprompt out. Press Play and the scene performs; stop it and everything goes back.\n\n- **Make one:** press N and choose Meta, use the Create ribbon, or `Omni Meta create id(tour) length(30)`. Its body is a small clapper board; the ring is grey when idle, green playing, amber paused.\n- **Layers** (rows on the timeline): `Omni Meta layer id(tour) type(node) ref(ball) start(0) end(10)`. Types: `node` (a node you already have), `text` (`text(Welcome)`, shown as a caption while active), `meta` (another Meta node). `show(during)` makes a node visible only while its layer is active. Change one with `layerset`, remove one with `unlayer` (its keys go with it).\n- **Keys:** `Omni Meta key id(tour) t(4) target(ball) pos(0,40,-60) ease(power2.inOut)` moves a layer's node; `target(camera) pos(x,y,z) look(x,y,z)` moves the camera. The ease is for the move into the key (the same names as the camera travel eases). Before its first key a target is left alone; after its last key it holds. Add `say(Look at the ball) edge(top)` and the Teleprompt comes out at that moment.\n- **Play:** `Omni Meta play id(tour) [speed(2)]`, `pause`, `stop`, `seek t(12)`. The timeline panel (Inspector > Open timeline, or `Omni Meta panel id(tour)`) shows a row per layer, the keys and a playhead; click it to seek.\n- **Camera:** camera keys take the camera, switch the controls off and show a Let go (Esc) button. Viewers can only watch and let go. If an orbit or tunnel ride already has the camera, camera keys wait their turn (they are skipped).\n- **Put back:** with Put back on (the default), Stop returns moved or hidden nodes and the camera to where they were. Turn it off to leave things where the timeline ended them.\n- **Inside a Meta node:** `Omni Meta layer id(tour) type(meta) ref(scene2) start(10) end(20) rate(2)` runs another Meta node inside this one on its own clock: it starts at the layer's start, runs at `rate` times speed, `offset(s)` shifts it, `loop(on)` repeats it. A Meta node cannot contain itself or anything that contains it, and nesting stops at 3 deep; the command tells you why when it refuses.\n- **Limits:** 32 layers and 64 keys per node, up to 4 Meta nodes playing at once.\n- **What time is it:** `Omni Meta now`.\n\nNot built yet: the video layer (the MultiVideo node is still its own node), dragging layers and keys in the timeline (edit in the Inspector or with commands), the OmniVon keys (a key is a position for now), child timelines drawn inside the parent panel, and the time tunnel view.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Meta node",
+    "id": "meta-node"
+   }
+  ]
+ },
+ {
+  "id": "78-semantic-change",
+  "file": "78_Semantic_Change.md",
+  "title": "Showing meaning by change",
+  "text": "# Showing meaning by change\n\nThe semantics cube (page 40) says WHICH axiom you mean by which face points at you. A semantic change says WHAT is happening on that axiom: something gets bigger, faster, warmer, nearer. Every change is shown with two cues at once, so it is never read from colour or size alone.\n\n- **Make a change:** `Omni Semantics change id(ball) axiom(power) dir(up)`. It arrives over about 2 seconds, rests, then goes back as it was. `hold(on)` keeps it changed until `Omni Semantics clear id(ball)` (or `Omni Semantics clear` for all). `rate(0.25..4)` is how fast it arrives, `scale(0.25..2)` how much. `dir(hold)` is the control: nothing changes.\n- **What each axis does:**\n  - Power: up = bigger and brighter, down = smaller and dimmer.\n  - Time: up = spins faster and a small marker orbits faster, down = slower.\n  - Expression: up = warmer colour and a pulse, down = cooler and a pulse.\n  - Space: up = nearer and a line shows where it was, down = further.\n  - Information: up = detail lines appear and the edges glow, down = it fades and greys.\n  - Identity: up = a firm outline with a halo, down = a wobbling, flickering outline.\n  `Omni Semantics legend` lists them, `legend show(on)` opens a small panel with the same.\n- **Any node works.** On a semantics cube, a face that is not defined yet refuses the change (\"a change there would mean nothing\"); define it first with `Omni Semantics face`. Up to 12 nodes change at once. Changes are live only: they are not saved and nothing stays changed after a reload.\n- **Do strangers read it? (the reading test):** `Omni Semantics quiz start rounds(12) seed(1)`. A plain cube changes with no captions; the person taps which axis it was (and up or down if they like). Replay shows the change again. At the end you see agreement per axis; an axis under 70% needs a better channel or a legend. The same seed gives the same rounds. Start it again for the next person: the panel adds everyone's answers together (`Omni Semantics quiz results`). `quiz stop` closes it and removes the test cube.\n\nWhere it stands: the cues are a first draft to be tested with real people, as the design says; change the channels if the results ask for it.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Showing meaning by change",
+    "id": "showing-meaning-by-change"
+   }
+  ]
+ },
+ {
+  "id": "79-map",
+  "file": "79_Map.md",
+  "title": "Map (OmniMapNode)",
+  "text": "# Map (OmniMapNode)\n\nA Map node is a whole landscape for a reality. It has a size (how large the reality is), a limit (what the edge does), areas on levels joined by glowing paths, and it can sit inside a parent map. The first look is \"net home\": a dark glass floor with a faint grid, raised glowing plates, neon paths that turn at right angles, pylons, gates and light packets that run along the paths.\n\n## Make one\nRibbon button \"Map\", the draw-mode tile \"Map\", or `Omni Map create size(district) complexity(4) seed(21) limit(wall)`.\n- **Size**: room (12 cells), block (24), district (40), city (64), region (96). One cell is 4 units.\n- **Complexity** 1 to 5: more areas, more extra loops of paths, and more levels (a terrace is raised 3 units per level, up to 3).\n- **Seed**: the same seed, size and complexity always make the same landscape. A new seed is a new landscape.\n- **Limit**: wall (stops you at the edge, drawn as a tall frame), void (the edge drops away, red rim), wrap (the far edge joins the near one, cyan rim). The limit is shown and reported; it does not stop the camera yet. `Omni Map where` tells you whether you are inside it.\n\n## Areas and routes\nKinds: hub (the centre), plaza, terminal, tower, garden, vault, gate (a way out). `Omni Map legend` lists them.\n- `Omni Map area id(map) kind(tower) name(...) at(x,z) size(w,d) level(1)`, `areaset`, `unarea`.\n- `Omni Map route id(map) from(a1) to(a2)` joins two areas; `unroute` removes one.\n- `Omni Map link id(map) area(a1) type(node|map) ref(id)` makes an area lead to a scene node or another map. `type(none)` clears it.\n- A map you edit is marked edited. `Omni Map generate` refuses to replace an edited map unless you add `force(on)`.\n\n## Parents, embedding and the tree\n`Omni Map embed id(child) in(parentMap) area(a2)` puts a map inside another and makes the parent area link to it. `in(none)` takes it out. A map can never be inside itself or inside something it contains, and maps nest at most 6 deep. `Omni Map tree` shows who is inside whom, with the number of areas and routes of each.\n\n## Getting around\n- `Omni Map path id(map) from(here) to(a5)` lights the quickest way (climbing a level costs extra).\n- `Omni Map goto id(map) area(a3)` glides the camera there (Esc stops it). `Omni Map follow id(map) area(a2)` goes to whatever the area links to.\n- `Omni Map panel id(map)` opens the mini 3D map: drag to turn and tilt, wheel to zoom, click an area to pick it. A white dot with a line shows where you are and which way you face. Buttons: Go there, Route from here, Follow link, Clear route. Under it is the tree of all maps; click one to open it.\n\n## Not yet\nThe Mega Man Battle Network style is the first look only. Other styles, walking on the map as a character, forcing the limit on the camera, shrinking a child map into its parent area, and other kinds of landscape (caves, islands, orbiting rings) are still to come.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Map (OmniMapNode)",
+    "id": "map-omnimapnode"
+   },
+   {
+    "level": 2,
+    "text": "Make one",
+    "id": "make-one"
+   },
+   {
+    "level": 2,
+    "text": "Areas and routes",
+    "id": "areas-and-routes"
+   },
+   {
+    "level": 2,
+    "text": "Parents, embedding and the tree",
+    "id": "parents-embedding-and-the-tree"
+   },
+   {
+    "level": 2,
+    "text": "Getting around",
+    "id": "getting-around"
+   },
+   {
+    "level": 2,
+    "text": "Not yet",
+    "id": "not-yet"
+   }
+  ]
+ },
+ {
+  "id": "80-container",
+  "file": "80_Container.md",
+  "title": "Container (OmniContainer)",
+  "text": "# Container (OmniContainer)\n\nA Container is a sandbox object made of voxel cells: a room, a hall, an apartment, a tower, a dome, a ring, a pavilion, a building inside a glass sphere, or a blank block you build in cell by cell. It has a Tron look: dark bodies, bright lines on every edge (cyan for the top container, orange for what is inside it, then magenta and green), amber doors and pale glass.\n\n## Put one in the scene\nRibbon button \"Containers\" (or `Omni Container palette`) opens the sandbox palette. Click a tile and it is placed where you are aiming (the floor under the middle of the screen), snapped to the voxel lattice, and selected. The draw-mode tile \"Container\" makes a room. Or by command: `Omni Container create preset(tower) floors(8)`.\n- `position(x,y,z)` puts it at a point. `on(mapId) area(a3)` stands it on a map area. `snap(off)` skips the snapping. `Omni Container place id(x)` moves it later; `snap id(x)` lines it up again.\n- Click the glowing pad to select it (the voxels themselves are not clickable).\n\n## Built from voxels\n- A **cell** has a role: wall, floor, glass or door. An empty cell is open.\n- The **voxel unit** says how many cells fit across one voxel room (20 units): 1, 2, 4 (default, 5 units per cell), 8 or 16. Cells line up with the voxel rooms, so `Omni Container rooms id(x)` tells you which rooms a container touches.\n- **Enclosed** cells are empty cells sealed in on every side. That is the space the container defines. A door or a pane does not open it; a missing wall does.\n- Edit: `cell id(x) at(2,1,0) role(door)`, `fill id(x) from(0,0,0) to(7,0,7) role(floor)` (role none clears), `door id(x) at(3,1,7) name(Lobby) type(map) ref(town)` makes a door lead to a node or map.\n\n## Smaller containers inside\n`Omni Container child id(x) preset(room) k(2) at(3,1,3)` puts a smaller container inside. **k** says how many times finer its cells are (1, 2, 4 or 8), so a desk can have cells a quarter the size of the room around it. It sits at a whole cell of its parent. Rules: it must fit inside the parent's bounds, it cannot sit in a wall or floor cell, and it cannot overlap a sibling. It reports whether it is enclosed (\"inside\") or only placed. `in(c1/c2)` goes deeper; containers nest three deep, 16 per container, and cells never get finer than 1/16 of a room. `move`, `unchild`, `tree`, `stats` do what they say. The \"Orb house\" preset is a building inside a glass sphere.\n\n## Probe, and no physics\n`Omni Container probe id(x)` says what is at the camera (or `at(x,y,z)`): a wall cell, an open cell (enclosed or not), or outside, and in which inner container. There is no physics: nothing falls, bounces or collides. The rules are occupancy rules. Walking into walls and collision for the camera can be built on probe later; a physics engine for moving things is a separate, optional step.\n\n## Not yet\nClicking a single voxel to edit it, drag-to-build, other looks besides Tron, popping a smaller container out as its own node, and making a door actually move you through to what it leads to.\n\n## Camera collision (V309)\nWalls, glass and floors of a container now stop the camera; doors let it through. While you steer the camera yourself, a move that would go through a solid cell is cut short and you slide along the surface instead of sticking to it. If you are already inside a wall (say you built the container around yourself), you may move freely, so you can always get out. Flights the app makes for you (Map goto, Storefront look and leave, presentations) and jumps over 12 units are never blocked, so a tour is not stopped by a wall.\n\n- On by default for every container. `Omni Container collide off` (or `on`) switches it; `radius(0.6)` sets how big the camera is (0.1 to 3 units, never more than almost half a cell).\n- Per container: the Inspector tick \"Solid\", or `Omni Container solid id(x) off`. A container that is not solid never stops the camera.\n- `Omni Container bump id(x) from(x,y,z) to(x,y,z)` tries a move without moving anything and says where you would stop and which sides were hit. `Omni Container collide` alone shows how many times the camera was stopped.\n- Smaller containers inside are solid in their own finer cells.\n- Only the camera is stopped. Nodes, other objects and the orbit target are not; no physics engine.\n\n### The Collide button (V310)\nThe ribbon has a **Collide** button next to Containers. Tap it to turn camera collision off (you fly through walls) or on (walls, glass and floors stop you). The choice is remembered on this device. Same thing by command: `Omni Container collide off`.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Container (OmniContainer)",
+    "id": "container-omnicontainer"
+   },
+   {
+    "level": 2,
+    "text": "Put one in the scene",
+    "id": "put-one-in-the-scene"
+   },
+   {
+    "level": 2,
+    "text": "Built from voxels",
+    "id": "built-from-voxels"
+   },
+   {
+    "level": 2,
+    "text": "Smaller containers inside",
+    "id": "smaller-containers-inside"
+   },
+   {
+    "level": 2,
+    "text": "Probe, and no physics",
+    "id": "probe-and-no-physics"
+   },
+   {
+    "level": 2,
+    "text": "Not yet",
+    "id": "not-yet"
+   },
+   {
+    "level": 2,
+    "text": "Camera collision (V309)",
+    "id": "camera-collision-v309"
+   },
+   {
+    "level": 3,
+    "text": "The Collide button (V310)",
+    "id": "the-collide-button-v310"
+   }
+  ]
+ },
+ {
+  "id": "81-storefront",
+  "file": "81_Storefront.md",
+  "title": "Storefront (OmniStorefront)",
+  "text": "# Storefront (OmniStorefront)\n\nA Storefront is one of your stores standing in the scene as a small building, in the Battle Network and Tron look: dark slabs, bright edges in the store's colour, a glowing sign with the store's name and item count, and an amber door. It only points at a store. The products, prices and wallet stay in the store itself. Walking in opens that store.\n\n## Put one in the scene\nRibbon button \"Storefront\" (or the Storefront tile in the node picker, or `Omni Storefront create`) puts a front for your active store where you are aiming. `store(id)` picks another store (`Omni Storefront stores` lists them). Four styles: **kiosk** (a small stall), **shop** (walls, glass, door, awning), **arcade** (two pillars and a glowing portal), **tower** (stacked glowing tiers). The style and colour follow the store type unless you choose them: `style(tower) accent(#ff3cf0)`.\n\n## Walk in and leave\nInspector \"Walk in\" or `Omni Storefront open id(x)` makes that store the active one and opens it. \"Leave\" or `Omni Storefront leave` closes it and glides you back to where you stood. \"Look at it\" (`look`) flies to the street in front of it without opening it. Esc stops a glide. A front marked **closed** shows a red CLOSED sign and will not open. If its store was deleted the sign says \"store missing\".\n\n## Place it anywhere\n- `position(x,y,z)` puts it at a point.\n- `on(mapId) area(a3)` stands it on a map area.\n- `in(containerId) cell(x,y,z)` stands it in an empty cell of a container. It shrinks to fit the cell (`fit(off)` keeps its size) and tells you if there is nothing under the cell. A wall, floor, glass or door cell is refused.\n- `Omni Storefront place id(x)` moves it later; with nothing else it goes where you aim.\n\n## A mall\n`Omni Storefront mall shape(ring)` makes a front for each of your stores that has none, around a spot (`shape(row|grid)`, `spacing(14)`, `position(x,y,z)` or `on(map) area(a1)`). They get a group name (mall1, mall2 ...); `Omni Storefront unmall group(mall1)` takes the set away. Only one store is ever loaded, so a mall is cheap. Each front has three levels of detail by distance: full, a simple block, or a beacon; far ones hide. They share a draw-call budget (default 160): `Omni Storefront budget` shows how many are full, simple or beacons, `budget calls(300)` changes it. The budget is a guess until it is measured on your phone.\n\n## Not yet\nSeveral stores in one front, buying from the street without walking in, doors that move you, per-front hours, a front on a nested container cell, and real-device measurement of the mall budget.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Storefront (OmniStorefront)",
+    "id": "storefront-omnistorefront"
+   },
+   {
+    "level": 2,
+    "text": "Put one in the scene",
+    "id": "put-one-in-the-scene"
+   },
+   {
+    "level": 2,
+    "text": "Walk in and leave",
+    "id": "walk-in-and-leave"
+   },
+   {
+    "level": 2,
+    "text": "Place it anywhere",
+    "id": "place-it-anywhere"
+   },
+   {
+    "level": 2,
+    "text": "A mall",
+    "id": "a-mall"
+   },
+   {
+    "level": 2,
+    "text": "Not yet",
+    "id": "not-yet"
+   }
+  ]
+ },
+ {
+  "id": "82-data",
+  "file": "82_Data.md",
+  "title": "Data node (OmniData)",
+  "text": "# Data node (OmniData)\n\nA Data node is a small table of data standing in the scene, in the Battle Network and Tron look. It holds columns (numbers or text) and rows, and shows them as **bars** (one per row, cyan low to magenta high), **points** (an x column against a y column) or a **table** sheet. It never fetches anything: data arrives by paste, file or command.\n\n## Make one\nRibbon button \"Data\" (or the Data tile in the node picker, or `Omni Data create`) puts one where you are aiming, starting with a sample (`sample(demo)` months and sales, `sample(shop)` items and prices) so there is something to look at. `text(name,qty|bread,3|milk,2)` makes one from CSV (the bar `|` starts a new line). `Omni Data create` with nothing else makes an empty label / value table.\n\n## Put your own numbers in\nInspector: paste CSV (first line = column names; commas, semicolons, tabs or bars) and choose **Replace with this** or **Add these rows** (rows join by column name), or pick a file. Numbers are found by looking at the column: if every filled cell is a number it is a number column. Limits: 2000 rows, 24 columns, 200 characters per cell. Export CSV gives it back (text that starts with = + - or @ gets a leading quote so a spreadsheet does not run it as a formula).\n\n## Look at it\n`Omni Data set id(x) mode(bars|points|table) x(column|row) y(column) shown(24)`. Bars use y as height and x as the labels; points use x and y as numbers. Up to 64 rows are drawn. A bar chart starts at zero; points fit the range.\n\n## Ask questions\n- `Omni Data stats id(x) col(price)` min, max, mean, median, spread, sum (numbers) or how many different and the most common (text).\n- `Omni Data query id(x) where(price>2) sort(price desc) limit(5)` signs: = != < <= > >= contains.\n- `Omni Data group id(x) by(category) agg(sum) of(stock)` count, sum, mean, min or max per value.\n- `Omni Data correlate id(x) a(sales) b(visits)` how two number columns move together. It says \"relationship\", never \"cause\".\n\n## Edit\n`cell`, `row`, `unrow`, `col`, `uncol`, `rename` (rows count from 0), or edit in the Inspector by pasting.\n\n## Where it came from\n`Omni Data source id(x) source(sourceNodeId)` points it at a Source node (a \"cites\" line joins them); `source()` alone clears it. The source keeps the trust and the address; the table keeps the numbers.\n\n## Place it\n`position(x,y,z)`, `on(map) area(a1)`, `in(container) cell(x,y,z)` or where you aim; `Omni Data place` moves it later. It is about 13 by 7 units, so use a container with a large voxel unit or a map area.\n\n## Not yet\nSeveral y columns in one chart, a line chart, live links to Epistemics nodes or the Monitor, click a bar to select the row, and editing a cell in the scene.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Data node (OmniData)",
+    "id": "data-node-omnidata"
+   },
+   {
+    "level": 2,
+    "text": "Make one",
+    "id": "make-one"
+   },
+   {
+    "level": 2,
+    "text": "Put your own numbers in",
+    "id": "put-your-own-numbers-in"
+   },
+   {
+    "level": 2,
+    "text": "Look at it",
+    "id": "look-at-it"
+   },
+   {
+    "level": 2,
+    "text": "Ask questions",
+    "id": "ask-questions"
+   },
+   {
+    "level": 2,
+    "text": "Edit",
+    "id": "edit"
+   },
+   {
+    "level": 2,
+    "text": "Where it came from",
+    "id": "where-it-came-from"
+   },
+   {
+    "level": 2,
+    "text": "Place it",
+    "id": "place-it"
+   },
+   {
+    "level": 2,
+    "text": "Not yet",
+    "id": "not-yet"
+   }
+  ]
+ },
+ {
+  "id": "83-stack-and-layers",
+  "file": "83_Stack_and_Layers.md",
+  "title": "Stacks and layers (V312)",
+  "text": "# Stacks and layers (V312)\n\nA **stack** puts nodes one on top of another. The nodes can be of any kind (a Data pad, a Storefront, a plain node...). Each node keeps its own size, so the gap between layers is measured from the real edges.\n\n## The quick way: Stack mode\n1. Select a node.\n2. Tap **Stack** on the ribbon (or `Omni Stack mode on`).\n3. Create another node (any kind). It lands **on top of the selected node** and becomes the selected one, so you can keep adding.\n4. Tap **Stack** again to turn it off. New nodes then go where you aim.\n\n## The first layer is the base\nThe base stays where it is. Move the base and the whole stack follows. Layers are numbered from the bottom (1 = the base).\n\n## The OmniLayerPanel\nTap **Layers** on the ribbon, or **Open OmniLayerPanel** in the **Layers** block at the bottom of any node's Inspector, or type `Omni Stack panel`. It is a movable panel (drag the title bar; it remembers where you put it).\n- **Stacks:** each stack with its name, direction, gap and alignment, then its layers, **top first**.\n  - Tap a layer to select that node.\n  - Up / down arrows change the order. **Hide** / **Show** keeps the layer in the stack but does not draw it. The cross takes it out of the stack (it stays where it is).\n  - **Flip** reverses the order. **Dissolve** releases every node where it stands. **Add selected on top** puts the node you have selected on the stack.\n- **Time tunnel nodes:** every Time tunnel in the scene with its nodes (see the Time Tunnel page). Tap one to select it and open the timeline on it.\n\n## Directions and gap\n`dir` is up, down, forward, back, right or left. `gap` is the space between layers (0 to 50 units). `align(center)` lines layers up on the base's middle; `align(base)` keeps each layer's own sideways position.\n\n## What cannot be stacked\nThings that are world-sized or place themselves: a **Map**, a **Container**, a **Sky**, a **Time tunnel**, a Path. They are refused with a reason. Put things inside a Container instead.\n\n## Commands\n`Omni Stack create ids(a,b,c) [name(...)] [dir(up)] [gap(0.2)] [align(center)]`, `add`, `remove`, `move id(x) by(1)`, `flip`, `set`, `hide`, `show`, `dissolve`, `relayout`, `mode on|off`, `panel`, `info`, `list`.\nTerminal names (vocabulary only): STACK-MAKE, STACK-ADD, STACK-REMOVE, STACK-FLIP, STACK-CHANGE, STACK-SHOW, LAYER-HIDE.\n\n## Not yet\nStacks inside a Container cell grid, stacks of stacks, dragging a layer in the panel to reorder, and a layer lock.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Stacks and layers (V312)",
+    "id": "stacks-and-layers-v312"
+   },
+   {
+    "level": 2,
+    "text": "The quick way: Stack mode",
+    "id": "the-quick-way-stack-mode"
+   },
+   {
+    "level": 2,
+    "text": "The first layer is the base",
+    "id": "the-first-layer-is-the-base"
+   },
+   {
+    "level": 2,
+    "text": "The OmniLayerPanel",
+    "id": "the-omnilayerpanel"
+   },
+   {
+    "level": 2,
+    "text": "Directions and gap",
+    "id": "directions-and-gap"
+   },
+   {
+    "level": 2,
+    "text": "What cannot be stacked",
+    "id": "what-cannot-be-stacked"
+   },
+   {
+    "level": 2,
+    "text": "Commands",
+    "id": "commands"
+   },
+   {
+    "level": 2,
+    "text": "Not yet",
+    "id": "not-yet"
+   }
+  ]
+ },
+ {
+  "id": "84-lens-and-perspectives",
+  "file": "84_Lens_and_Perspectives.md",
+  "title": "Lens and Perspectives (V314)",
+  "text": "# Lens and Perspectives (V314)\n\nA lens changes how the **OmniSense plane** looks without changing any room. Open it with the ribbon **Lens** button or `Omni Drift panel`.\n\n## The lenses\n| Lens | What each room shows |\n|---|---|\n| Off | The plane as it was |\n| Truth | true (green), false (red), undefined (grey). Rooms you have not marked are dimmed |\n| SWOT | S green, W amber, O blue, T red. The states are set by you; the lens only shows them |\n| Perspective | One actor's own timeline: NOW gold, PAST blue, FUTURE dark, UNSEEN purple |\n\n**Dim the rest** (button): on = rooms the lens says nothing about are darkened (sense feel); off = they stay as they are (glow only).\n\n## Perspectives (the Majora's Mask idea)\n1. Add actors (Link, Kafei, ...): `+ Actor`, or `Omni Drift actor name(Kafei)`.\n2. Tap a room in OmniSense, choose who you are **Reading**, set the **hour** and add an event: `+ Event`, or `Omni Drift event actor(Kafei) room(1,0,0) hour(5) text(hides)`.\n3. Choose **Reading** = Kafei and the hour slider: the room Kafei is in at that hour is NOW, rooms he has been in are PAST, rooms he has yet to reach are FUTURE.\n4. Choose **seen by** = Link: any event of Kafei's where Link had no event in the same room within the window (1 hour by default) shows as UNSEEN. It really happened; Link does not know it. That is Kafei's true reality.\n\n## The trail\nTap a room, then **Acquire**: it joins the trail with the lens and hour at that moment. A room with `requires(...)` is a gate and refuses until those rooms are acquired. **Undo** takes the last one off.\n\n## Commands\n`Omni Drift lens name(truth|swot|perspective|off) [dim(on|off)]`, `room [room(x,y,z)] [swot(S)] [truth(true)] [requires(x,y,z;x,y,z)] [learn(text)]`, `actor`, `unactor`, `event`, `unevent`, `view [actor] [observer] [hour] [window]`, `acquire`, `undo`, `trail`, `clear`, `reset`, `info`, `panel`.\nEverything is saved in this browser (`omni:drift:v1`).\n\n## Not built yet\nTravelling the trail with the avatar, gates shown in the 3D view, diving into a room and surfacing, the guided ride, and showing the actor's path as a line on the plane.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Lens and Perspectives (V314)",
+    "id": "lens-and-perspectives-v314"
+   },
+   {
+    "level": 2,
+    "text": "The lenses",
+    "id": "the-lenses"
+   },
+   {
+    "level": 2,
+    "text": "Perspectives (the Majora's Mask idea)",
+    "id": "perspectives-the-majora-s-mask-idea"
+   },
+   {
+    "level": 2,
+    "text": "The trail",
+    "id": "the-trail"
+   },
+   {
+    "level": 2,
+    "text": "Commands",
+    "id": "commands"
+   },
+   {
+    "level": 2,
+    "text": "Not built yet",
+    "id": "not-built-yet"
+   }
+  ]
+ },
+ {
+  "id": "85-omnicore",
+  "file": "85_OmniCore.md",
+  "title": "OmniCore: a cube for every button (V315)",
+  "text": "# OmniCore: a cube for every button (V315)\n\nEvery ribbon button has a partner in space: a **cube**. The cube is the default form of every Reality: a container that holds the idea. A cube never replaces its button; tapping it asks the ribbon to press the same button, so the two always do the same thing.\n\n## Use it\n- Ribbon **Cores** button (or `Omni Core show`): a cube appears for each button of the open ribbon tab, in front of you, with the button's symbol and name. The cubes grow in one after another.\n- **Tap a cube**: the ribbon runs that button (toggles stay in step: a lit button lights its cube).\n- Tap **Cores** again (or `Omni Core hide`) to take them away.\n\n## Options\n`Omni Core show [scope(tab|all|tab:<id>|group:<name>)] [layout(grid|line|ring)] [symbol(middle|all)] [spacing(1.2..8)]`\n- scope: the open tab (default), every button, one tab (`tab:home`) or one group (`group:Chronos`).\n- layout: grid, line or ring.\n- symbol: **middle** (a glass cube with the symbol floating inside) or **all** (the symbol on every face).\n`Omni Core set ...` changes the options (and rebuilds the cubes if they are showing); `Omni Core press id(docs)` presses a button by id without the cubes; `Omni Core list` lists the cubes; `Omni Core forms` shows the form table and how many forms can be drawn today (7 of 11); `Omni Core info`.\nThe options are remembered in this browser.\n\n## Forms\nOnly the cube is drawn in V315. The form table (cube, tetrahedron, octahedron, sphere, torus, cone, star, vector, and three with no meaning yet) is in the model; torus, cone, star and vector need Morph (C3).\n\n## Not built yet\nMorphing a cube into the other forms (C3), the dimensional views of a whole ribbon as a flowchart (C4), spatial twins for panels (C5), and a cube's own options opening from it (its palette).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OmniCore: a cube for every button (V315)",
+    "id": "omnicore-a-cube-for-every-button-v315"
+   },
+   {
+    "level": 2,
+    "text": "Use it",
+    "id": "use-it"
+   },
+   {
+    "level": 2,
+    "text": "Options",
+    "id": "options"
+   },
+   {
+    "level": 2,
+    "text": "Forms",
+    "id": "forms"
+   },
+   {
+    "level": 2,
+    "text": "Not built yet",
+    "id": "not-built-yet"
+   }
+  ]
+ },
+ {
+  "id": "86-cuetrack",
+  "file": "86_CueTrack.md",
+  "title": "Cue track: things that happen at set moments of the wallpaper video (V316, panel and scene file V317)",
+  "text": "# Cue track: things that happen at set moments of the wallpaper video (V316, panel and scene file V317)\n\nThe default Reality video wallpaper is the **master Expression**, and its video is a clock. The **cue track** says what happens at each moment of that video: a node appears, a node goes away, or a command runs. Loop the video and the Reality resets with it.\n\n## The idea\n- **The video is the clock.** Cue times are seconds of the video. The music and the cues read the same video, so they cannot drift apart.\n- **Show cues hide first.** A node whose first cue is *show* starts hidden and appears at its moment. A node whose first cue is *hide* starts visible and goes away at its moment. Nodes no cue names are never touched.\n- **Always right.** What is visible is worked out from the time, so looping, pausing, seeking and coming back to the page all show the right thing.\n- **Reversible.** Turn the track off, clear it, or lose the video, and every node goes back exactly as it was before the cues touched it. A node a layer hides stays hidden.\n\n## The Cues panel (V317): no typing needed\nRibbon **Cues** button (or `Omni Cue panel`). Drag it by the title bar like the others.\n- **Clock row:** where the video (or the preview playhead) is, with the bar and beat when there is a bpm. **Preview on** gives you a playhead of your own that you can play, pause and scrub.\n- **Show selected here / Hide selected here:** select a node, play the video, and tap at the moment you want. One tap adds the cue at the clock time. Tick **snap** to put it on the nearest beat (needs a bpm).\n- **Custom add:** choose show / hide / run, type node ids (or tap **Use selected**) or a command, and a time (`42.5`, `0:42`, or `bar 12 beat 3`; empty = the clock time).\n- **The list:** each cue has **-** and **+** (half a second), **Now** (move it to the clock time) and a remove button.\n- **Grid:** bpm, first beat, beats a bar, **Set**, and **Tap** (tap along to the music).\n- **Track on / OFF** and **Clear all** (tap twice).\n\n## Commands\n`Omni Cue add at(0:42) show(a,b)` : those nodes appear at 0:42.\n`Omni Cue add at(1:05.5) hide(a)` : it goes away.\n`Omni Cue add at(30) run(Omni Morph go id(a))` : runs one command when the clock crosses 30 s (and again every loop). A cue may only run a safe command: effects, morph, warp, lens, cores, stacks, node set or select, transform, semantics, orbit, rhythm, take. Delete, files and import are refused.\n`at(...)` takes seconds (`42.5`), minutes (`0:42`) or a bar (`bar 12 beat 3`, needs a bpm). Add `snap(true)` to snap the time to the beat grid. `name(...)` adds a label.\n`Omni Cue list` lists the cues in time order; `Omni Cue move id(c1) at(0:50)`; `Omni Cue remove id(c1)`; `Omni Cue clear confirm`.\n`Omni Cue info` says where the clock is, the bpm, and which nodes are hidden right now. `Omni Cue enable on|off` turns the track on or off.\n\n## The beat grid\nThe grid is only a snap and a display; **cues stay in seconds**, so a wrong bpm never breaks a cue.\n`Omni Cue bpm value(120) offset(0.5) bars(4)` : 120 beats a minute, the first beat at 0.5 s, 4 beats a bar. `value(0)` turns the grid off.\n`Omni Cue tap` : tap along to the music; after three taps the bpm is set. Taps more than 2 seconds apart start over; `Omni Cue tap reset` starts over now.\n(Video files do not carry a tempo, so the bpm is entered or tapped by hand.)\n\n## Testing with no video\n`Omni Cue preview on duration(20)` gives the track a playhead of its own that loops. `Omni Cue play`, `pause`, `seek at(0:12)`. Seeking runs no commands. `Omni Cue preview off` goes back to the video.\n\n## Where it is saved\n- In this browser (`omni:cues:v1`), as you work.\n- **In the scene file (V317):** saving a scene (`.omni.json`) now writes the cue track in its extras, and loading puts it back. Replace loads it as it is; merge adds its cues to the ones you have (clashing ids are renamed; a node renamed by the merge is followed; a cue for a node that is not in the file is dropped, with a note).\n- `Omni Cue export` prints the track as JSON; `Omni Cue import text(...)` loads a small one.\n\n## Not built yet\nThe Cues lane in the MultiVideo editor, camera-path cues and user-choice paths (offers in the dock), transform cues with their own picker (use `run(Omni Node set ...)` meanwhile), and cues for videos that are not the wallpaper.\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "Cue track: things that happen at set moments of the wallpaper video (V316, panel and scene file V317)",
+    "id": "cue-track-things-that-happen-at-set-moments-of-the-wallpaper-video-v316-panel-and-scene-file-v317"
+   },
+   {
+    "level": 2,
+    "text": "The idea",
+    "id": "the-idea"
+   },
+   {
+    "level": 2,
+    "text": "The Cues panel (V317): no typing needed",
+    "id": "the-cues-panel-v317-no-typing-needed"
+   },
+   {
+    "level": 2,
+    "text": "Commands",
+    "id": "commands"
+   },
+   {
+    "level": 2,
+    "text": "The beat grid",
+    "id": "the-beat-grid"
+   },
+   {
+    "level": 2,
+    "text": "Testing with no video",
+    "id": "testing-with-no-video"
+   },
+   {
+    "level": 2,
+    "text": "Where it is saved",
+    "id": "where-it-is-saved"
+   },
+   {
+    "level": 2,
+    "text": "Not built yet",
+    "id": "not-built-yet"
+   }
+  ]
+ },
+ {
+  "id": "87-orbittunnels-onoff",
+  "file": "87_OrbitTunnels_OnOff.md",
+  "title": "OrbitTunnels on / off (V317)",
+  "text": "# OrbitTunnels on / off (V317)\n\nOne tap shows or hides both OrbitTunnels (the torus tunnels round the whole Reality).\n- Ribbon **Tunnels on/off** (next to OrbitTunnel): hides both if either is showing, otherwise shows both. A short notice says which.\n- `Omni OrbitTunnel hide` / `Omni OrbitTunnel show` do the same; add `tunnel(horizontal)` or `tunnel(vertical)` for one.\n- The panel's Visible box for each tunnel still works; this just sets both.\n- Riding a hidden tunnel shows it again (so you can see where you are).\n- The setting is kept per device (the Fold7 and the S23 each remember their own).\n",
+  "headings": [
+   {
+    "level": 1,
+    "text": "OrbitTunnels on / off (V317)",
+    "id": "orbittunnels-on-off-v317"
    }
   ]
  }
