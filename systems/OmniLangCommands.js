@@ -700,6 +700,16 @@ export function registerOmniBuiltins () {
   registerOmni('Cue', 'seek', { summary: 'Jump the preview clock: Omni Cue seek at(0:42)', props: { at: 'the time' }, run (call) { const r = cuqOk(cuq().seek(cuqWhen(call.props.at ?? call.arg))); return 'At ' + M_CUE.formatTime(r.t) } })
   registerOmni('Cue', 'export', { summary: 'The track as JSON text: Omni Cue export', props: {}, run () { return cuq().exportJson() } })
   registerOmni('Cue', 'import', { summary: 'Load a track from JSON text (small tracks; a scene-file slot comes later): Omni Cue import text("{...}")', props: { text: 'the JSON from Omni Cue export' }, run (call) { const t = call.props.text; if (t === undefined) throw new Error('give text("...")'); const r = cuqOk(cuq().importJson(Array.isArray(t) ? t.join(',') : String(t))); return r.cues + ' cue(s) loaded' } })
+
+  // ── Places (V321): where you have been, Back and Forward ──
+  const plc = () => { if (!SERVICES.places) throw new Error('the Places module is not running'); return SERVICES.places }
+  const plcOk = (r) => { if (r && r.ok === false) throw new Error(r.error || 'that did not work'); return r }
+  const plcSay = (r) => `${r.place.label || 'Place ' + r.index} (${r.index} of ${plc().get().count})`
+  registerOmni('Places', 'back', { keywordSummary: 'where you have been: Back and Forward through the places you stopped at', summary: 'Fly back to the previous place: Omni Places back', props: {}, run () { return 'Back to ' + plcSay(plcOk(plc().back())) } })
+  registerOmni('Places', 'forward', { summary: 'Fly forward again: Omni Places forward', props: {}, run () { return 'Forward to ' + plcSay(plcOk(plc().forward())) } })
+  registerOmni('Places', 'goto', { arg: 'n', summary: 'Fly to place number n of the list: Omni Places goto n(2)', props: { n: 'the place number (1 is the oldest)' }, run (call) { return 'Went to ' + plcSay(plcOk(plc().goto(need(call.props.n ?? call.arg, 'n(...)')))) } })
+  registerOmni('Places', 'list', { summary: 'The places so far; ">" marks where you are: Omni Places list', props: {}, run () { return plc().describe() } })
+  registerOmni('Places', 'clear', { summary: 'Forget the history but keep where you are: Omni Places clear', props: {}, run () { plc().clear(); return 'History cleared' } })
   // ── OmniCore (V315): every ribbon button has a cube in space ──
   const cor = () => { if (!SERVICES.cores) throw new Error('the Core module is not running'); return SERVICES.cores }
   const corOk = (r) => { if (r && r.ok === false) throw new Error(r.error || 'that did not work'); return r }

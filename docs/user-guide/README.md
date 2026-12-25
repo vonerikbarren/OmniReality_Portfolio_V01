@@ -1,6 +1,6 @@
 # OmniOS User Guide
 
-Applies to: V318 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
+Applies to: V322 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
 
 How to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.
 
@@ -169,7 +169,7 @@ Where older text and the code disagree, this guide follows the code.
 3. The LH ☰ panel's GRID tab is empty (the grid component is never mounted). The RH ☰ panel is a placeholder.
 4. The GlobalBar file comment still lists position/rotation/scale columns that are no longer in the bar.
 5. The Inspector file header says "Four accordion sections"; there are twelve.
-6. The LH ⚇ cell toggles the LH and RH pads together, not "all corners".
+6. (Fixed in V322) The LH ⚇ cell used to toggle the LH and RH pads together. It now opens and closes only the LH pad. The ribbon Hands tab > Pads > **LH + RH** button still toggles both.
 7. Radial page ⟐2 tools are placeholders and do nothing.
 8. (Fixed in V181) The Exchange showed "Chart slot — D3 views arrive in V177"; the slot now holds a real chart. The V180 guide text about this placeholder is removed.
 9. The OmniHands panel note for RH keys says arrows yaw; they also rise and fall.
@@ -186,3 +186,4 @@ Where older text and the code disagree, this guide follows the code.
 - Audio, video playback and file pickers.
 - Whether R/F move the camera twice.
 - Exact browser-clearing steps in different browsers.
+| 88 | [Places: Back and Forward](88_Places_Back_and_Forward.md) | The app remembers where you have stopped in the space, and the Back and Forward buttons fly you through those places, like a browser's history |

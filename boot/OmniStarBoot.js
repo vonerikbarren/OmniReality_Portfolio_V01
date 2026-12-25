@@ -174,6 +174,7 @@
     var brand = boot.querySelector('.boot-brand')
     if (brand) brand.style.setProperty('--boot-star', CONFIG.STAR_EM + 'em')
     boot.style.setProperty('--boot-bg', INTRO.bg)
+    boot.classList.toggle('boot-dark', lum(INTRO.bg) <= 0.5)   // V322: the white-theme wallpaper (index.html) is for light looks only
     boot.style.setProperty('--boot-ink', INTRO.starColor)
     boot.style.setProperty('--boot-ink-rgb', STAR_RGB)
     boot.style.setProperty('--boot-halo-rgb', rgbOf(INTRO.bg))
@@ -425,6 +426,7 @@
     var onBtn = !!(enterBtn && e.target && e.target.closest && e.target.closest('#boot-enter-btn'))
     moveLevel = onBtn ? 0.5 : 0.15
     lastMove = T
+    if (vw > 0 && vh > 0 && typeof e.clientX === 'number') { bdTx = Math.max(-1, Math.min(1, e.clientX / vw * 2 - 1)); bdTy = Math.max(-1, Math.min(1, e.clientY / vh * 2 - 1)) }   // V323: where the viewer is, for the backdrop's parallax
   }
   function enterNow () {      // V276: Enter pressed: the wordmark, bar and button let go; the spaces and the fall carry on (main.js drives the camera and the form)
     falling = true; GATE.phase = 'falling'
@@ -549,6 +551,97 @@
       import(moduleUrl('../ui/OmniGateGear.js')).then(function (g) { if (document.getElementById('omni-boot') && !boot.querySelector('#omni-gear')) g.mountGear(boot) }).catch(function () {})
     }).catch(function () { ENG = null })
   } catch (e) { ENG = null }
+  try { import(moduleUrl('../utils/OmniBackdropModel.js')).then(function (m) { BD = m; createBackdrop() }).catch(function () {}) } catch (e) {}   // V323: its own import, so a failure here never takes the spaces down
+
+
+  // ── V323: the backdrop: a pale layered room behind the logo, one recipe per space (utils/OmniBackdropModel.js), parallax from the pointer
+  //    (or a slow idle sway). Drawn small (about 480 px wide at most) and scaled up smoothly, so it is cheap and soft. Light looks only.
+  var BD = null, bdEl = null, bdCtx = null, bdW = 0, bdH = 0, bdScale = 1
+  var bdTx = 0, bdTy = 0, bdPx = 0, bdPy = 0, bdPhase = 0, bdFrame = 0, bdShown = false
+  var bdRec = {}, bdOff = { x: 0, y: 0 }, bdSway = { x: 0, y: 0 }, bdRs = { z: 0, scale: 0, fade: 0 }, bdSeed = { x: 0, y: 0, z: 0 }
+  function sizeBackdrop () {
+    if (!bdEl) return
+    bdScale = Math.min(0.4, 480 / Math.max(1, vw))
+    bdW = Math.max(8, Math.round(vw * bdScale)); bdH = Math.max(8, Math.round(vh * bdScale))
+    if (bdEl.width !== bdW) bdEl.width = bdW
+    if (bdEl.height !== bdH) bdEl.height = bdH
+  }
+  function createBackdrop () {
+    try {
+      if (bdEl || !document.getElementById('omni-boot')) return
+      bdEl = document.createElement('canvas'); bdEl.id = 'boot-backdrop'; bdEl.setAttribute('aria-hidden', 'true')
+      boot.insertBefore(bdEl, boot.firstChild)
+      bdCtx = bdEl.getContext('2d'); sizeBackdrop()
+      if (ENG && CFG && reduced) drawSpaces(0, 0.9)      // calm: one still frame as soon as the model is here
+    } catch (e) { bdEl = null; bdCtx = null }
+  }
+  function drawBackdrop (dt, plan, calm) {
+    if (!bdCtx || !BD || boot.classList.contains('boot-dark')) return
+    if (!calm && (bdFrame++ & 1)) return                 // every other frame: it is a slow, soft picture
+    var W = bdW, H = bdH, r = BD.recipeForPlan(plan, bdRec), c = bdCtx, i, k
+    var idle = T - lastMove, tx, ty
+    if (calm) { tx = 0; ty = 0 } else {
+      BD.idleSway(T / 1000, bdSway)
+      tx = idle < 2500 ? bdTx : bdSway.x; ty = idle < 2500 ? bdTy : bdSway.y
+      var ks = 1 - Math.exp(-Math.max(dt, 16) / 450); bdPx += (tx - bdPx) * ks; bdPy += (ty - bdPy) * ks
+      bdPhase = (bdPhase + r.speed * Math.max(dt, 16) * 2 / 1000) % 1
+    }
+    var px = calm ? 0 : bdPx, py = calm ? 0 : bdPy
+    var R = Math.round(r.r), G = Math.round(r.g), B = Math.round(r.b)
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1
+    c.fillStyle = 'rgb(' + R + ',' + G + ',' + B + ')'; c.fillRect(0, 0, W, H)
+    // layer 0: the far glow
+    BD.parallaxOffset(0, px, py, r.depth, bdOff)
+    var cx = W * (0.5 + bdOff.x), hy = H * r.horizon + bdOff.y * W
+    var gr = c.createRadialGradient(cx, hy, 0, cx, hy, Math.max(W, H) * 0.62)
+    gr.addColorStop(0, 'rgba(255,255,255,' + r.glow.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)')
+    c.fillStyle = gr; c.fillRect(0, 0, W, H)
+    // layer 0.25: floor and ceiling bands, with a clear strip at the horizon
+    BD.parallaxOffset(0.25, px, py, r.depth, bdOff)
+    var by = H * r.horizon + bdOff.y * W, gap = H * r.gap, bx = bdOff.x * W
+    var up = c.createLinearGradient(0, 0, 0, by - gap)
+    up.addColorStop(0, 'rgba(118,120,128,0)'); up.addColorStop(0.55, 'rgba(118,120,128,' + r.bands.toFixed(3) + ')'); up.addColorStop(1, 'rgba(118,120,128,0)')
+    c.fillStyle = up; c.fillRect(bx - 4, 0, W + 8, Math.max(0, by - gap))
+    var dn = c.createLinearGradient(0, by + gap, 0, H), ma = r.bands * r.mirror
+    dn.addColorStop(0, 'rgba(118,120,128,0)'); dn.addColorStop(0.45, 'rgba(118,120,128,' + ma.toFixed(3) + ')'); dn.addColorStop(1, 'rgba(118,120,128,0)')
+    c.fillStyle = dn; c.fillRect(bx - 4, by + gap, W + 8, Math.max(0, H - by - gap))
+    // layers 0.4..1: rungs of light running toward the viewer; the lower copy is the faint reflection
+    var n = Math.round(r.rungs), ang = 1 - r.round, rnd = r.round
+    c.lineCap = 'round'
+    for (k = 0; k < n; k++) {
+      BD.rungState(k, n, bdPhase, bdRs)
+      if (bdRs.fade <= 0.01) continue
+      BD.parallaxOffset(0.4 + 0.6 * bdRs.z, px, py, r.depth, bdOff)
+      var rcx = W * 0.5 + bdOff.x * W, rhy = H * r.horizon + bdOff.y * W
+      var half = r.spread * bdRs.scale * W * 0.62 + 2, dy = bdRs.scale * Math.max(hy, H - hy) * 0.95 + 1
+      var al = r.rungAlpha * bdRs.fade * (0.3 + 0.7 * bdRs.scale)
+      c.lineWidth = Math.max(0.6, 0.5 + 1.6 * bdRs.scale)
+      for (var sg = -1; sg <= 1; sg += 2) {
+        var a2 = al * (sg < 0 ? 1 : r.mirror), y0 = rhy + sg * (gap + dy * 0.9)
+        if (a2 <= 0.004) continue
+        if (ang > 0.01) {          // angular: a flat run and a slant toward the middle, mirrored left and right
+          c.strokeStyle = 'rgba(255,255,255,' + (a2 * ang).toFixed(3) + ')'
+          c.beginPath()
+          c.moveTo(rcx - half, y0); c.lineTo(rcx - half * 0.35, y0); c.lineTo(rcx, y0 + sg * dy * 0.1)
+          c.lineTo(rcx + half * 0.35, y0); c.lineTo(rcx + half, y0); c.stroke()
+        }
+        if (rnd > 0.01) {          // round: a ring seen edge-on, upper or lower arc
+          c.strokeStyle = 'rgba(255,255,255,' + (a2 * rnd).toFixed(3) + ')'
+          c.beginPath(); c.ellipse(rcx, rhy, Math.max(1, half * 0.6), Math.max(1, gap + dy * 0.9), 0, sg < 0 ? Math.PI : 0, sg < 0 ? 2 * Math.PI : Math.PI); c.stroke()
+        }
+      }
+    }
+    // layers by depth: drifting specks (a fixed scatter, so a still frame is stable)
+    var ns = Math.round(r.specks), tt = calm ? 0 : T / 1000
+    for (i = 0; i < ns; i++) {
+      BD.speckSeed(i, bdSeed)
+      BD.parallaxOffset(0.3 + 0.7 * bdSeed.z, px, py, r.depth, bdOff)
+      var sx = ((bdSeed.x + Math.sin(tt * 0.05 + i) * 0.015 + bdOff.x + 1) % 1) * W, sy = (bdSeed.y + Math.cos(tt * 0.04 + i * 1.7) * 0.015) * H + bdOff.y * W
+      c.fillStyle = 'rgba(140,143,152,' + (0.10 + 0.16 * bdSeed.z).toFixed(3) + ')'
+      c.beginPath(); c.arc(sx, sy, r.speckSize * (0.5 + 0.8 * bdSeed.z), 0, 6.2832); c.fill()
+    }
+    if (!bdShown) { bdShown = true; bdEl.style.opacity = '1' }
+  }
 
   function drawSpaces (dt, alphaAll) {
     var S = ENG.S, P = CFG.plexus, calm = reduced
@@ -558,6 +651,7 @@
     var n = Math.min(POOL_MAX, vw < 700 ? Math.min(P.count, 60) : P.count)
     if (!calm) tsp += dt / 1000 * P.speed
     var plan = S.rotationPlan(CFG.spaces.enabled, tsp, CFG.spaces)
+    drawBackdrop(dt, plan, calm)   // V323
     var yaw = calm ? 0.3 : tsp * 0.07 + 0.3, pitch = 0.38
     var cx = geo.slotX, cy = geo.slotY
     var idle = T - lastMove
@@ -812,7 +906,7 @@
   seedStars()
 
   function onResize () {
-    resizeField(); measure()
+    resizeField(); measure(); sizeBackdrop()
     if (reduced) { drawStatic(); return }
     if (animsOn && T < FLY_END && flyAnim) {       // still flying: re-aim at the new slot
       var smp = flightSamples()
@@ -852,6 +946,7 @@
       if (!el) return false
       var btn = el.querySelector('#boot-enter-btn'), bar = el.querySelector('#boot-progress-bar')
       if (bar) { bar.classList.add('is-complete'); bar.style.width = '100%' }
+      var pc = el.querySelector('#boot-percent'); if (pc) pc.textContent = '100%'
       if (btn) { btn.classList.add('is-ready'); btn.textContent = 'Close preview' }
       var closed = false
       function close () {

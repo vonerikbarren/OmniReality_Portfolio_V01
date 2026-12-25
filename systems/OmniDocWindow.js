@@ -52,6 +52,12 @@ export default class OmniDocWindow {
     this._save()
   }
   _save () { try { localStorage.setItem(STORE_KEY, JSON.stringify([...this._w.values()])) } catch (_) { /* full */ } }
+  /** V319: drop every window with a sheet that is no longer in the scene (a cleared scene, a deleted node). Returns how many were dropped. */
+  _prune () {
+    let n = 0
+    for (const w of [...this._w.values()]) if (!w.slots.every(id => this.omniNode?.getNodeData?.(id))) { this._busy.get(w.id)?.kill(); this._busy.delete(w.id); this._w.delete(w.id); n++ }
+    if (n) this._save(); return n
+  }
   _nodeGone (id) { for (const w of [...this._w.values()]) if (w.slots.includes(id)) { this._busy.get(w.id)?.kill(); this._busy.delete(w.id); this._w.delete(w.id); this._save() } }
   list () { return [...this._w.values()].map(w => ({ ...w })) }
   /** V263: the window whose sheets include this doc node (or null) */
@@ -138,11 +144,12 @@ export default class OmniDocWindow {
   _pagesOf (w) { let n = w.pages; for (const id of w.slots) n = Math.max(n, this.doc.getDoc(id)?.pages ?? 0); return n }
 
   create ({ from, layout = 'helix', count = 8, id, start = 1, center = null }) {
+    this._prune()   // V319: forget windows whose sheets are gone, so their names and slots are free again
     const src = this.doc.getDoc(from); if (!src) throw new Error('Pick a doc node first (id(...))')
     const L = pickLayout(layout); if (!L) throw new Error('layouts: ' + LAYOUTS.join(', '))
     if (this._w.size >= WM.MAX_WINDOWS) throw new Error('too many windows (max ' + WM.MAX_WINDOWS + ')')
     let n = Math.max(1, Math.min(WM.MAX_COUNT, Math.round(Number(count) || 8))); if (src.pages > 0) n = Math.min(n, src.pages)
-    const wid = String(id ?? 'win' + (this._w.size + 1)); if (!/^[\w-]{1,64}$/.test(wid)) throw new Error('id: letters, digits, _ and - (max 64)'); if (this._w.has(wid)) throw new Error('a window named ' + wid + ' exists')
+    const wid = String(id ?? WM.freeWindowId(this._w.keys())); if (!/^[\w-]{1,64}$/.test(wid)) throw new Error('id: letters, digits, _ and - (max 64)'); if (this._w.has(wid)) throw new Error('a window named ' + wid + ' exists (Omni Doc unwindow name(' + wid + ') frees it)')
     const c = center ?? (() => { const p = this.doc._positionFor({}, 0); return p })()
     const first = WM.clampStart(start, n, src.pages)
     const plan = layoutPages({ layout: L, count: n, width: src.width, aspect: src.aspect, center: c, exact: true })

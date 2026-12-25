@@ -3927,3 +3927,39 @@ The default Reality video wallpaper is now a clock for a cue track: show / hide 
 - `data/OmniDocsData.js` regenerated (88 pages, 357 KB, was 175 KB).
 - New `tests/99_docs_current.test.mjs` (4): bundled data matches the pages, every page is in the index, Getting Started and the index are within 3 builds of the current version, Getting Started names the real opening.
 - Still to do page by page (the ribbon walk-through): pages 02 to 22 date from V191 to V207; pages 23 to 87 mostly lack an Applies to line. Iteration rule: run `node tools/build-docs-data.mjs` in every build that touches a guide page (test 99 now fails if forgotten).
+
+## V319 - Doc windows: "a window named winN exists" fixed (2026-12-16)
+- Reported on the S23 (Inspector message after choosing a page shape): `a window named win0 exists` style error. Cause: `OmniDocWindow.create` named a new window `'win' + (windows + 1)`, so once a window in the middle was removed (its sheets deleted, or `forget`), the count pointed at a name that was still taken.
+- Fix: `freeWindowId(taken)` in `utils/OmniDocWindowModel.js` (first free `winN`); `create` uses it and first calls `_prune()`, which drops windows whose sheets are no longer in the scene (so stale saved windows no longer block names or count toward the limit of 16). The error for an explicit name now says how to free it (`Omni Doc unwindow name(...)`).
+- Tests: `tests/100_docwindow_names.test.mjs` (4); smoke: two checks (free name after a middle window is removed; a window whose sheet was deleted is dropped).
+- Not changed: the panel re-render while a dropdown is focused, and facing the camera to a new arrangement (offered, waiting for the owner).
+
+## V320 - Percentage meter on the opening screen's loading bar (2026-12-19)
+- Owner request: a percentage on the load bar of the refresh (opening) screen. The old bar was a fake: a 14 second CSS trickle to 90 percent, then a snap to 100 when main.js finished.
+- `boot/OmniBootMeter.js` (classic script, before main.js): shows the percentage under the bar (`#boot-percent`) and sets the bar width from it. 0 to 85 percent = JavaScript files that have arrived (performance resource entries) out of the number the previous visit needed (localStorage `omni:boot-modules:v1`, estimate 250 on the first visit; a silly stored value is ignored); 92 = `main.js` running (stage 1); 97 = modules registered, just before `base.start()` (stage 2); 100 = scene started and Enter ready (stage 3, which also stores the file count). It only goes up and never moves on a timer. The track has `role="progressbar"` and `aria-valuenow`.
+- Measured in headless Chromium at phone size: 74 percent after 1.1 s as the 249 files arrived, 92 at 4.3 s, then 100 when the scene started. In that environment (software rendering) the scene start took about 45 s, so the number sat at 92 for that time; on a phone with a GPU it should be short. Stage 2 is not seen separately because stage 2, `base.start()` and stage 3 run in one task; yielding to paint between them is a possible later change.
+- The gear's Preview opening screen also shows 100 percent.
+- Tests: `tests/101_boot_meter.test.mjs` (10), runs the real script against fakes (rises with files, caps at 85, ignores non-JS, stages, only goes up, no timer, wiring in index.html and main.js). Guide page 57 and the bundled Docs data updated.
+
+## V321 - Places tracker with Back and Forward (2026-12-23)
+- First build of the pillars-before-beta order (claude/PILLARS_BEFORE_BETA.md, P3). Design: claude/OMNIEVENT_DESIGN.md, section "Feeds and the tracker".
+- `utils/OmniPlacesModel.js` (pure): a place is a camera pose { pos, target, label, t }; recorded when the camera has been still for 0.8 s and is at least 6 units (position or look-at point) from the current place; Back / Forward / goto like a browser (a new arrival drops the places ahead); capped at 60; sanitizers refuse NaN, Infinity, huge numbers and bad shapes; a settle detector that fires once per rest and clamps a stalled frame's time step.
+- `systems/OmniPlaces.js` (SERVICES.places): looks at the camera about ten times a second (no per-place events from other systems, so every way of moving is covered); Back, Forward and goto glide the camera with the orbit controls held off (the same pattern as the OmniSense views); Esc stops the glide; arriving at a saved place adds nothing. Session only, no storage.
+- Ribbon: Back and Forward in Home > Navigation. Commands: `Omni Places back | forward | goto n() | list | clear`.
+- Tests: `tests/102_places_model.test.mjs` (17), `tests/103_places_wiring.test.mjs` (5), a smoke block (record, three stops, Back, Forward, no new place on arrival, ribbon event, goto, bad goto refused, drop ahead, clear).
+- Guide page 88 added; page 07 mentions the buttons; bundled Docs data regenerated.
+- Not done: saving the history in the scene file, naming places, a places panel. Not verified on a real phone or on Safari.
+- Safari: the Playwright WebKit browser could not be installed in the build workspace (cdn.playwright.dev and playwright.download.prss.microsoft.com are blocked there), so the tests still run in Chromium only.
+
+## V322 - Pad opens its own hand only, no windows on landing, white-theme wallpaper (2026-12-24)
+- Bottom-left (LH) pad: `padIsGlobalToggle` removed from the `lh` config in `ui/Hand.js`, so the pad button sends `omni:pad-toggle` for its own pad only (before: `omni:pads-global`, which showed or hid the LH and RH pads together). The ribbon Hands > Pads > LH + RH button still toggles both.
+- Landing: the OmniBrowser window, its Properties panel and the OmniKeys keyboard no longer open by themselves. Opt back in per device with `localStorage 'omni:windows-on-landing' = 'on'` (all three) or `'omni:keys-on-landing' = 'on'` (keyboard only). Embedded copies still never open a browser window.
+- Opening screen: the light look shows `assets/images/cyberRoomWhite.jpg` (1500x750, 199 KB) with `background-size: cover` behind the logo until Enter; `boot/OmniStarBoot.js` adds `.boot-dark` for dark looks, which drops it.
+- Tests: `tests/104_landing_and_pad.test.mjs` (4). Guide pages 01, 26, 57 and the README known-issues line updated; Docs data regenerated.
+- Not verified on a real phone. The image is 2:1 and is cropped by `cover` on tall or very wide screens.
+
+## V323 - Drawn parallax backdrops for the opening, one per space (2026-12-25)
+- `utils/OmniBackdropModel.js` (pure): a recipe of 14 numbers for each of the 12 spaces (tint, glow, bands, horizon, reflection, rungs, spread, round, rung brightness, specks, speed, parallax depth); `mixRecipes` / `recipeForPlan` blend two during a zoom; `parallaxOffset` (far layers barely move, near layers most, capped at 12 percent of the width); `idleSway`; `rungState`; `speckSeed` (no randomness); `checkRecipe` (tint at least 224 per channel, bands at most 0.22, so the black wordmark always reads).
+- `boot/OmniStarBoot.js`: a small canvas (`#boot-backdrop`, at most about 480 px wide, scaled up smoothly, drawn every other frame) drawn from `drawSpaces` with the current plan; pointer gives the parallax, idle sway when still, one still frame under Reduce motion, dropped for dark looks. Loaded with its own `import()` so a failure cannot affect the spaces. `index.html`: CSS for the canvas; the V322 JPG wallpaper and `assets/images/cyberRoomWhite.jpg` removed.
+- Tests: `tests/105_backdrop_model.test.mjs` (14), `tests/104` updated. Checked by screenshots at 390 x 844 and 1280 x 800 for planck, atomic, tissue, terrestrial and galactic (Chromium only).
+- Not done: phone-tilt parallax (needs a permission prompt on iPhone), the node-built world version, per-space tuning by eye on the Fold7, Safari.

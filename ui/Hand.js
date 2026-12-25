@@ -102,8 +102,7 @@ const HAND_CONFIGS = {
     hamburgerType  : 'panel',
     hamburgerDir   : 'left',
     hamburgerMenu  : '⟐LH Panel',
-    padFunction    : 'Global pad toggle (all corners)',
-    padIsGlobalToggle: true,
+    padFunction    : 'Movement pad (this hand only)',   // V322: was a global toggle for all pads; the ribbon LH + RH button still toggles both
     radialDir      : 'center-right',
     topRow         : ['hamburger', 'pad'],
     bottomRow      : ['orbiter',   'radial'],
@@ -691,7 +690,7 @@ export default class Hand {
     this._playSound(next ? 'open' : 'close')
 
     if (cfg.padIsGlobalToggle) {
-      // ⟐LH ⚇: show / hide ALL movement pads across all four corners
+      // a hand whose ⚇ is a global toggle (none today since V322): show / hide ALL movement pads
       window.dispatchEvent(new CustomEvent('omni:pads-global', {
         detail: { visible: next, source: cfg.id }
       }))

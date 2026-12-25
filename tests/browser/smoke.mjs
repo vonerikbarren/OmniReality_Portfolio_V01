@@ -5,7 +5,7 @@ export default async function smoke (pg, errs) {
   const pre = []; const pcheck = (name, ok, detail = '') => pre.push({ name, ok: !!ok, detail: String(detail).slice(0, 220) })
   const look = await pg.evaluate(() => { const cs = getComputedStyle(document.getElementById('omni-boot')); return { bg: cs.getPropertyValue('--boot-bg').trim(), ink: cs.getPropertyValue('--boot-ink').trim(), overall: cs.getPropertyValue('--boot-overall').trim(), ver: document.getElementById('boot-version')?.textContent, gear: !!document.getElementById('omni-gear'), cap: document.getElementById('boot-caption')?.textContent || '' } })
   pcheck('opening screen: light by default (white, black ink, 68 percent)', look.bg === '#ffffff' && look.ink === '#000000' && look.overall === '0.68', JSON.stringify(look))
-  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V318' && look.gear, JSON.stringify(look))
+  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V323' && look.gear, JSON.stringify(look))
   pcheck('opening screen: a space is named', /space/i.test(look.cap), look.cap)
   await pg.click('#omni-gear'); await pg.selectOption('#og-bar', 'rainbow'); await pg.waitForTimeout(300)
   pcheck('gear: rainbow bar applies at once and is saved', await pg.evaluate(() => document.getElementById('boot-progress-bar').classList.contains('is-rainbow') && JSON.parse(localStorage.getItem('omni:gate-v1')).bar === 'rainbow'))
@@ -1164,6 +1164,48 @@ export default async function smoke (pg, errs) {
       check('arrange: the sheets moved', on.getMeshById(w1.slots[1]).position.distanceTo(m0) > 0.01)
       const n0 = SERVICES.docwindow.list().length; const r2 = await AR.runArrange('big', 'arrange:helix', 4); check('arrange: a loose doc node gets a new window', r2.ok && SERVICES.docwindow.list().length === n0 + 1, JSON.stringify(r2)); if (r2.ok) SERVICES.docwindow.forget(r2.text.match(/name\((\w+)\)/)?.[1])   // the keys and the ribbon flip the NEWEST window, so drop this one to leave w2 the newest
       const bad = await AR.runArrange('big', 'arrange:cube', 4); check('arrange: unknown shape refused', !bad.ok) }
+    // V319: a new window gets the first free name (win2 collided after win1 was removed)
+    { const dw = SERVICES.docwindow; const made = []
+      try {
+        const a = dw.create({ from: 'big', layout: 'row', count: 2 }); const b = dw.create({ from: 'big', layout: 'row', count: 2 }); made.push(a, b); dw.forget(a.id)
+        const c = dw.create({ from: 'big', layout: 'row', count: 2 }); made.push(c)
+        check('window names: a new window after a middle one was removed gets a free name', !!c.id && c.id !== b.id && dw.list().filter(w => w.id === c.id).length === 1, a.id + ',' + b.id + ',' + c.id)
+        const gone = b.slots[0]; window.dispatchEvent(new CustomEvent('omni:node-delete-request', { detail: { id: gone } })); await wait(400)
+        const d = dw.create({ from: 'big', layout: 'row', count: 2 }); made.push(d)
+        check('window names: a window whose sheet was deleted is dropped, its name is free again', d.id === b.id && !dw.get(d.id).slots.includes(gone), d.id + ' vs ' + b.id)
+      } catch (e) { check('window names: creating windows one after another works', false, String(e.message ?? e)) }
+      for (const m of made) { dw.forget(m.id); for (const id of m.slots) window.dispatchEvent(new CustomEvent('omni:node-delete-request', { detail: { id } })) }
+      await wait(400) }
+    // V322: the bottom-left pad button toggles only its own pad (before: LH and RH together), (the no-windows-on-landing rule is checked in tests/104)
+    { const log = []; const onS = (e) => log.push(e.detail?.hand + ':' + e.detail?.visible); const onG = () => log.push('GLOBAL'); window.addEventListener('omni:pad-state', onS); window.addEventListener('omni:pads-global', onG)
+      const cell = document.querySelector('.hand-cell--pad[data-hand="lh"]'); check('pad: the bottom-left pad button exists', !!cell)
+      if (cell) {
+        cell.click(); await wait(900); cell.click(); await wait(900)
+        check('pad: pressing the bottom-left pad touches only the lh pad', log.length >= 1 && log.every(x => x.startsWith('lh:')), log.join(','))
+        check('pad: no global pad event is sent by the bottom-left pad', !log.includes('GLOBAL'))
+      }
+      window.removeEventListener('omni:pad-state', onS); window.removeEventListener('omni:pads-global', onG) }
+    // V321: the places tracker: arrivals are recorded when the camera settles, Back and Forward fly to them, arriving adds nothing, a new arrival drops the places ahead
+    { const P = SERVICES.places; check('places: the service is running', !!P && ['back', 'forward', 'goto', 'list', 'clear', 'get'].every(k => typeof P[k] === 'function'))
+      if (P) {
+        const ctl = SERVICES.orbit?.controls; const cam1 = SERVICES.lineup?.context?.camera; const keep = { p: cam1.position.clone(), t: ctl ? ctl.target.clone() : null, max: ctl ? ctl.maxDistance : 0 }
+        const until = async (fn, ms = 12000) => { for (let t = 0; t < ms; t += 200) { if (fn()) return true; await wait(200) } return !!fn() }
+        const at = (x, z) => { cam1.position.set(x, 5, z); if (ctl) { ctl.target.set(x, 5, z + 30); ctl.update() } }
+        const near = (x, z) => Math.hypot(cam1.position.x - x, cam1.position.z - z) < 0.6
+        await until(() => !P.get().flying, 4000); P.clear(); const n0 = P.get().count
+        at(0, -300); const a = await until(() => P.get().count >= n0 + 1 && near(0, -300)); check('places: stopping somewhere records a place', a, JSON.stringify(P.get()))
+        at(60, -300); await until(() => P.get().count >= n0 + 2); at(-60, -240); const c3 = await until(() => P.get().count >= n0 + 3); check('places: three stops make three places', c3, JSON.stringify(P.get()))
+        const nTotal = P.get().count
+        check('places: Omni Places list says where you are', ((await run('Omni Places list')).output ?? '').includes('> '))
+        await ok('places: Omni Places back', 'Omni Places back'); await until(() => !P.get().flying, 8000); check('places: Back flew to the previous place', near(60, -300), cam1.position.x.toFixed(1) + ',' + cam1.position.z.toFixed(1))
+        await wait(1800); check('places: arriving at a saved place adds nothing', P.get().count === nTotal && P.get().canForward, JSON.stringify(P.get()))
+        await ok('places: Omni Places forward', 'Omni Places forward'); await until(() => !P.get().flying, 8000); check('places: Forward flew to the later place', near(-60, -240), cam1.position.x.toFixed(1) + ',' + cam1.position.z.toFixed(1))
+        window.dispatchEvent(new CustomEvent('omni:places-back', {})); await wait(100); const flew = P.get().flying; await until(() => !P.get().flying, 8000); check('places: the ribbon event flies back too', flew && near(60, -300), 'flying ' + flew)
+        await ok('places: goto a place by number', 'Omni Places goto n(' + (nTotal - 2) + ')'); await until(() => !P.get().flying, 8000); check('places: goto reached the first of the three', near(0, -300), cam1.position.x.toFixed(1) + ',' + cam1.position.z.toFixed(1))
+        await bad('places: goto a place that is not there', 'Omni Places goto n(999)')
+        at(120, -180); await until(() => P.get().count === (nTotal - 2) + 1 && !P.get().canForward); check('places: a new stop after going back drops the places ahead', P.get().count === (nTotal - 2) + 1 && !P.get().canForward, JSON.stringify(P.get()))
+        P.clear(); await bad('places: Back with one place is refused', 'Omni Places back'); check('places: clear keeps where you are', P.get().count === 1)
+        cam1.position.copy(keep.p); if (ctl) { ctl.target.copy(keep.t); ctl.maxDistance = keep.max; ctl.update() } P.clear(); await wait(300) } }
     // semantics media (V257): a real video through the library onto a cube face, the poster, play / pause, the two-at-once limit, and reskinning a voxel node
     { const PN = SERVICES.poly; const blob = await (await fetch('/tests/browser/fixtures/clip.webm')).blob(); const DA = (await import('/utils/OmniDocAssets.js')).DocAssets
       const imp = await DA.importFile(new File([blob], 'clip.webm', { type: 'video/webm' })); check('library takes a video', imp.ok && imp.meta.type === 'video', JSON.stringify(imp.error ?? imp.meta))

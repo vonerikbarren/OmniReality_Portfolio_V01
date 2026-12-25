@@ -59,5 +59,11 @@ export function pagePlan (win, dir) {
   if (start === w.start) return null
   return { dir: d, start, from: w.start, count: w.count, pages: w.slots.map((id, i) => ({ id, slot: i, page: start + i })) }
 }
+/** V319: the first free window name (win1, win2 ...). A count-based name collided once a window in the middle had been removed ("a window named win2 exists"). */
+export function freeWindowId (taken, prefix = 'win') {
+  const used = new Set(taken)
+  for (let n = 1; n < 1000; n++) if (!used.has(prefix + n)) return prefix + n
+  return prefix + Date.now().toString(36).slice(-6)
+}
 export const describe = (w) => `${w.id} [${w.layout}] ${w.count} sheets showing pages ${w.start}-${w.start + w.count - 1}${w.pages ? ' of ' + w.pages : ''}`
-export default { MAX_WINDOWS, MAX_COUNT, LAYOUTS, COUNTS, sanitizeWindow, clampStart, pageOfSlot, stepPlan, jumpPlan, pagePlan, describe }
+export default { freeWindowId, MAX_WINDOWS, MAX_COUNT, LAYOUTS, COUNTS, sanitizeWindow, clampStart, pageOfSlot, stepPlan, jumpPlan, pagePlan, describe }

@@ -43,7 +43,7 @@ const SEED_ITEMS = [
   { cls: 'Wallpaper', label: 'Wallpaper sphere now supports video (upload, loop/mute/volume, play toggle)' },
   { cls: 'Wallpaper', label: 'Interior-view texture mirror fix applied to both image and video (real bug, affected images too)' },
   { cls: 'Wallpaper', label: 'Video aspect-ratio guidance corrected to 2:1 equirectangular in the settings panel' },
-  { cls: 'Browser', label: 'OmniBrowser window 1 auto-loads Wikipedia on first landing if no URL is already set' },
+  { cls: 'Browser', label: 'OmniBrowser window 1 (opened with B) loads Wikipedia the first time it opens if no URL is already set; no window opens by itself on landing (V322)' },
   { cls: 'Docs', label: 'BusinessStrategy/ moved to docs/business_strategy/, all cross-references fixed' },
   { cls: 'Docs', label: 'Dev/ moved to docs/dev/, all cross-references fixed' },
   { cls: 'Docs', label: 'Drawer → The 30 meaning-based mapping documented (DRAWER_TO_30_MAPPING.md)' },

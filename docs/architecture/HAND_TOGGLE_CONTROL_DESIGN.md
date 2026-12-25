@@ -16,7 +16,7 @@ import — these genuinely render today):
 |---|---|---|---|
 | **⟐mni-Hand** (`omnihand`) | top-left | App Launcher | Switch axiomatic app |
 | **⟐Conscious-Hand** (`conscious`) | top-right | Perspectives | Switch axiomatic spatial function |
-| **Left-Hand** (`lh`) | bottom-left | Analytical | Global pad toggle |
+| **Left-Hand** (`lh`) | bottom-left | Analytical | Movement pad, this hand only (was a global toggle until V322) |
 | **Right-Hand** (`rh`) | bottom-right | Creative | (movement/tools) |
 
 LH and RH are the two already doing real work this session — movement,

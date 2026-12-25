@@ -184,6 +184,7 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
 // ─────────────────────────────────────────────────────────
 
 ;(async () => {
+  window.__omniBoot?.stage?.(1)   // V320: every file has arrived and been read (boot/OmniBootMeter.js)
 
   // ── Sound ─────────────────────────────────────────────────
   // Must be created and loaded BEFORE `new BaseScene(...)` — its
@@ -1424,29 +1425,16 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
         // The actual "landed" moment — for anything that needs to know
         // exactly when arrival completes (UserTimePanel's session timer).
         window.dispatchEvent(new CustomEvent('omni:user-landed', { detail: { at: Date.now() } }))
-        // OmniBrowser is meant to be the user's first, most familiar
-        // interaction with the reality — opens automatically the
-        // moment landing completes, sliding in from opposite edges
-        // together with its Properties panel, rather than requiring
-        // the drawer.
-        //
-        // Skipped when this instance is itself running inside an
-        // iframe (window.self !== window.top — the standard check for
-        // "am I embedded right now"). OmniBrowser's own default
-        // homepage is this same site, loaded recursively — if an
-        // embedded instance ALSO auto-opened its own OmniBrowser, that
-        // inner one would default to loading itself too, and so on:
-        // genuine infinite nesting, not a hypothetical one. An
-        // embedded instance simply doesn't auto-open its own browser.
+        // V322: NOTHING opens by itself when the user lands (before: the OmniBrowser window, its Properties panel and the OmniKeys keyboard).
+        // The windows are one tap away (B opens the browser window; the ribbon and drawer open the rest). To get the old behaviour back on this device:
+        //   localStorage.setItem('omni:windows-on-landing', 'on')   -> browser window 1 + Properties + OmniKeys
+        //   localStorage.setItem('omni:keys-on-landing', 'on')      -> OmniKeys only
+        // (A copy of the app shown inside another page never opens a browser window: that would nest itself without end.)
+        const optIn = (k) => { try { return localStorage.getItem(k) === 'on' } catch (_) { return false } }
         const isEmbedded = window.self !== window.top
-        if (!isEmbedded) {
-          omniBrowserWindow1.openFromSide()
-          omniBrowserProperties.openFromSide()
-          // V222: the OmniKeys keyboard is out when the user lands (the user can close it; set localStorage 'omni:keys-on-landing' to 'off' to opt out)
-          let keysOnLanding = true
-          try { keysOnLanding = localStorage.getItem('omni:keys-on-landing') !== 'off' } catch (_) {}
-          if (keysOnLanding && !omniKeys._isOpen) omniKeys.open()
-        }
+        const allWindows = optIn('omni:windows-on-landing')
+        if (!isEmbedded && allWindows) { omniBrowserWindow1.openFromSide(); omniBrowserProperties.openFromSide() }
+        if (!isEmbedded && (allWindows || optIn('omni:keys-on-landing')) && !omniKeys._isOpen) omniKeys.open()
       }
     })
 
@@ -1566,7 +1554,9 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
   }
 
   // ── Start ─────────────────────────────────────────────────
+  window.__omniBoot?.stage?.(2)   // V320: the modules are registered
   base.start()
+  window.__omniBoot?.stage?.(3)   // V320: the scene has started, Enter is ready
 
   // Previously playEntryAnimation() fired automatically the instant
   // this script finished loading — meaning the entrance sequence

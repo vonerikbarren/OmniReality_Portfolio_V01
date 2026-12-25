@@ -168,6 +168,8 @@ function buildTabs () {
           b('navmap', '⌖', 'NavMap', '—', 'Opens the ⟐NavMap panel: pick a portal and travel there.', nav('⟐NavMap')),
           b('minimap', '◎', 'MiniMap', 'm', 'Shows or hides the corner mini map.', () => ev('omni:minimap-toggle-request'), { pressed: (s) => s.minimap }),
           b('landing', '⌂', 'Landing', 'c', 'Flies the camera back to the landing point (0, 2, 0).', () => ev('omni:return-to-landing')),
+          b('places-back', '\u2190', 'Back', '\u2014', 'Flies the camera back to the previous place you stopped at. Places are recorded by themselves when you stop somewhere new (at least 6 units from the last one), however you got there. A new arrival after going back drops the places ahead, like a browser.', () => ev('omni:places-back', {})),
+          b('places-forward', '\u2192', 'Forward', '\u2014', 'Flies the camera forward again to the place you came back from. Does nothing if you are at your latest place. Omni Places list shows the whole history.', () => ev('omni:places-forward', {})),
         ] },
         { caption: 'Create', btns: [
           b('draw', '✎', 'OmniDraw', 'n', 'Opens the OmniDraw mode picker (Static, Dynamic, Behavior, Cell, Chat, Log).', nav('⟐OmniDraw')),

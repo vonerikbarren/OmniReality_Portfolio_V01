@@ -44,4 +44,4 @@ Open **⟐OmniIDE** (ribbon, StarLight "code editor", or `Omni IDE open file(/ho
 Every tunnel carries the particle stream now: the two top hands, LH, RH, the X / Y / Z axes and the Master Tunnel (OmniChronos). Speed follows the hand's Speed (the Master Tunnel drifts slowly) and the Time axiom. Turn a hand's stream off in ⟐OmniHands.
 
 ## OmniKeys on landing (V222)
-The OmniKeys keyboard opens when you land. Close it as usual. To stop it opening: `localStorage.setItem('omni:keys-on-landing', 'off')`.
+Since V322 the OmniKeys keyboard does **not** open when you land. To make it open on landing on this device: `localStorage.setItem('omni:keys-on-landing', 'on')`. (Before V322 it opened by default and `'off'` stopped it.)
