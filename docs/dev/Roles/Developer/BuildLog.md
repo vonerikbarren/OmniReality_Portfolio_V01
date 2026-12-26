@@ -3963,3 +3963,35 @@ The default Reality video wallpaper is now a clock for a cue track: show / hide 
 - `boot/OmniStarBoot.js`: a small canvas (`#boot-backdrop`, at most about 480 px wide, scaled up smoothly, drawn every other frame) drawn from `drawSpaces` with the current plan; pointer gives the parallax, idle sway when still, one still frame under Reduce motion, dropped for dark looks. Loaded with its own `import()` so a failure cannot affect the spaces. `index.html`: CSS for the canvas; the V322 JPG wallpaper and `assets/images/cyberRoomWhite.jpg` removed.
 - Tests: `tests/105_backdrop_model.test.mjs` (14), `tests/104` updated. Checked by screenshots at 390 x 844 and 1280 x 800 for planck, atomic, tissue, terrestrial and galactic (Chromium only).
 - Not done: phone-tilt parallax (needs a permission prompt on iPhone), the node-built world version, per-space tuning by eye on the Fold7, Safari.
+
+## V324 - Backdrop stronger (2026-12-26)
+- The V323 backdrop read as too faint on the Fold7. Floor and ceiling bands are about 1.8 times stronger (limit 0.36, was 0.22), the glow a little stronger, specks about twice as visible, and each rung now has a soft grey shadow line under its white line so it shows on a pale page. The legibility test still holds (the darkest the bands can make the page stays above 175 of 255).
+- Tests: `tests/105` thresholds updated. Unit tests and phone and desktop screenshots only; the browser smoke was not re-run for this data-and-colour change.
+
+## V325 - Context tree, URL address and a lobby built from code (2026-12-26)
+- Design: `claude/OMNIECOSYSTEM_DESIGN.md` (places, actors, tools, apps; Corp as a type; the descent; one app with levels as contexts; badge and one login at the elevator; lobby; OmniPad tabs; trust model; build order).
+- `utils/OmniContextModel.js` (pure): the tree OmniVerse > Home planet > OmniCity > OmniStarCorp > Lobby / Omnimus (`built` flags: only Lobby and Omnimus), `makeRegistry` (unique slug ids, one root, no loops, depth 8, no upside-down kinds, names cleaned), `parseHash` / `formatHash` (hostile input refused whole), `resolve` (deepest built place of a real chain), `landingFor`, `addressOf` (real OmniAddress text, e.g. 0mni:C0/B1/B1/B1/S1), `describe`.
+- `systems/OmniContext.js` (SERVICES.context, made in main.js before the modules): keeps location.hash in step, `omni:context-changed`, `go`, `list`; lobby off with `?lobby=off`, localStorage `omni:lobby`='off', or when embedded; a nonsense or empty address typed during the session is ignored.
+- `utils/OmniLobbyModel.js` (pure): 68 primitive parts (floor with light rungs, back wall, 3 elevators, sign, glass side walls, 8 columns, ceiling ribs with light strips, reception desk, receptionist figure, benches), SPAWN (0, 2.5, -20) looking toward -Z, FALL_CORRIDOR kept clear (the camera falls through the open roof), `blockingFall` / `insideAtSpawn` / `checkLayout`.
+- `modules/OmniLobby.js`: merges the parts per material (a dozen meshes plus one merged edge-line object), canvas sign, no raycast, visible only in the lobby.
+- `main.js`: the fall lands in the lobby (the landing tour is skipped there; orbit target 10 units ahead); going to the lobby later puts the camera at the door.
+- Commands: `Omni Context where | go to() | list`. Guide page 89, README, page 01.
+- Tests: `tests/106_context_model.test.mjs` (16), smoke block (context and lobby).
+- Not done (next builds): collision, receptionist and dialogue, OmniPad tabs, elevator, badge, the Enter-tap-then-click-through that can select the clock node when the gate is off.
+
+## V326 - lobby layout v2, Take Me There walking, OmniPad shell (2026-12-26)
+- `utils/OmniLobbyModel.js`: layout v2 (89 parts): receptionist at 10 o'clock, badge gates straight ahead, elevators behind, feed wall of five panels on the right; `TARGETS`, `PAD_DESTINATIONS`, `ROUTE_NODES/EDGES`, `BODY`, `blockedNodes/blockedEdges` (the walking map is checked against the walls).
+- `utils/OmniRouteModel.js` (pure): graph, Dijkstra shortest path (gate edges closed without a badge), Catmull-Rom smoothing, duration and ease.
+- `systems/OmniWalk.js` (SERVICES.walk): walks the camera along the plan at eye height, turns to face the target, stops on touch/wheel/key, Reduce motion = instant; events `omni:walk-start/done/refused`.
+- `modules/OmniLobby.js`: invisible target spheres, tap (under 6 px and 450 ms) = lock + walk, auto-lock on the receptionist on landing/arrival (`omni:lobby-target`).
+- `modules/OmniTargeting.js`: light-background mode (normal blending, dark markers; the old additive blending vanished on white), public `lockOn(mesh,label)` / `release()`, `SERVICES.targeting`.
+- `ui/OmniPad.js`: right-edge panel in the lobby only: Take me there button, destinations, Stop, status line.
+- Commands `Omni Walk to target() | stop | where`. Guide page 90. Tests `tests/107_walk_route.test.mjs` (8) and a smoke block.
+- Not done (next): OmniTooth (V327), receptionist dialogue and Guest badge (V328), gates open with a badge, collision, device test on the Fold7/S23.
+
+## V327 - OmniTooth, the pad's receiver; ID tab shell (2026-12-26)
+- `utils/OmniToothModel.js` (pure): emitters (type = one of six axioms, pos, range, needs), states far/green/amber/blue/red, `LOOKS` (colour, shape, pulse, tones, buzz per state), `scan`, `headline`, `whyNot`, `lobbyEmitters` (receptionist, gates, elevators, feed).
+- `systems/OmniTooth.js` (SERVICES.tooth): scans once a second while in the lobby, `connect/disconnect/setLevel/setLocked`, announces `omni:tooth-changed/-connected/-refused`, sound (WebAudio, off via `omni:tooth-sound`=off) and vibration only on a change.
+- `ui/OmniPad.js`: edge colour + light shape + pulse (off with Reduce motion), Connect button, Go and ID tabs (badge level, six faces).
+- Commands `Omni Tooth scan | connect target() | badge level() | sound on()`. Guide page 91. Tests `tests/108_tooth.test.mjs` (7) and a smoke block.
+- Merge note: an OmniJackIn port is one more emitter kind (the port is the connector, OmniTooth is discovery). Not done: the real badge (V328), gates acting on the level (V329).

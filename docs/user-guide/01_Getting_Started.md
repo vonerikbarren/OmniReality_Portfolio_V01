@@ -1,6 +1,6 @@
 # 1. Getting Started
 
-Applies to: V322 · Status: the Enter, landing tour, ribbon tabs and saving sections were rechecked against the V317 code on 2026-12-16; the rest of this page is unchanged from V188 and is being rechecked page by page · Real devices: not verified.
+Applies to: V327 · Status: the Enter, landing tour, ribbon tabs and saving sections were rechecked against the V317 code on 2026-12-16; the rest of this page is unchanged from V188 and is being rechecked page by page · Real devices: not verified.
 
 [Guide index](README.md) · Next: [The Four Hands](02_The_Four_Hands.md)
 
@@ -11,7 +11,7 @@ A **Reality** is a 3D space you can fly through. OmniOS (this app) is made of Re
 1. Open the app. The opening screen is **light**: a white background, the word **Omni⟐Star** in black, a field of stars joined by faint lines, and a thin loading bar. A small **OmniOS** sits under the word. The version label (for example `OmniOS_sandbox_A00_V322`) is at the bottom right, and a **gear** at the bottom left changes how the opening looks. When loading finishes, an **Enter** button appears. Details: [Opening screen and the key ring](57_Opening_Screen_and_KeyRing.md).
 2. Press **Enter**. The words and bar let go, the app asks the browser for fullscreen, and the camera starts to fall from very high above. Halfway down it **holds** while the **key ring** form slides in (Visitor name, a glyph, a string and a digit key). This is a showcase gate, not security: any complete entry opens it except digits that are all zeros, which shows the error on purpose. When it opens, the fall carries on to the landing.
 3. To skip the form, open the site with `?gate=off` on the end of the address, or turn the key ring off in the gear. A copy of the app shown inside another page never asks. If your device is set to reduce motion, the opening shows one still frame and Enter works the same.
-4. **Landing tour.** After the fall, the camera pulls back to a distance of 1000 from the middle and makes one slow lap around it, about 10 seconds in all, so you see the whole space. Drag, scroll, touch or press a move key and the tour stops at once, leaving the camera where it is. Press **C** (or the ribbon Home > **Landing** button) to return to the landing point. Add `?tour=off` to the address to skip the tour.
+4. **Lobby (V325).** The fall now ends inside the OmniStarCorp lobby (see page 89) and the camera is yours at once, with no tour. With `?lobby=off` you land in the old empty space and get the tour described next. **Landing tour (only with the lobby off).** After the fall, the camera pulls back to a distance of 1000 from the middle and makes one slow lap around it, about 10 seconds in all, so you see the whole space. Drag, scroll, touch or press a move key and the tour stops at once, leaving the camera where it is. Press **C** (or the ribbon Home > **Landing** button) to return to the landing point. Add `?tour=off` to the address to skip the tour.
 5. When you land, **no window opens by itself** (V322; before, the browser window, its Properties panel and the OmniKeys keyboard did). Press **B** for the browser window, or use the ribbon. To get the old behaviour back on one device, run `localStorage.setItem('omni:windows-on-landing', 'on')` in the console (all three), or `'omni:keys-on-landing'` set to `'on'` (keyboard only).
 
 ## Move the camera

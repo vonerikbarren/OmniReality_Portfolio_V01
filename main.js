@@ -6,6 +6,14 @@
  */
 
 import { SERVICES } from './utils/OmniExtraKinds.js'   // V287
+import OmniContext from './systems/OmniContext.js'   // V325: where you are in the ecosystem, and the URL that says so
+import OmniLobby from './modules/OmniLobby.js'   // V325: the OmniStarCorp lobby, built from code
+import { SPAWN as LOBBY_SPAWN, TARGETS as LOBBY_TARGETS, ROUTE_NODES, ROUTE_EDGES } from './utils/OmniLobbyModel.js'
+import { makeGraph } from './utils/OmniRouteModel.js'
+import OmniWalk from './systems/OmniWalk.js'   // V326: Take Me There, walking, in places that walk
+import OmniTooth from './systems/OmniTooth.js'   // V327: the pad's receiver (OmniTooth, working name)
+import { lobbyEmitters } from './utils/OmniToothModel.js'
+import OmniPad from './ui/OmniPad.js'   // V326: the OmniPad shell
 import './utils/OmniTypingShield.js'   // V238: first import on purpose, so it is the first key listener on the window (typing areas keep every key)
 import gsap              from 'gsap'
 import * as THREE        from 'three'
@@ -206,12 +214,21 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
   const base = new BaseScene('#omni-canvas', Sound)
 
   // ── Phase 2 modules ─────────────────────────────────────
+  // V325: the ecosystem context (and its URL). The lobby is the default landing; ?lobby=off or localStorage 'omni:lobby'='off' brings back the old empty landing (the lab).
+  const omniContext = new OmniContext(); SERVICES.context = omniContext
+  const lobbyLanding = omniContext.initialId() === 'lobby'
   const orbitMod = base.addModule(new OrbitModule(base.context))
   SERVICES.orbit = orbitMod   // V287: systems that move the camera themselves (LogicalExpression, MultiVideo keys) pause and restore the orbit controls through this
                    base.addModule(new RootSpace(base.context))
                    base.addModule(new ParticleField(base.context))
                    if (decorOn('portalSpheres')) base.addModule(new PortalSpheres(base.context))
                    base.addModule(new OmniPlatform(base.context))
+                   const omniLobby = base.addModule(new OmniLobby(base.context, { visible: lobbyLanding })); SERVICES.lobby = omniLobby   // V325
+                   SERVICES.tooth = base.addModule(new OmniTooth(base.context, { emitters: lobbyEmitters(LOBBY_TARGETS), active: () => SERVICES.context?.get()?.id === 'lobby',
+                     audio: () => { try { const C = window.AudioContext || window.webkitAudioContext; return C ? new C() : null } catch (_) { return null } },
+                     vibrate: (p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (_) { /* no vibration */ } } }))   // V327
+                   window.addEventListener('omni:lobby-target', (e) => SERVICES.tooth && SERVICES.tooth.setLocked(e.detail && e.detail.id))
+                   SERVICES.walk = base.addModule(new OmniWalk(base.context, { graph: makeGraph(ROUTE_NODES, ROUTE_EDGES), targets: LOBBY_TARGETS, gatesOpen: () => false, orbit: () => SERVICES.orbit, element: base.context.renderer && base.context.renderer.domElement }))   // V326: the gates stay closed until the badge arrives (V328)
                    const omniLandingRoom = decorOn('landingRoom') ? base.addModule(new OmniLandingRoom(base.context)) : { nodes: [], getNode: () => null }   // V239: no shapes; the NavMap just has no rooms to list
                    base.addModule(new NavMapPanel(base.context, omniLandingRoom, '⟐NavMap'))
                    base.addModule(new OmniNotifyPanel(base.context))
@@ -219,7 +236,7 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
                    const omniFloorManager = new OmniFloorManager(base.context)
                    base.addModule(omniFloorManager)
                    base.addModule(new FloorManagerPanel(omniFloorManager))
-                   base.addModule(new OmniTargeting(base.context))
+                   SERVICES.targeting = base.addModule(new OmniTargeting(base.context))   // V326: the lobby locks it onto the receptionist
                    base.addModule(new OmniTargetingSettingsPanel(base.context))
                    if (decorOn('trackingNodes')) base.addModule(new OmniTrackingNodes(base.context))
                    base.addModule(new FloorSettingsPanel(base.context))
@@ -1336,6 +1353,7 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
       if (window.self !== window.top) return false
       if (/(^|[?&])tour=off(&|$)/.test(window.location.search)) return false
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+      if (omniContext.get() && omniContext.get().id === 'lobby') return false   // V325: the fall lands inside the lobby; there is no 1000-unit pull-back to do
       return true
     } catch (_) { return false }
   }
@@ -1353,7 +1371,7 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
   window.addEventListener('omni:landing-tour-skip', () => stopLandingTour())
   function playLandingTour () {
     const G = (window.__omniGate = window.__omniGate || {})
-    if (!shouldUseTour()) { G.tour = 'off'; orbitMod.enable(); return }
+    if (!shouldUseTour()) { G.tour = 'off'; if (omniContext.get() && omniContext.get().id === 'lobby' && orbitMod.controls) orbitMod.controls.target.set(...LOBBY_SPAWN.orbitTarget); orbitMod.enable(); return }
     G.tour = 'running'; G.tourStats = { maxR: 0, turn: 0, ms: 0 }
     const t0 = performance.now(); let prevA = null
     const track = () => { const q = cam.position, st = G.tourStats; st.maxR = Math.max(st.maxR, Math.hypot(q.x, q.z)); st.ms = Math.round(performance.now() - t0); const a = Math.atan2(q.x, q.z); if (prevA !== null) { let d = a - prevA; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; st.turn += d } prevA = a }
@@ -1556,6 +1574,17 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
   // ── Start ─────────────────────────────────────────────────
   window.__omniBoot?.stage?.(2)   // V320: the modules are registered
   base.start()
+  // V325: tell everyone where we start, and move the camera when the user (not the landing) goes to the lobby later
+  omniContext.start()
+  new OmniPad().mount()   // V326: shown only in the lobby
+  window.addEventListener('omni:context-changed', (e) => {
+    const d = e.detail
+    if (!d || d.id !== 'lobby' || d.source === 'landing') return
+    const cam = base.camera; orbitMod.disable()
+    cam.position.set(...LOBBY_SPAWN.pos); cam.lookAt(...LOBBY_SPAWN.look)
+    if (orbitMod.controls) orbitMod.controls.target.set(...LOBBY_SPAWN.orbitTarget)
+    orbitMod.enable()
+  })
   window.__omniBoot?.stage?.(3)   // V320: the scene has started, Enter is ready
 
   // Previously playEntryAnimation() fired automatically the instant

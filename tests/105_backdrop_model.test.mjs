@@ -22,8 +22,8 @@ test('the black wordmark stays readable: the base tint is light and the grey ban
     const r = M.recipeFor(id), lum = (0.2126 * r.r + 0.7152 * r.g + 0.0722 * r.b) / 255
     assert.ok(lum > 0.9, id + ' tint ' + lum)
     // the darkest the band can make the page: grey 118 at the band alpha over the tint
-    const worst = r.r * (1 - r.bands) + 118 * r.bands
-    assert.ok(worst > 200, id + ' band ' + worst)
+    const worst = r.r * (1 - r.bands) + 100 * r.bands
+    assert.ok(worst > 175, id + ' band ' + worst)
   }
 })
 
@@ -86,7 +86,7 @@ test('speckSeed is deterministic and inside the unit cube', () => {
 test('checkRecipe catches a dark, loud or broken recipe', () => {
   const ok = M.recipeFor('atomic')
   assert.ok(M.checkRecipe({ ...ok, r: 120 }).length)
-  assert.ok(M.checkRecipe({ ...ok, bands: 0.6 }).length)
+  assert.ok(M.checkRecipe({ ...ok, bands: 0.7 }).length)
   assert.ok(M.checkRecipe({ ...ok, depth: 0.5 }).length)
   assert.ok(M.checkRecipe({ ...ok, glow: NaN }).length)
 })

@@ -25,6 +25,7 @@
 import * as THREE from 'three'
 import { createWallpaperStore } from '../utils/WallpaperStorage.js'
 import * as Fx from '../utils/OmniTargetFx.js'
+import { SERVICES } from '../utils/OmniExtraKinds.js'   // V326: the context service says whether the background is pale
 
 const MARKER_COUNT = 4   // per ring — three rings, 12 markers total
 const DEFAULT_GEOMETRY = 'TetrahedronGeometry'
@@ -65,6 +66,11 @@ export default class OmniTargeting {
     this._glow = Fx.DEFAULTS.glow
     this._boltRate = Fx.DEFAULTS.bolts
     this._t = 0; this._acc = 0; this._bolts = []; this._haloTex = null; this._boltRoot = null
+    // V326: on a PALE background (the lobby) light-on-light vanishes: the markers were additive white-ish light, and adding light to white changes nothing.
+    // Light mode draws them dark with normal blending, no halo and dark bolts. Automatic from the context (the lobby is pale); also setLightBackground(bool).
+    this._light = false
+    this._onContext = (e) => { const d = e && e.detail; if (d) this.setLightBackground(d.id === 'lobby') }
+    try { window.addEventListener('omni:context-changed', this._onContext); this._light = SERVICES.context?.initialId?.() === 'lobby' } catch (_) { /* no window: tests */ }
     this._activeSlot = null
     this._texture = null
     this._tooltipEl = null
@@ -160,6 +166,7 @@ export default class OmniTargeting {
 
   destroy () {
     window.removeEventListener('omni:node-selected', this._onNodeSelected)
+    window.removeEventListener('omni:context-changed', this._onContext)
     window.removeEventListener('omni:node-deleted', this._onNodeDeleted)
     window.removeEventListener('omni:targeting-set', this._onSettingsSet)
     this._texture?.dispose(); this._haloTex?.dispose()
@@ -169,6 +176,11 @@ export default class OmniTargeting {
       this._group.traverse(obj => { obj.geometry?.dispose(); obj.material?.dispose() })
     }
   }
+
+  /** V326: lock the rings on any mesh (not only a selected node), with a label. Used by the lobby; selects nothing and opens no panel. */
+  lockOn (mesh, label) { if (!mesh || !this._group) return false; this._setTarget({ label: label || 'Target' }, mesh); return true }
+  /** V326: let go of a lock made with lockOn. */
+  release () { this._clearTarget() }
 
   /** V272: forget the target: rings, bolts and label disappear. */
   _clearTarget () {
@@ -233,7 +245,7 @@ export default class OmniTargeting {
       marker.lookAt(0, 0, 0)
 
       const halo = new THREE.Sprite(this._haloMat())   // a soft glow behind each marker: the bloom look
-      halo.scale.setScalar(MARKER_RADIUS * 7); halo.userData.isHalo = true
+      halo.scale.setScalar(MARKER_RADIUS * 7); halo.userData.isHalo = true; halo.visible = !this._light
       marker.add(halo)
       parentGroup.add(marker)
       this._markers.push(marker)
@@ -261,9 +273,27 @@ export default class OmniTargeting {
 
   /** Bright, not see-through: unlit, additive, outside tone mapping, colour pushed past 1 by the glow setting. */
   _makeMat () {
-    const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: this._opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
-    m.color.set(this._color).multiplyScalar(0.6 + this._glow * 0.5)
+    const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: this._opacity, blending: this._light ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: this._light, toneMapped: false })
+    this._paintMat(m)
     return m
+  }
+  /** The marker colour: bright (past 1) for light-on-dark, or the chosen colour pulled toward ink for dark-on-light. */
+  _paintMat (m) {
+    m.color.set(this._color)
+    if (this._light) { m.color.multiplyScalar(0.55); m.opacity = Math.max(0.9, this._opacity) } else { m.color.multiplyScalar(0.6 + this._glow * 0.5); m.opacity = this._opacity }
+  }
+  /** V326: switch between light-on-dark (default) and dark-on-light. Safe to call any time. */
+  setLightBackground (on) {
+    const v = !!on; if (v === this._light) return
+    this._light = v
+    for (const m of this._markers) {
+      m.material.blending = v ? THREE.NormalBlending : THREE.AdditiveBlending; m.material.depthWrite = v; m.material.needsUpdate = true
+      if (!this._texture) this._paintMat(m.material); else m.material.opacity = this._opacity
+      for (const ch of m.children) if (ch.userData.isHalo) ch.visible = !v
+    }
+    for (const b of this._bolts) {
+      b.line.material.blending = v ? THREE.NormalBlending : THREE.AdditiveBlending; b.line.material.color.set(v ? 0x262b38 : 0xffffff); b.line.material.needsUpdate = true
+    }
   }
   _haloMat () {
     if (!this._haloTex && !this._haloTried && typeof document !== 'undefined') {
@@ -283,8 +313,8 @@ export default class OmniTargeting {
   _haloOpacity () { return Math.min(1, this._glow * 0.22) * this._opacity }
   _applyColor () {
     this._markers.forEach(m => {
-      if (!this._texture) m.material.color.set(this._color).multiplyScalar(0.6 + this._glow * 0.5)
-      m.material.opacity = this._opacity
+      if (!this._texture) this._paintMat(m.material)
+      else m.material.opacity = this._opacity
       for (const ch of m.children) if (ch.userData.isHalo) { ch.material.color.set(this._color); ch.material.opacity = this._haloOpacity() }
     })
   }
@@ -294,7 +324,7 @@ export default class OmniTargeting {
     this._boltRoot = new THREE.Group(); this._group.add(this._boltRoot)
     for (let i = 0; i < MAX_BOLTS; i++) {
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(8 * 3), 3))
-      const mat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+      const mat = new THREE.LineBasicMaterial({ color: this._light ? 0x262b38 : 0xffffff, transparent: true, opacity: 0, blending: this._light ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
       const line = new THREE.Line(geo, mat); line.visible = false; line.frustumCulled = false
       const flash = new THREE.Sprite(this._haloMat()); flash.material.color.set(0xffffff); flash.visible = false
       this._boltRoot.add(line, flash)
@@ -321,7 +351,7 @@ export default class OmniTargeting {
       if (b.age >= BOLT_LIFE) { b.line.visible = false; b.flash.visible = false; continue }
       b.age += dt
       const k = Math.max(0, 1 - b.age / BOLT_LIFE), on = b.age < BOLT_LIFE
-      b.line.visible = b.flash.visible = on
+      b.line.visible = on; b.flash.visible = on && !this._light
       b.line.material.opacity = k * this._opacity
       b.flash.material.opacity = k * Math.min(1, 0.3 + this._glow * 0.25); b.flash.scale.setScalar(0.35 + (1 - k) * 0.5)
     }

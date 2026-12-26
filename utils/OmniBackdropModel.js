@@ -30,14 +30,14 @@ export const BACKDROP_KEYS = Object.freeze([
 
 export const LIMITS = Object.freeze({
   rgbMin: 224,            // every colour channel of the tint is at least this: the backdrop is pale
-  glowMax: 0.5, bandsMax: 0.22, mirrorMax: 0.8, rungAlphaMax: 0.9,
+  glowMax: 0.6, bandsMax: 0.36, mirrorMax: 0.8, rungAlphaMax: 0.9,
   depthMax: 0.12,         // parallax never slides a layer more than 12 percent of the width
   specksMax: 80, rungsMax: 14
 })
 
 // the base the corridor of the first picture gave: pale grey bands, a bright horizon strip, white rungs, a reflection
 const BASE = Object.freeze({
-  r: 244, g: 244, b: 245, glow: 0.35, bands: 0.16, horizon: 0.47, gap: 0.07, mirror: 0.55,
+  r: 244, g: 244, b: 245, glow: 0.42, bands: 0.29, horizon: 0.47, gap: 0.07, mirror: 0.55,
   rungs: 9, spread: 1.0, round: 0, rungAlpha: 0.75, specks: 14, speckSize: 1.2, speed: 0.06, depth: 0.06
 })
 
@@ -45,18 +45,18 @@ const mk = (o) => Object.freeze({ ...BASE, ...o })
 
 /** One recipe per space. Small changes of tint, geometry and tempo: each space has its own mood but the family look is the same. */
 export const RECIPES = Object.freeze({
-  planck:        mk({ r: 243, g: 243, b: 247, glow: 0.45, bands: 0.06, rungs: 0, specks: 70, speckSize: 0.8, speed: 0.02, depth: 0.09, mirror: 0.3 }),
-  subatomic:     mk({ r: 245, g: 242, b: 247, glow: 0.4, bands: 0.08, rungs: 3, spread: 0.7, round: 0.2, specks: 48, speckSize: 1.0, speed: 0.05, depth: 0.08 }),
-  atomic:        mk({ r: 242, g: 244, b: 248, glow: 0.38, bands: 0.07, rungs: 7, spread: 0.8, round: 1, rungAlpha: 0.7, specks: 26, speed: 0.04, depth: 0.07 }),
-  molecular:     mk({ r: 243, g: 246, b: 247, glow: 0.3, bands: 0.1, rungs: 8, spread: 0.9, round: 0.7, rungAlpha: 0.65, specks: 30, speckSize: 1.4, speed: 0.05 }),
-  cellular:      mk({ r: 246, g: 245, b: 243, glow: 0.34, bands: 0.12, horizon: 0.5, gap: 0.05, rungs: 6, spread: 0.85, round: 0.9, rungAlpha: 0.6, specks: 22, speckSize: 1.8, speed: 0.035, mirror: 0.4 }),
-  tissue:        mk({ r: 247, g: 244, b: 243, glow: 0.3, bands: 0.14, rungs: 10, spread: 0.95, round: 0.5, specks: 18, speckSize: 1.6, speed: 0.045 }),
-  terrestrial:   mk({ r: 244, g: 246, b: 244, glow: 0.28, bands: 0.2, horizon: 0.52, gap: 0.09, rungs: 8, spread: 1.2, round: 0, rungAlpha: 0.6, specks: 8, speed: 0.07, mirror: 0.65 }),
-  planetary:     mk({ r: 243, g: 244, b: 248, glow: 0.4, bands: 0.12, horizon: 0.5, rungs: 5, spread: 1.1, round: 1, rungAlpha: 0.55, specks: 16, speed: 0.03, depth: 0.07 }),
-  stellar:       mk({ r: 246, g: 244, b: 240, glow: 0.5, bands: 0.08, rungs: 4, spread: 0.9, round: 0.8, rungAlpha: 0.6, specks: 34, speckSize: 1.0, speed: 0.025, depth: 0.08 }),
-  galactic:      mk({ r: 244, g: 243, b: 248, glow: 0.42, bands: 0.1, rungs: 11, spread: 1.05, round: 0.3, specks: 44, speed: 0.05, depth: 0.08 }),
-  intergalactic: mk({ r: 243, g: 245, b: 248, glow: 0.3, bands: 0.09, rungs: 12, spread: 1.3, round: 0, rungAlpha: 0.5, specks: 30, speckSize: 0.9, speed: 0.04, depth: 0.1 }),
-  universal:     mk({ r: 245, g: 245, b: 245, glow: 0.46, bands: 0.05, rungs: 2, spread: 0.6, round: 0.5, rungAlpha: 0.45, specks: 60, speckSize: 0.8, speed: 0.015, depth: 0.1, mirror: 0.3 })
+  planck:        mk({ r: 243, g: 243, b: 247, glow: 0.45, bands: 0.11, rungs: 0, specks: 70, speckSize: 0.8, speed: 0.02, depth: 0.09, mirror: 0.3 }),
+  subatomic:     mk({ r: 245, g: 242, b: 247, glow: 0.4, bands: 0.14, rungs: 3, spread: 0.7, round: 0.2, specks: 48, speckSize: 1.0, speed: 0.05, depth: 0.08 }),
+  atomic:        mk({ r: 242, g: 244, b: 248, glow: 0.38, bands: 0.13, rungs: 7, spread: 0.8, round: 1, rungAlpha: 0.7, specks: 26, speed: 0.04, depth: 0.07 }),
+  molecular:     mk({ r: 243, g: 246, b: 247, glow: 0.3, bands: 0.18, rungs: 8, spread: 0.9, round: 0.7, rungAlpha: 0.65, specks: 30, speckSize: 1.4, speed: 0.05 }),
+  cellular:      mk({ r: 246, g: 245, b: 243, glow: 0.34, bands: 0.22, horizon: 0.5, gap: 0.05, rungs: 6, spread: 0.85, round: 0.9, rungAlpha: 0.6, specks: 22, speckSize: 1.8, speed: 0.035, mirror: 0.4 }),
+  tissue:        mk({ r: 247, g: 244, b: 243, glow: 0.3, bands: 0.25, rungs: 10, spread: 0.95, round: 0.5, specks: 18, speckSize: 1.6, speed: 0.045 }),
+  terrestrial:   mk({ r: 244, g: 246, b: 244, glow: 0.28, bands: 0.34, horizon: 0.52, gap: 0.09, rungs: 8, spread: 1.2, round: 0, rungAlpha: 0.6, specks: 8, speed: 0.07, mirror: 0.65 }),
+  planetary:     mk({ r: 243, g: 244, b: 248, glow: 0.4, bands: 0.22, horizon: 0.5, rungs: 5, spread: 1.1, round: 1, rungAlpha: 0.55, specks: 16, speed: 0.03, depth: 0.07 }),
+  stellar:       mk({ r: 246, g: 244, b: 240, glow: 0.5, bands: 0.14, rungs: 4, spread: 0.9, round: 0.8, rungAlpha: 0.6, specks: 34, speckSize: 1.0, speed: 0.025, depth: 0.08 }),
+  galactic:      mk({ r: 244, g: 243, b: 248, glow: 0.42, bands: 0.18, rungs: 11, spread: 1.05, round: 0.3, specks: 44, speed: 0.05, depth: 0.08 }),
+  intergalactic: mk({ r: 243, g: 245, b: 248, glow: 0.3, bands: 0.16, rungs: 12, spread: 1.3, round: 0, rungAlpha: 0.5, specks: 30, speckSize: 0.9, speed: 0.04, depth: 0.1 }),
+  universal:     mk({ r: 245, g: 245, b: 245, glow: 0.46, bands: 0.09, rungs: 2, spread: 0.6, round: 0.5, rungAlpha: 0.45, specks: 60, speckSize: 0.8, speed: 0.015, depth: 0.1, mirror: 0.3 })
 })
 
 export const RECIPE_IDS = Object.freeze(Object.keys(RECIPES))

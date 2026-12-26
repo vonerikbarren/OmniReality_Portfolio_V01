@@ -5,7 +5,7 @@ export default async function smoke (pg, errs) {
   const pre = []; const pcheck = (name, ok, detail = '') => pre.push({ name, ok: !!ok, detail: String(detail).slice(0, 220) })
   const look = await pg.evaluate(() => { const cs = getComputedStyle(document.getElementById('omni-boot')); return { bg: cs.getPropertyValue('--boot-bg').trim(), ink: cs.getPropertyValue('--boot-ink').trim(), overall: cs.getPropertyValue('--boot-overall').trim(), ver: document.getElementById('boot-version')?.textContent, gear: !!document.getElementById('omni-gear'), cap: document.getElementById('boot-caption')?.textContent || '' } })
   pcheck('opening screen: light by default (white, black ink, 68 percent)', look.bg === '#ffffff' && look.ink === '#000000' && look.overall === '0.68', JSON.stringify(look))
-  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V323' && look.gear, JSON.stringify(look))
+  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V327' && look.gear, JSON.stringify(look))
   pcheck('opening screen: a space is named', /space/i.test(look.cap), look.cap)
   await pg.click('#omni-gear'); await pg.selectOption('#og-bar', 'rainbow'); await pg.waitForTimeout(300)
   pcheck('gear: rainbow bar applies at once and is saved', await pg.evaluate(() => document.getElementById('boot-progress-bar').classList.contains('is-rainbow') && JSON.parse(localStorage.getItem('omni:gate-v1')).bar === 'rainbow'))
@@ -36,9 +36,15 @@ export default async function smoke (pg, errs) {
       // V313: after landing the camera pulls back 1000 and makes one lap around the origin (about 10 s), then hands over control
       { const cam0 = SERVICES.lineup?.context?.camera
         for (let i = 0; i < 200 && window.__omniGate?.tour !== 'done' && window.__omniGate?.tour !== 'off'; i++) await sl(250)
-        const p1 = cam0.position, st = window.__omniGate?.tourStats || { maxR: 0, turn: 0, ms: 0 }; check('the landing tour ran and finished', window.__omniGate?.tour === 'done', window.__omniGate?.tour)
-        check('the tour pulled back to 1000 from the origin', st.maxR > 990 && Math.abs(Math.hypot(p1.x, p1.z) - 1000) < 15, 'max ' + st.maxR.toFixed(0) + ' end ' + Math.hypot(p1.x, p1.z).toFixed(0))
-        check('and made one full lap around it', Math.abs(st.turn) > 6.0 && Math.abs(st.turn) < 6.6, 'turned ' + (st.turn * 180 / Math.PI).toFixed(0) + ' deg in ' + st.ms + ' ms')
+        const p1 = cam0.position, st = window.__omniGate?.tourStats || { maxR: 0, turn: 0, ms: 0 }
+        if (SERVICES.context?.get()?.id === 'lobby') {   // V325: the fall lands in the lobby: no tour, the camera stays at the door
+          check('the lobby landing skips the landing tour', window.__omniGate?.tour === 'off', window.__omniGate?.tour)
+          check('the camera is at the lobby door', Math.hypot(p1.x, p1.z + 20) < 1 && Math.abs(p1.y - 2.5) < 0.3, p1.x.toFixed(1) + ',' + p1.y.toFixed(1) + ',' + p1.z.toFixed(1))
+        } else {
+          check('the landing tour ran and finished', window.__omniGate?.tour === 'done', window.__omniGate?.tour)
+          check('the tour pulled back to 1000 from the origin', st.maxR > 990 && Math.abs(Math.hypot(p1.x, p1.z) - 1000) < 15, 'max ' + st.maxR.toFixed(0) + ' end ' + Math.hypot(p1.x, p1.z).toFixed(0))
+          check('and made one full lap around it', Math.abs(st.turn) > 6.0 && Math.abs(st.turn) < 6.6, 'turned ' + (st.turn * 180 / Math.PI).toFixed(0) + ' deg in ' + st.ms + ' ms')
+        }
         const ctl0 = SERVICES.orbit?.controls; check('control is handed over', !ctl0 || ctl0.enabled === true)
         // put the camera back at the landing point for the tests below
         if (ctl0) { ctl0.maxDistance = 80; ctl0.target.set(0, 0, 0) } cam0.position.set(0, 2.5, -20); cam0.up.set(0, 1, 0); cam0.lookAt(0, 2.5, -21); if (ctl0) ctl0.update(); await sl(300) }
@@ -1185,6 +1191,55 @@ export default async function smoke (pg, errs) {
         check('pad: no global pad event is sent by the bottom-left pad', !log.includes('GLOBAL'))
       }
       window.removeEventListener('omni:pad-state', onS); window.removeEventListener('omni:pads-global', onG) }
+    // V325: the ecosystem context and the lobby: the address is in the URL, the lobby is built from code and shows only in the lobby, commands move between places
+    { const X = SERVICES.context; check('context: the service is running', !!X && typeof X.go === 'function' && !!X.get())
+      const scn = SERVICES.lineup?.context?.scene; const lob = scn && scn.getObjectByName('OmniLobby')
+      check('context: the lobby group exists, built from merged meshes', !!lob && lob.children.length >= 8 && lob.children.length <= 40, String(lob && lob.children.length))
+      check('context: it starts in the lobby with the address in the URL', X?.get()?.id === 'lobby' && location.hash === '#/verse/home/omnicity/omnistarcorp/lobby' && lob?.visible === true, location.hash)
+      check('context: nothing in the lobby catches clicks', !!lob && lob.children.every(c => (typeof c.raycast === 'function' && c.raycast.length === 0) || /^lobby-target-/.test(c.name)))
+      const w1 = (await run('Omni Context where')).output ?? ''; check('context: Omni Context where names the lobby and the address', /Lobby/.test(w1) && /0mni:C0\/B1\/B1\/B1\/S1/.test(w1), w1)
+      const l1 = (await run('Omni Context list')).output ?? ''; check('context: Omni Context list shows the tree', /OmniVerse/.test(l1) && /Omnimus/.test(l1) && /not built yet/.test(l1), l1.slice(0, 120))
+      await ok('context: go to omnimus', 'Omni Context go to(omnimus)'); check('context: Omnimus hides the lobby and changes the URL', lob?.visible === false && /omnimus$/.test(location.hash), location.hash)
+      const bad = await run('Omni Context go to(verse)'); check('context: a place that is not built is refused', !!(bad.error || /not built/.test(bad.output ?? '')), JSON.stringify(bad).slice(0, 120))
+      const bad2 = await run('Omni Context go to(#/verse/../x)'); check('context: a hostile address is refused', !!(bad2.error || /not an Omni address|not a real route/.test(bad2.output ?? '')), JSON.stringify(bad2).slice(0, 120))
+      await ok('context: go to lobby', 'Omni Context go to(lobby)'); await wait(300)
+      const cam0 = SERVICES.lineup.context.camera; check('context: going to the lobby puts the camera at the door and shows the lobby', lob?.visible === true && Math.abs(cam0.position.x) < 0.01 && Math.abs(cam0.position.y - 2.5) < 0.01 && Math.abs(cam0.position.z + 20) < 0.01, cam0.position.toArray().map(v => v.toFixed(2)).join(','))
+      location.hash = '#/verse/home/omnicity/omnistarcorp/omnimus'; await wait(400); check('context: typing an address in the URL moves you there', X.get().id === 'omnimus' && lob?.visible === false, X.get().id)
+      location.hash = '#/nonsense'; await wait(300); check('context: a nonsense address changes nothing', X.get().id === 'omnimus', X.get().id)
+      await ok('context: back to the lobby', 'Omni Context go to(lobby)') }
+    // V327: OmniTooth, the pad's receiver: green / amber / blue / red with a shape each, Connect, the badge faces on the ID tab
+    { const T = SERVICES.tooth, cam = SERVICES.lineup.context.camera, pad = document.getElementById('omni-pad'); check('tooth: the service is running', !!T && typeof T.connect === 'function')
+      await ok('tooth: go to lobby', 'Omni Context go to(lobby)'); await ok('tooth: no badge', 'Omni Tooth badge level(none)'); T.scan(); await wait(200)
+      check('tooth: at the door the reception is in range and the pad edge is green with a ring', pad.dataset.tooth === 'green' && pad.querySelector('.pad-light').textContent === '\u25CB', pad.dataset.tooth)
+      const sc = (await run('Omni Tooth scan')).output ?? ''; check('tooth: Omni Tooth scan lists the reception as green', /Reception green/.test(sc), sc)
+      const cb = pad.querySelector('.pad-connect'); check('tooth: a Connect button appears for the green thing', !cb.hidden && /Reception/.test(cb.textContent), cb.textContent)
+      cam.position.set(0, 2.5, -33); T.setLocked('gate1'); await wait(200)
+      check('tooth: at the gates without a badge the edge goes amber with a diamond', T.get().list.find(x => x.id === 'gate1')?.state === 'amber' && pad.dataset.tooth === 'amber' && pad.querySelector('.pad-light').textContent === '\u25C7', pad.dataset.tooth)
+      check('tooth: locking the gate makes it the headline', T.get().head.id === 'gate1')
+      cb.click(); await wait(200); check('tooth: connecting to the gate without a badge is refused with the reason', /badge/.test(pad.querySelector('.pad-status').textContent) && T.get().list.find(x => x.id === 'gate1')?.state === 'red', pad.querySelector('.pad-status').textContent)
+      check('tooth: red has its own cross', pad.dataset.tooth === 'red' && pad.querySelector('.pad-light').textContent === '\u2715', pad.dataset.tooth)
+      await ok('tooth: guest badge', 'Omni Tooth badge level(guest)'); await wait(200); check('tooth: the gate turns green', T.get().list.find(x => x.id === 'gate1')?.state === 'green' && pad.dataset.tooth === 'green')
+      await ok('tooth: connect to the gate', 'Omni Tooth connect target(gate1)'); await wait(200); check('tooth: connected is blue and solid', pad.dataset.tooth === 'blue' && pad.querySelector('.pad-light').textContent === '\u25CF', pad.dataset.tooth)
+      pad.querySelector('[data-tab="id"]').click(); check('tooth: the ID tab shows the Guest badge with the Identity face lit', /Guest/.test(pad.querySelector('.pad-badge').textContent) && pad.querySelectorAll('.pad-faces li.is-lit').length === 1 && pad.querySelectorAll('.pad-faces li').length === 6)
+      pad.querySelector('[data-tab="go"]').click()
+      const bad = await run('Omni Tooth badge level(king)'); check('tooth: a made-up badge level is refused', !!(bad.error || /must be/.test(bad.output ?? '')), JSON.stringify(bad).slice(0, 100))
+      await ok('tooth: reset the badge', 'Omni Tooth badge level(none)'); T.setLocked(null); await ok('tooth: back to the lobby door', 'Omni Context go to(omnimus)'); await wait(200); check('tooth: outside the lobby the pad hides and the signal is gone', !pad.classList.contains('is-on') && T.get().head.state === 'far')
+      await ok('tooth: back to the lobby', 'Omni Context go to(lobby)'); await wait(300) }
+    // V326: lobby layout v2, Take Me There walking, the OmniPad shell, the target lock on the pale lobby
+    { const W = SERVICES.walk, L = SERVICES.lobby, T = SERVICES.targeting, cam = SERVICES.lineup.context.camera
+      check('walk: services are running', !!W && !!L && !!T && typeof T.lockOn === 'function')
+      await ok('walk: go to lobby', 'Omni Context go to(lobby)'); await wait(400)
+      check('walk: arriving in the lobby locks the receptionist', L.locked === 'receptionist', String(L.locked))
+      const pad = document.getElementById('omni-pad'); check('pad: the OmniPad shows in the lobby', !!pad && pad.classList.contains('is-on') && getComputedStyle(pad).display !== 'none')
+      check('pad: it has a Take me there button and four destinations', !!pad?.querySelector('.pad-go') && pad.querySelectorAll('.pad-list button[data-target]').length === 4)
+      const p0 = cam.position.clone(); const r1 = (await run('Omni Walk to target(reception)')).output ?? ''; check('walk: the command starts a walk', /Walking to receptionist/.test(r1), r1)
+      await wait(600); check('walk: Omni Walk where says walking', /Walking to receptionist/.test((await run('Omni Walk where')).output ?? ''))
+      for (let i = 0; i < 60 && SERVICES.walk.get().walking; i++) await wait(500); const w2 = SERVICES.walk.get(); check('walk: it arrives at the reception at eye height', !w2.walking && Math.abs(cam.position.y - 2.5) < 0.01 && cam.position.distanceTo(p0) > 5, JSON.stringify([cam.position.x, cam.position.y, cam.position.z]))
+      const gate = await run('Omni Walk to target(elevators)'); check('walk: the elevators behind the closed gates are refused without a badge', !!(gate.error || /badge/.test(gate.output ?? '')), JSON.stringify(gate).slice(0, 140))
+      await run('Omni Walk to target(feed)'); await wait(500); check('walk: stop works mid-walk', /Stopped/.test((await run('Omni Walk stop')).output ?? '') && !SERVICES.walk.get().walking)
+      const bad = await run('Omni Walk to target(moon)'); check('walk: an unknown target is refused', !!(bad.error || /there is no/.test(bad.output ?? '')), JSON.stringify(bad).slice(0, 120))
+      await ok('walk: back to omnimus', 'Omni Context go to(omnimus)'); await wait(300); check('pad: the OmniPad hides outside the lobby', !pad.classList.contains('is-on') && L.locked === null)
+      await ok('walk: back to the lobby', 'Omni Context go to(lobby)'); await wait(300) }
     // V321: the places tracker: arrivals are recorded when the camera settles, Back and Forward fly to them, arriving adds nothing, a new arrival drops the places ahead
     { const P = SERVICES.places; check('places: the service is running', !!P && ['back', 'forward', 'goto', 'list', 'clear', 'get'].every(k => typeof P[k] === 'function'))
       if (P) {

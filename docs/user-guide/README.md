@@ -1,6 +1,6 @@
 # OmniOS User Guide
 
-Applies to: V322 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
+Applies to: V327 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
 
 How to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.
 
@@ -186,4 +186,7 @@ Where older text and the code disagree, this guide follows the code.
 - Audio, video playback and file pickers.
 - Whether R/F move the camera twice.
 - Exact browser-clearing steps in different browsers.
+| 89 | [The lobby and the address](89_Lobby_and_the_Address.md) | The fall now lands you in the OmniStarCorp lobby, a room built entirely from code, and the web address always says where you are. |
+| 90 | [Walking and the OmniPad](90_Walking_and_the_OmniPad.md) | Take me there now walks you along the lobby floor to the receptionist, gates, elevators or feed wall, from a tap, the OmniPad or a command. |
+| 91 | [OmniTooth: the pad's receiver](91_OmniTooth_the_pads_receiver.md) | The OmniPad senses what you can connect to: green can connect, amber needs another badge, blue connected, red refused, each with its own shape, sound and vibration. |
 | 88 | [Places: Back and Forward](88_Places_Back_and_Forward.md) | The app remembers where you have stopped in the space, and the Back and Forward buttons fly you through those places, like a browser's history |

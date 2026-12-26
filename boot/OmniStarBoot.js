@@ -600,10 +600,10 @@
     BD.parallaxOffset(0.25, px, py, r.depth, bdOff)
     var by = H * r.horizon + bdOff.y * W, gap = H * r.gap, bx = bdOff.x * W
     var up = c.createLinearGradient(0, 0, 0, by - gap)
-    up.addColorStop(0, 'rgba(118,120,128,0)'); up.addColorStop(0.55, 'rgba(118,120,128,' + r.bands.toFixed(3) + ')'); up.addColorStop(1, 'rgba(118,120,128,0)')
+    up.addColorStop(0, 'rgba(100,104,118,0)'); up.addColorStop(0.55, 'rgba(100,104,118,' + r.bands.toFixed(3) + ')'); up.addColorStop(1, 'rgba(100,104,118,0)')
     c.fillStyle = up; c.fillRect(bx - 4, 0, W + 8, Math.max(0, by - gap))
     var dn = c.createLinearGradient(0, by + gap, 0, H), ma = r.bands * r.mirror
-    dn.addColorStop(0, 'rgba(118,120,128,0)'); dn.addColorStop(0.45, 'rgba(118,120,128,' + ma.toFixed(3) + ')'); dn.addColorStop(1, 'rgba(118,120,128,0)')
+    dn.addColorStop(0, 'rgba(100,104,118,0)'); dn.addColorStop(0.45, 'rgba(100,104,118,' + ma.toFixed(3) + ')'); dn.addColorStop(1, 'rgba(100,104,118,0)')
     c.fillStyle = dn; c.fillRect(bx - 4, by + gap, W + 8, Math.max(0, H - by - gap))
     // layers 0.4..1: rungs of light running toward the viewer; the lower copy is the faint reflection
     var n = Math.round(r.rungs), ang = 1 - r.round, rnd = r.round
@@ -620,12 +620,16 @@
         var a2 = al * (sg < 0 ? 1 : r.mirror), y0 = rhy + sg * (gap + dy * 0.9)
         if (a2 <= 0.004) continue
         if (ang > 0.01) {          // angular: a flat run and a slant toward the middle, mirrored left and right
+          c.strokeStyle = 'rgba(96,100,114,' + (a2 * ang * 0.32).toFixed(3) + ')'   // V324: a soft grey shadow under each white rung so it shows on a pale page
+          c.beginPath(); c.moveTo(rcx - half, y0 + 1); c.lineTo(rcx - half * 0.35, y0 + 1); c.lineTo(rcx, y0 + 1 + sg * dy * 0.1); c.lineTo(rcx + half * 0.35, y0 + 1); c.lineTo(rcx + half, y0 + 1); c.stroke()
           c.strokeStyle = 'rgba(255,255,255,' + (a2 * ang).toFixed(3) + ')'
           c.beginPath()
           c.moveTo(rcx - half, y0); c.lineTo(rcx - half * 0.35, y0); c.lineTo(rcx, y0 + sg * dy * 0.1)
           c.lineTo(rcx + half * 0.35, y0); c.lineTo(rcx + half, y0); c.stroke()
         }
         if (rnd > 0.01) {          // round: a ring seen edge-on, upper or lower arc
+          c.strokeStyle = 'rgba(96,100,114,' + (a2 * rnd * 0.32).toFixed(3) + ')'
+          c.beginPath(); c.ellipse(rcx, rhy + 1, Math.max(1, half * 0.6), Math.max(1, gap + dy * 0.9), 0, sg < 0 ? Math.PI : 0, sg < 0 ? 2 * Math.PI : Math.PI); c.stroke()
           c.strokeStyle = 'rgba(255,255,255,' + (a2 * rnd).toFixed(3) + ')'
           c.beginPath(); c.ellipse(rcx, rhy, Math.max(1, half * 0.6), Math.max(1, gap + dy * 0.9), 0, sg < 0 ? Math.PI : 0, sg < 0 ? 2 * Math.PI : Math.PI); c.stroke()
         }
@@ -637,7 +641,7 @@
       BD.speckSeed(i, bdSeed)
       BD.parallaxOffset(0.3 + 0.7 * bdSeed.z, px, py, r.depth, bdOff)
       var sx = ((bdSeed.x + Math.sin(tt * 0.05 + i) * 0.015 + bdOff.x + 1) % 1) * W, sy = (bdSeed.y + Math.cos(tt * 0.04 + i * 1.7) * 0.015) * H + bdOff.y * W
-      c.fillStyle = 'rgba(140,143,152,' + (0.10 + 0.16 * bdSeed.z).toFixed(3) + ')'
+      c.fillStyle = 'rgba(140,143,152,' + (0.2 + 0.24 * bdSeed.z).toFixed(3) + ')'
       c.beginPath(); c.arc(sx, sy, r.speckSize * (0.5 + 0.8 * bdSeed.z), 0, 6.2832); c.fill()
     }
     if (!bdShown) { bdShown = true; bdEl.style.opacity = '1' }
