@@ -718,9 +718,61 @@ export function registerOmniBuiltins () {
   // ── Walk (V326): Take Me There, walking, in the lobby ──
   const WALK_ALIAS = { reception: 'receptionist', gates: 'gate1', gate: 'gate1', elevators: 'elevator1', elevator: 'elevator1' }
   registerOmni('Walk', 'to', { keywordSummary: 'walk along the floor to a place in the lobby (Take Me There, walking)', arg: 'target', summary: 'Walk to a target: Omni Walk to target(reception)   (also gates, elevators, feed, gate0..gate2, elevator0..elevator2)', props: { target: 'what to walk to' },
-    run (call) { if (!SERVICES.lobby) throw new Error('the lobby is not running'); const raw = String(call.props.target ?? '').trim().toLowerCase(); const id = WALK_ALIAS[raw] || raw; const r = SERVICES.lobby.go(id); if (!r.ok) throw new Error(r.error || 'could not walk there'); return 'Walking to ' + id + ' (' + r.duration.toFixed(1) + ' s)' } })
+    run (call) { const F = SERVICES.floor, here = F && F.visible && F.id ? F : SERVICES.lobby; if (!here) throw new Error('the lobby is not running'); const raw = String(call.props.target ?? '').trim().toLowerCase(); const id = (F && F.visible && F.id ? raw : WALK_ALIAS[raw]) || raw; const r = here.go(id); if (!r.ok) throw new Error(r.error || 'could not walk there'); return 'Walking to ' + id + ' (' + r.duration.toFixed(1) + ' s)' } })
   registerOmni('Walk', 'stop', { summary: 'Stop where you are: Omni Walk stop', props: {}, run () { if (!SERVICES.walk) throw new Error('walking is not running'); return SERVICES.walk.stop('stopped by a command') ? 'Stopped' : 'You were not walking' } })
   registerOmni('Walk', 'where', { summary: 'Say whether you are walking and what is locked: Omni Walk where', props: {}, run () { if (!SERVICES.walk) throw new Error('walking is not running'); const w = SERVICES.walk.get(); return (w.walking ? 'Walking to ' + w.target + ' (' + Math.round(w.progress * 100) + '%)' : 'Standing') + '; locked: ' + (SERVICES.lobby && SERVICES.lobby.locked || 'nothing') } })
+  // ── Post (V329): the lobby's finish ──
+  registerOmni('Post', 'set', { keywordSummary: 'the lobby finish: fog, vignette, a gentle curve (off, low, on)', summary: 'Set it: Omni Post set mode(on|low|off). on = fog + finish, low = fog only, off = plain. Saved on this device.', arg: 'mode', props: { mode: 'on, low or off' },
+    run (call) { const P = SERVICES.post; if (!P) throw new Error('the finish is not running'); const m = String(call.props.mode ?? '').trim().toLowerCase(); if (!P.set(m)) throw new Error('mode must be on, low or off'); return 'Lobby finish: ' + m } })
+  registerOmni('Post', 'where', { summary: 'Say what the finish is doing: Omni Post where', props: {},
+    run () { const P = SERVICES.post; if (!P) throw new Error('the finish is not running'); const g = P.get(); return 'mode ' + g.mode + ', ' + g.state + ', fog ' + (g.fog ? 'on' : 'off') + (g.auto ? ', turned down automatically (slow frames)' : '') + (g.fps ? ', about ' + g.fps + ' fps' : '') } })
+  // ── Reception (V328): the receptionist, the Guest badge, the local profile, the head ──
+  registerOmni('Reception', 'talk', { keywordSummary: 'the receptionist: talk, see your badge, put a video on her head', summary: 'Start the conversation (walk up to her first, or just run it): Omni Reception talk', props: {},
+    run () { const R = SERVICES.reception; if (!R) throw new Error('the receptionist is not here'); const v = R.open(); return v.say || 'She is not talking' } })
+  registerOmni('Reception', 'say', { summary: 'Pick a choice in the conversation by number (1 is the first): Omni Reception say choice(1)   (name(...) fills the badge name when she asks)', arg: 'choice', props: { choice: 'the number of the choice', name: 'name for the badge, optional' },
+    run (call) { const R = SERVICES.reception; if (!R) throw new Error('the receptionist is not here'); const r = R.choose(Number(call.props.choice) - 1, String(call.props.name ?? '')); if (!r.ok) throw new Error(r.error); return r.view.closed ? 'Conversation over' : r.view.say } })
+  registerOmni('Reception', 'badge', { summary: 'Show your badge: Omni Reception badge', props: {},
+    run () { const R = SERVICES.reception; if (!R) throw new Error('the receptionist is not here'); const g = R.get(); return g.level ? 'Guest badge' + (g.name ? ' for ' + g.name : '') + ' (visits: ' + g.visits + ')' : 'No badge yet (visits: ' + g.visits + ')' } })
+  registerOmni('Reception', 'forget', { summary: 'Forget this visitor: badge and visit count: Omni Reception forget', props: {},
+    run () { const R = SERVICES.reception; if (!R) throw new Error('the receptionist is not here'); R.forgetAll(); return 'Forgotten' } })
+  registerOmni('Reception', 'face', { summary: 'Put a video on her head: Omni Reception face video(assets/face.mp4); go back to the drawn face: Omni Reception face video(off)', arg: 'video', props: { video: 'a file in assets/, a blob: or an https address, or off' },
+    run (call) { const L = SERVICES.lobby; if (!L) throw new Error('the lobby is not running'); const v = String(call.props.video ?? '').trim(); if (v === 'off' || v === '') { L.clearFaceVideo(); return 'Drawn face' } const r = L.setFaceVideo(v); if (!r.ok) throw new Error(r.error); return 'Video on her head' } })
+  // ── Notebook (V330): the Bomber's Notebook: notes, contacts, log ──
+  const NB = () => { const n = SERVICES.notebook; if (!n) throw new Error('the notebook is not running'); return n }
+  registerOmni('Notebook', 'note', { keywordSummary: 'the Bomber\'s Notebook: notes, contacts, what happened to you', summary: 'Write a note: Omni Notebook note text(buy milk)', arg: 'text', props: { text: 'what to write down' },
+    run (call) { const r = NB().addNote(String(call.props.text ?? '')); if (!r.ok) throw new Error(r.error); return 'Noted (' + NB().get().notes.length + ' notes)' } })
+  registerOmni('Notebook', 'contact', { summary: 'Add a contact: Omni Notebook contact name(Ada) kind(person|place|system) how(her line)', arg: 'name', props: { name: 'the contact name', kind: 'person, place or system (default person)', how: 'how to reach them, optional' },
+    run (call) { const r = NB().addContact(String(call.props.name ?? ''), String(call.props.kind ?? 'person').toLowerCase(), String(call.props.how ?? '')); if (!r.ok) throw new Error(r.error); return 'Added ' + r.id } })
+  registerOmni('Notebook', 'call', { summary: 'Ring a contact (the receptionist answers anywhere): Omni Notebook call target(receptionist)', arg: 'target', props: { target: 'the contact id' },
+    run (call) { const r = NB().call(String(call.props.target ?? '').trim().toLowerCase()); if (!r.ok) throw new Error(r.error); return r.say || 'Called' } })
+  registerOmni('Notebook', 'show', { summary: 'List notes, contacts and the last log lines: Omni Notebook show', props: {},
+    run () { const g = NB().get(); return g.notes.length + ' notes: ' + (g.notes.map(n => n.id + ' ' + n.text).join(' | ') || 'none') + '. Contacts: ' + g.contacts.map(c => c.id).join(', ') + '. Log: ' + (g.log.slice(-5).map(l => l.text).join('; ') || 'empty') } })
+  registerOmni('Notebook', 'remove', { summary: 'Remove a note by number, or a contact by id: Omni Notebook remove target(3)', arg: 'target', props: { target: 'a note number or a contact id' },
+    run (call) { const t = String(call.props.target ?? '').trim().toLowerCase(), n = NB(), r = /^\d+$/.test(t) ? n.removeNote(Number(t)) : n.removeContact(t); if (!r.ok) throw new Error(r.error); return 'Removed' } })
+  // ── Journey (V332): the way up: lift, workstation floor, CEO, Omnimus ──
+  const JN = () => { const j = SERVICES.journey; if (!j) throw new Error('the journey is not running'); return j }
+  registerOmni('Journey', 'where', { keywordSummary: 'the way up: lobby, lift, workstation floor, the CEO, Omnimus', summary: 'Say where you are on the way and what is done: Omni Journey where', props: {},
+    run () { const g = JN().get(); return 'Here: ' + (g.here || '?') + '. Done: ' + (g.steps.join(', ') || 'nothing yet') + (g.canSkip ? '. You can skip ahead to Omnimus' : '') } })
+  registerOmni('Journey', 'ride', { summary: 'Take the lift or a door (fades): Omni Journey ride to(workstation|ceo|omnimus|lobby)', arg: 'to', props: { to: 'workstation, ceo, omnimus or lobby' },
+    run (call) { const to = String(call.props.to ?? '').trim().toLowerCase(); if (!['workstation', 'ceo', 'omnimus', 'lobby'].includes(to)) throw new Error('to must be workstation, ceo, omnimus or lobby'); const g = SERVICES.context && SERVICES.context.gate ? SERVICES.context.gate(to) : true; if (g !== true && g !== undefined) throw new Error(String(g)); JN().ride(to); return 'Going to ' + to } })
+  registerOmni('Journey', 'skip', { summary: 'A Member who has met the CEO goes straight to Omnimus: Omni Journey skip', props: {},
+    run () { const j = JN(); if (!j.canSkip()) throw new Error(j.level() < 2 ? 'a Member badge is needed' : 'meet the CEO once first'); j.skip(); return 'Going to Omnimus' } })
+  registerOmni('Journey', 'reset', { summary: 'Forget which steps you have done: Omni Journey reset', props: {},
+    run () { JN().forgetAll(); return 'Steps cleared' } })
+  registerOmni('Ceo', 'face', { summary: 'Put a video or a picture on the CEO circle (go to his office first): Omni Ceo face video(assets/ceo.mp4)  or  Omni Ceo face image(assets/ceo.png); back to the drawn figure: Omni Ceo face video(off)', arg: 'video', props: { video: 'a video file in assets/, a blob: or https address, or off', image: 'an image file in assets/ or an https image address' },
+    run (call) { const F = SERVICES.floor; if (!F) throw new Error('the floors are not running'); const v = call.props.video != null ? String(call.props.video).trim() : null, im = call.props.image != null ? String(call.props.image).trim() : null
+      if (im) { const r = F.setFaceImage(im); if (!r.ok) throw new Error(r.error); return 'Picture on the CEO' }
+      if (v === 'off' || v === '') { F.clearFace(); return 'Drawn figure' } const r = F.setFaceVideo(v || ''); if (!r.ok) throw new Error(r.error); return 'Video on the CEO' } })
+  // ── Feed (V331): the lobby feed wall ──
+  const FD = () => { const f = SERVICES.feed; if (!f) throw new Error('the feed is not running'); return f }
+  registerOmni('Feed', 'show', { keywordSummary: 'the lobby feed: cards on the right wall and in the pad\'s Feed tab', summary: 'List the cards on the wall now: Omni Feed show', props: {},
+    run () { const g = FD().get(); return g.total + ' cards, wall at ' + (g.start + 1) + ': ' + g.window.filter(Boolean).map(c => c.id + ' ' + c.title).join(' | ') } })
+  registerOmni('Feed', 'scroll', { summary: 'Move the wall one card: Omni Feed scroll dir(down|up)', arg: 'dir', props: { dir: 'down or up' },
+    run (call) { const d = String(call.props.dir ?? 'down').toLowerCase(); if (d !== 'down' && d !== 'up') throw new Error('dir must be down or up'); const g = FD().scroll(d === 'up' ? -1 : 1); return 'Wall at card ' + (g.start + 1) + ' of ' + g.total } })
+  registerOmni('Feed', 'post', { summary: 'Add your own card (kept on this device): Omni Feed post title(Meet at the gates) body(Noon)', arg: 'title', props: { title: 'the card title', body: 'the card text, optional' },
+    run (call) { const r = FD().post(String(call.props.title ?? ''), String(call.props.body ?? '')); if (!r.ok) throw new Error(r.error); return 'Posted ' + r.id } })
+  registerOmni('Feed', 'remove', { summary: 'Remove one of your own cards: Omni Feed remove target(u1)', arg: 'target', props: { target: 'the card id' },
+    run (call) { const r = FD().remove(String(call.props.target ?? '').trim()); if (!r.ok) throw new Error(r.error); return 'Removed' } })
   // ── Tooth (V327): the pad's receiver ──
   registerOmni('Tooth', 'scan', { keywordSummary: 'what the OmniPad can sense around you: green can connect, amber needs another badge, blue connected, red refused', summary: 'List what is in range: Omni Tooth scan', props: {},
     run () { const T = SERVICES.tooth; if (!T) throw new Error('OmniTooth is not running'); T.scan(); const g = T.get(); return g.list.length ? 'Badge level ' + g.level + '. ' + g.list.map(x => x.label + ' ' + x.state + ' (' + x.dist.toFixed(0) + ')').join('; ') : 'Nothing in range (or you are not in the lobby)' } })

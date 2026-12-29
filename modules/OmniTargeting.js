@@ -69,7 +69,7 @@ export default class OmniTargeting {
     // V326: on a PALE background (the lobby) light-on-light vanishes: the markers were additive white-ish light, and adding light to white changes nothing.
     // Light mode draws them dark with normal blending, no halo and dark bolts. Automatic from the context (the lobby is pale); also setLightBackground(bool).
     this._light = false
-    this._onContext = (e) => { const d = e && e.detail; if (d) this.setLightBackground(d.id === 'lobby') }
+    this._onContext = (e) => { const d = e && e.detail; if (d) this.setLightBackground(d.id === 'lobby' || d.id === 'workstation' || d.id === 'ceo') }
     try { window.addEventListener('omni:context-changed', this._onContext); this._light = SERVICES.context?.initialId?.() === 'lobby' } catch (_) { /* no window: tests */ }
     this._activeSlot = null
     this._texture = null

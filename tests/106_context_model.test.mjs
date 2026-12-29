@@ -78,9 +78,9 @@ test('addressOf gives real OmniAddress text', () => {
 })
 
 test('describe lists every place with depth, built flag and hash', () => {
-  const d = C.describe(reg); assert.equal(d.length, 6)
-  assert.deepEqual(d.map(x => x.depth), [0, 1, 2, 3, 4, 4])
-  assert.equal(d.filter(x => x.built).length, 2)
+  const d = C.describe(reg); assert.equal(d.length, 8)
+  assert.deepEqual(d.map(x => x.depth), [0, 1, 2, 3, 4, 4, 4, 4])
+  assert.equal(d.filter(x => x.built).length, 4)
   assert.deepEqual(C.describe(null), [])
 })
 
@@ -94,7 +94,7 @@ test('lobby layout: unique ids, known shapes and materials, finite numbers, insi
 
 test('lobby layout is deterministic and has the pieces the design names', () => {
   assert.deepEqual(L.buildLayout(), parts)
-  for (const id of ['floor', 'backWall', 'sign', 'desk', 'deskTop', 'receptionist', 'elevatorDoor0', 'elevatorDoor1', 'elevatorDoor2']) assert.ok(parts.find(p => p.id === id), id)
+  for (const id of ['floor', 'backWall', 'sign', 'desk', 'deskTop', 'elevatorDoor0', 'elevatorDoor1', 'elevatorDoor2']) assert.ok(parts.find(p => p.id === id), id)
   assert.equal(parts.filter(p => p.id.startsWith('column') && !p.id.startsWith('columnFoot') && !p.id.startsWith('columnTop')).length, 8)
 })
 

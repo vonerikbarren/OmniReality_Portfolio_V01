@@ -3995,3 +3995,41 @@ The default Reality video wallpaper is now a clock for a cue track: show / hide 
 - `ui/OmniPad.js`: edge colour + light shape + pulse (off with Reduce motion), Connect button, Go and ID tabs (badge level, six faces).
 - Commands `Omni Tooth scan | connect target() | badge level() | sound on()`. Guide page 91. Tests `tests/108_tooth.test.mjs` (7) and a smoke block.
 - Merge note: an OmniJackIn port is one more emitter kind (the port is the connector, OmniTooth is discovery). Not done: the real badge (V328), gates acting on the level (V329).
+
+## V328 - the receptionist, the Guest badge, the local profile; the pad slides up (2026-12-26)
+- `ui/OmniPad.js` rewritten as a chat-box: bottom right above the right-hand pad, one bar when closed (signal light + words), body slides up with Go / Talk / ID tabs, opens itself when needed, retracts after 12 s quiet and while walking, no sliding with Reduce motion. ID tab: badge cube (CSS 3D, six faces), face list, Export / Import / Forget me.
+- `utils/OmniProfileModel.js` (profile, name cleaning, import capped at Guest), `utils/OmniDialogueModel.js` (the scripted tree, `checkTree`), `utils/OmniFaceModel.js` (blink/mouth frames, safe video addresses): all pure.
+- `systems/OmniProfileStore.js` (one interface: local / memory; a server store later), `systems/OmniReceptionist.js` (SERVICES.reception: conversation, issue badge, forget, export/import, starts on arrival or OmniTooth connect, sets the OmniTooth level).
+- `modules/OmniLobby.js`: the head is a circle mesh facing the camera (drawn face, speaking animation, `setFaceVideo` / `clearFaceVideo`); the rings start on the gates for a visitor with a badge. The head sphere part is gone from the layout.
+- main.js: the Guest badge opens the gates for walking. Commands `Omni Reception talk | say | badge | forget | face video()`. Guide page 92. Tests `tests/109_receptionist.test.mjs` (9) and a smoke block.
+- Not done: gate reader and collision, elevators by badge (V329); the glyph form moves to reception (V329); an in-world badge cube; her real face video.
+
+## V329 - walls and gates, the Member key ring, the lobby finish, client sites (2026-12-28)
+- Receptionist: cylinder and head sphere removed; one large circle (`FIGURE`, radius 1.65) behind the desk, drawn full-length stand-in, still `setFaceVideo` for a full-body picture or video.
+- `utils/OmniLobbyModel.js`: `constrain(prev, next, {gatesOpen})` (room bounds, columns, the gate line: closed = stop, open = the three lanes only, fly over above 3.8), `GATE`, `COLUMN_XZ`, `insideRoom`. `modules/OmniLobby.js` applies it each frame (the orbit pivot moves with you), gate beams are separate objects (amber + translucent barrier closed, green open), tooth/walk refusals put the target back on the receptionist.
+- Member badge: `issueMember`, dialogue nodes `member` (offers the key ring), `upgraded`, `backMember`, actions `ring` and `walk:elevators`; `OmniReceptionist.openRing()` opens `ui/OmniGateForm.js` (`floating` option, `ogf-float` class) and an accepted entry makes a Member badge (showcase, not security). ID tab: Member key ring button; connecting to an elevator says the ride comes next build.
+- Opening is Enter only when the lobby is the landing (`shouldUseGate` false unless `?form=on` or `omni:gate-form`=on). `tests/browser/run.mjs` now opens `?form=on` so the old form stays covered (override with `OMNI_QUERY`).
+- Post-processing: `utils/OmniPostModel.js`, `systems/OmniPost.js` (SERVICES.post; off/low/on; fog; composer with 4x MSAA target, vignette + S-curve + saturation + dither shader, OutputPass; tone mapping paused while it renders; auto step-down under 28 fps; off under automation; never in XR), `BaseScene._render` calls `postRender()` first. Commands `Omni Post set mode() | where`.
+- Fix: `systems/OmniInspector.js` ignores node-created events while `#omni-boot` exists (the Inspector no longer opened over the lobby for the master clock).
+- Client sites: `utils/OmniSiteModel.js`, `tools/make-site.mjs` (vendor/ copy of three + used addons, gsap, d3, jszip; rewritten index.html; `window.__OMNI_SITE`; `_headers`, `site.json`, `DEPLOY.txt`), guest-only: `OmniContext.guestOnly` refuses Omnimus, builder chrome hidden, elevators silent. Guide pages 93 and 94. Tests `tests/110_gates_post_site.test.mjs` (7) and a smoke block.
+- Known: howler and pdf.js still load lazily from a CDN; guest-only hides the builder, it does not remove its code; the drawn figure is a stand-in.
+
+## V330 - the Bomber's Notebook and Contacts (2026-12-29)
+- `utils/OmniNotebookModel.js` (pure: notes, contacts, log, limits 40/24/60, normalize, import/export, `stamp`), `systems/OmniNotebook.js` (SERVICES.notebook; log fills from `omni:badge-changed`, `omni:walk-done`, `omni:tooth-connected`; `call(id)`; wiped by `omni:forgotten`), store key `omni:notebook-v1` (`localStore(storage, key)`).
+- `ui/OmniPad.js`: tabs Notes and People (pad 288px wide), built with textContent only.
+- `Omni Notebook note|contact|call|show|remove`; `OmniReceptionist.forgetAll` emits `omni:forgotten`.
+- Known: no notebook file export in the UI yet (model has it); other contacts have no live line.
+
+## V331 - the feed wall, the Feed tab and the fountain (2026-12-29)
+- `utils/OmniFeedModel.js`, `systems/OmniFeed.js` (SERVICES.feed, key `omni:feed-v1`), design in `docs/dev/OMNIFEED_DESIGN.md`.
+- Lobby: five canvas-card panels on the feed wall (`_addFeedWall`, `_paintFeed`); fountain (basin parts in `OmniLobbyModel`, `FOUNTAIN`, `constrain` blocks below 3.4, water disc + 180 drops, rests in post mode low).
+- Pad: Feed tab (tabs now a 3 x 2 grid), connect-to-feed opens it, pin to notebook, post and delete your own cards. `Omni Feed show|scroll|post|remove`. Forget me wipes your cards.
+- Known: no tap-on-panel, no export button for cards, local list only.
+
+## V332 - the way up: workstation floor, CEO's office, Omnimus (2026-12-29)
+- Contexts `workstation` and `ceo` (kind room, after Omnimus so its address is unchanged); `OmniContext.gate` refuses floors without a Member badge; hash links to a floor land in the lobby.
+- `utils/OmniFloorsModel.js` (floor specs, route maps, desk/wall collision `constrainFloor`, emitters, `nextTarget`), `utils/OmniCeoModel.js` (the CEO's tree; words are a draft for the owner), `modules/OmniUpperFloor.js` (draws one floor at a time, CEO circle with `setFaceImage`/`setFaceVideo`; NOT `OmniFloor.js`, which is the old ground grid), `systems/OmniFade.js`, `systems/OmniCeo.js`, `systems/OmniJourney.js` (steps in `omni:journey-v1`, ride = fade + `context.go`, skip for returning Members).
+- `OmniWalk.setPlace/resetPlace`, `OmniTooth.setEmitters/resetEmitters`; pad destinations rebuild per place, Skip button, CEO routed through the Talk tab (`view.speaker`).
+- `Omni Journey where|ride|skip|reset`, `Omni Ceo face`.
+- Fix: the client-site import map used bare vendor/ paths (browsers refuse them: the site never booted); now ./vendor/, found by running a generated site in a browser with the CDN blocked.
+- Known: the long guided tour is not built; the workstation is a demo room (no real systems yet); the CEO words and figure are stand-ins; Omnimus has no door back to the floors.

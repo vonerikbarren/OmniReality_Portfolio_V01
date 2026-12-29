@@ -1,55 +1,91 @@
 /**
- * ui/OmniPad.js (V326) - the OmniPad shell. Shown only in the lobby.
+ * ui/OmniPad.js (V328, V330) - the OmniPad, shown only in the lobby. Built like a chat box.
  *
- * A small panel on the right edge (the middle of the right side is free of hands and ribbon). Collapsed it is ONE button: "Take me there: <what is
- * locked>". Open it to pick a destination (Reception, Gates, Elevators, Feed) and see what is happening. The ID, Profiler, Contacts and Feed tabs
- * arrive in later builds; this is the first tab, "Go".
+ * It sits at the bottom right, above the right-hand pad. Closed it is ONE bar: the signal light and what it hears ("Can connect: Reception"). Open,
+ * the body slides up from that bar with three tabs:
+ *   Go     Take me there, the destinations, Stop
+ *   Talk   the receptionist's conversation: her line, your choices, a name box when she asks
+ *   ID     your badge as a cube (six faces), the Member key ring, the profile file buttons (Export, Import, Forget me)
+ *   Notes  (V330) the Bomber's Notebook: write notes, read the log of what happened to you
+ *   Feed   (V331) the cards on the lobby wall: scroll them, read one, pin it to your notebook, post your own
+ *   People (V330) contacts: ring the receptionist from anywhere, add a person, place or system
+ * It opens by itself when something needs you (she starts talking, something is refused) and slides back down after a few quiet seconds, and
+ * while you walk, so the view stays clear. Tapping the bar opens or closes it. Reduce motion: no sliding, no pulse.
  *
- * Reads: omni:lobby-target, omni:walk-start, omni:walk-done, omni:walk-refused, omni:context-changed. Acts through SERVICES.lobby and SERVICES.walk.
- * Built with createElement and textContent only (nothing typed by anyone is ever turned into markup).
+ * Reads: omni:lobby-target, omni:walk-*, omni:tooth-*, omni:talk, omni:badge-changed, omni:context-changed. Acts through SERVICES.lobby,
+ * SERVICES.walk, SERVICES.tooth, SERVICES.reception. Built with createElement and textContent only (what a visitor types never becomes markup).
  */
 import { SERVICES } from '../utils/OmniExtraKinds.js'
 import { PAD_DESTINATIONS, targetById } from '../utils/OmniLobbyModel.js'
-import { lookOf, TYPES, whyNot } from '../utils/OmniToothModel.js'
+import { lookOf, TYPES } from '../utils/OmniToothModel.js'
+import { NAME_MAX } from '../utils/OmniProfileModel.js'
+import { isPlace, FLOORS } from '../utils/OmniFloorsModel.js'
+import { LIMITS as FD_LIMITS, KIND_LOOK } from '../utils/OmniFeedModel.js'
+import { LIMITS as NB_LIMITS, KINDS as NB_KINDS, stamp } from '../utils/OmniNotebookModel.js'
 
 const GLYPH = { dot: '\u00B7', ring: '\u25CB', diamond: '\u25C7', solid: '\u25CF', cross: '\u2715' }
-const FACES = { identity: 'Identity', information: 'Information', space: 'Space', time: 'Time', power: 'Power', expression: 'Expression' }
+const FACES = { identity: 'ID', information: 'INFO', space: 'SPACE', time: 'TIME', power: 'POWER', expression: 'EXPR' }
+export const QUIET_MS = 12000
 
 const CSS = `
-#omni-pad { position: fixed; right: 8px; top: 38%; z-index: 40; display: none; flex-direction: column; align-items: stretch; gap: 6px; width: 212px; font: 13px "Courier New", monospace; color: #1d2230; }
-#omni-pad.is-on { display: flex; }
-#omni-pad { --tooth: #9aa1b0; --beat: 0s; }
-#omni-pad .pad-card { background: rgba(247, 248, 250, 0.92); border: 2px solid var(--tooth); transition: border-color 0.3s; border-radius: 12px; padding: 8px; box-shadow: 0 2px 12px rgba(30, 35, 50, 0.18); backdrop-filter: blur(6px); }
-#omni-pad .pad-head { display: flex; align-items: center; justify-content: space-between; letter-spacing: 0.12em; font-size: 11px; color: #5b6272; margin-bottom: 6px; }
+#omni-pad { --tooth: #9aa1b0; --beat: 1s; position: fixed; right: 8px; bottom: 150px; z-index: 40; display: none; width: min(288px, calc(100vw - 16px)); font: 13px "Courier New", monospace; color: #1d2230; }
+#omni-pad.is-on { display: block; }
+#omni-pad .pad-card { background: rgba(247, 248, 250, 0.95); border: 2px solid var(--tooth); border-radius: 14px; box-shadow: 0 2px 14px rgba(30, 35, 50, 0.2); overflow: hidden; transition: border-color 0.3s; }
 #omni-pad button { font: inherit; color: inherit; background: #fff; border: 1px solid #aab0bd; border-radius: 10px; min-height: 44px; padding: 6px 10px; cursor: pointer; text-align: left; }
 #omni-pad button:hover, #omni-pad button:focus-visible { border-color: #1d2230; outline: none; }
-#omni-pad .pad-go { width: 100%; font-weight: 700; background: #1d2230; color: #f7f8fa; border-color: #1d2230; }
-#omni-pad .pad-go small { display: block; font-weight: 400; opacity: 0.8; font-size: 11px; }
-#omni-pad .pad-toggle { min-height: 28px; padding: 0 8px; border-radius: 8px; text-align: center; }
-#omni-pad .pad-list { display: none; flex-direction: column; gap: 6px; margin-top: 8px; }
-#omni-pad.is-open .pad-list { display: flex; }
-#omni-pad .pad-status { min-height: 1.3em; font-size: 12px; color: #3a4153; }
-#omni-pad .pad-sig { display: flex; align-items: center; gap: 8px; padding: 4px 2px 8px; font-size: 12px; }
-#omni-pad .pad-light { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; color: var(--tooth); border-radius: 50%; box-shadow: 0 0 0 2px var(--tooth); }
+#omni-pad .pad-bar { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: 0; background: transparent; min-height: 46px; }
+#omni-pad .pad-light { flex: none; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; color: var(--tooth); border-radius: 50%; box-shadow: 0 0 0 2px var(--tooth); }
 #omni-pad.is-beating .pad-light { animation: pad-beat var(--beat) ease-in-out infinite; }
 @keyframes pad-beat { 0%, 100% { box-shadow: 0 0 0 2px var(--tooth); } 50% { box-shadow: 0 0 0 6px var(--tooth); } }
-@media (prefers-reduced-motion: reduce) { #omni-pad.is-beating .pad-light { animation: none; } #omni-pad .pad-card { transition: none; } }
-#omni-pad .pad-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
-#omni-pad .pad-tabs button { min-height: 32px; flex: 1; text-align: center; padding: 2px 6px; }
+#omni-pad .pad-word { flex: 1; font-size: 12px; }
+#omni-pad .pad-title { font-size: 10px; letter-spacing: 0.12em; color: #5b6272; }
+#omni-pad .pad-chev { transition: transform 0.25s; }
+#omni-pad.is-open .pad-chev { transform: rotate(180deg); }
+#omni-pad .pad-body { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.28s ease, opacity 0.2s; padding: 0 8px; }
+#omni-pad.is-open .pad-body { max-height: 70vh; opacity: 1; padding: 0 8px 8px; overflow-y: auto; }
+#omni-pad .pad-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
+#omni-pad .pad-tabs button { min-height: 34px; flex: 1; text-align: center; padding: 2px 4px; font-size: 12px; }
 #omni-pad .pad-tabs button[aria-selected="true"] { background: #1d2230; color: #f7f8fa; }
-#omni-pad .pad-connect { width: 100%; margin-top: 6px; }
 #omni-pad .pad-pane { display: none; }
-#omni-pad .pad-pane.is-here { display: block; }
-#omni-pad .pad-faces { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-#omni-pad .pad-faces li { border: 1px solid #aab0bd; border-radius: 8px; padding: 4px 6px; font-size: 11px; opacity: 0.55; }
-#omni-pad .pad-faces li.is-lit { opacity: 1; border-color: #b8860b; background: #fff7dc; font-weight: 700; }
-#omni-pad .pad-note { font-size: 11px; color: #5b6272; margin-top: 6px; }
+#omni-pad .pad-pane.is-here { display: flex; flex-direction: column; gap: 6px; }
+#omni-pad .pad-go { width: 100%; font-weight: 700; background: #1d2230; color: #f7f8fa; border-color: #1d2230; }
+#omni-pad .pad-go small { display: block; font-weight: 400; opacity: 0.8; font-size: 11px; }
+#omni-pad .pad-list { display: flex; flex-direction: column; gap: 6px; }
+#omni-pad .pad-status { min-height: 1.3em; font-size: 12px; color: #3a4153; }
 #omni-pad .pad-stop { display: none; }
 #omni-pad.is-walking .pad-stop { display: block; }
+#omni-pad .pad-connect { width: 100%; margin-top: 6px; }
+#omni-pad .pad-say { background: #eef0f4; border-radius: 10px; padding: 8px; line-height: 1.35; font-size: 12px; }
+#omni-pad .pad-name { font: inherit; padding: 8px; border: 1px solid #aab0bd; border-radius: 10px; min-height: 40px; }
+#omni-pad .pad-badge { font-weight: 700; }
+#omni-pad .pad-scene { width: 64px; height: 64px; margin: 6px auto 10px; perspective: 260px; }
+#omni-pad .pad-cube { position: relative; width: 64px; height: 64px; transform-style: preserve-3d; transform: rotateX(-24deg) rotateY(-32deg); animation: pad-spin 14s linear infinite; }
+@keyframes pad-spin { to { transform: rotateX(-24deg) rotateY(328deg); } }
+#omni-pad .pad-cube i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 10px "Courier New", monospace; font-style: normal; background: #e6e8ee; color: #7a8190; border: 1px solid #aab0bd; }
+#omni-pad .pad-cube i.is-lit { background: #fff0b8; color: #5a4300; border-color: #b8860b; }
+#omni-pad .pad-cube i:nth-child(1) { transform: translateZ(32px); } #omni-pad .pad-cube i:nth-child(2) { transform: rotateY(90deg) translateZ(32px); }
+#omni-pad .pad-cube i:nth-child(3) { transform: rotateY(180deg) translateZ(32px); } #omni-pad .pad-cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(32px); }
+#omni-pad .pad-cube i:nth-child(5) { transform: rotateX(90deg) translateZ(32px); } #omni-pad .pad-cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(32px); }
+#omni-pad .pad-faces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+#omni-pad .pad-faces li { border: 1px solid #aab0bd; border-radius: 8px; padding: 4px 6px; font-size: 11px; opacity: 0.55; }
+#omni-pad .pad-faces li.is-lit { opacity: 1; border-color: #b8860b; background: #fff7dc; font-weight: 700; }
+#omni-pad .pad-note { font-size: 11px; color: #5b6272; }
+#omni-pad .pad-row { display: flex; gap: 4px; flex-wrap: wrap; }
+#omni-pad .pad-row button { min-height: 36px; flex: 1; text-align: center; font-size: 11px; padding: 2px 6px; }
+#omni-pad .pad-item { display: flex; align-items: center; gap: 6px; border: 1px solid #d3d7e0; border-radius: 10px; padding: 4px 6px; background: #fff; font-size: 12px; }
+#omni-pad .pad-item span { flex: 1; overflow-wrap: anywhere; }
+#omni-pad .pad-item button { min-height: 36px; min-width: 40px; flex: none; text-align: center; padding: 2px 8px; font-size: 11px; }
+#omni-pad .pad-log { list-style: none; margin: 0; padding: 0; font-size: 11px; color: #3a4153; display: flex; flex-direction: column; gap: 2px; }
+#omni-pad .pad-log time { color: #7a8190; margin-right: 6px; }
+#omni-pad .pad-kind { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; margin-right: 4px; }
+#omni-pad .pad-item.is-picked { border-color: #b8860b; background: #fff7dc; }
+#omni-pad .pad-h { font-size: 10px; letter-spacing: 0.1em; color: #5b6272; margin-top: 4px; }
+#omni-pad .pad-field { font: inherit; padding: 8px; border: 1px solid #aab0bd; border-radius: 10px; min-height: 40px; width: 100%; box-sizing: border-box; background: #fff; }
+@media (prefers-reduced-motion: reduce) { #omni-pad.is-beating .pad-light, #omni-pad .pad-cube { animation: none; } #omni-pad .pad-body, #omni-pad .pad-card, #omni-pad .pad-chev { transition: none; } }
 `
 
 export default class OmniPad {
-  constructor (win = window) { this.win = win; this.doc = win.document; this.root = null; this.locked = null; this.walking = false; this._h = [] }
+  constructor (win = window) { this.win = win; this.doc = win.document; this.root = null; this.locked = null; this.walking = false; this._h = []; this._timer = null; this.tab = 'go' }
 
   mount (parent = this.doc.body) {
     if (this.root) return this.root
@@ -57,81 +93,249 @@ export default class OmniPad {
     const style = el('style'); style.textContent = CSS; d.head.appendChild(style); this.style = style
     const root = el('div'); root.id = 'omni-pad'; root.setAttribute('role', 'region'); root.setAttribute('aria-label', 'OmniPad')
     const card = el('div', 'pad-card')
-    const head = el('div', 'pad-head'); head.appendChild(el('span', '', 'OMNIPAD \u00B7 GO'))
-    this.toggle = el('button', 'pad-toggle', '\u25BE'); this.toggle.type = 'button'; this.toggle.setAttribute('aria-label', 'Show or hide the destinations'); this.toggle.setAttribute('aria-expanded', 'false')
-    head.appendChild(this.toggle)
-    this.go = el('button', 'pad-go'); this.go.type = 'button'
-    this.goLabel = el('span', '', 'Take me there'); this.goSub = el('small', '', 'Reception')
-    this.go.append(this.goLabel, this.goSub)
-    this.list = el('div', 'pad-list')
-    for (const [id, label] of PAD_DESTINATIONS) {
-      const b = el('button', '', label); b.type = 'button'; b.dataset.target = id
-      b.addEventListener('click', () => this._goTo(id)); this.list.appendChild(b)
-    }
-    this.stop = el('button', 'pad-stop', 'Stop'); this.stop.type = 'button'
-    this.status = el('div', 'pad-status', ''); this.status.setAttribute('aria-live', 'polite')
-    this.list.append(this.stop)
-    this.sig = el('div', 'pad-sig'); this.light = el('span', 'pad-light', GLYPH.dot); this.light.setAttribute('aria-hidden', 'true'); this.sigWord = el('span', '', 'No signal')
-    this.sig.append(this.light, this.sigWord); this.sig.setAttribute('role', 'status'); this.sig.setAttribute('aria-live', 'polite')
-    this.connect = el('button', 'pad-connect', 'Connect'); this.connect.type = 'button'; this.connect.hidden = true
-    const tabs = el('div', 'pad-tabs'); tabs.setAttribute('role', 'tablist')
-    this.tabBtns = {}; this.panes = {}
-    for (const [id, label] of [['go', 'Go'], ['id', 'ID']]) { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = id; b.addEventListener('click', () => this.showTab(id)); tabs.appendChild(b); this.tabBtns[id] = b }
-    const goPane = el('div', 'pad-pane'); goPane.append(this.go, this.list, this.status); this.panes.go = goPane
-    const idPane = el('div', 'pad-pane'); this.badgeLine = el('div', 'pad-status pad-badge', 'Badge: none'); this.faces = el('ul', 'pad-faces')
-    this.faceEls = {}; for (const t of TYPES) { const li = el('li', '', FACES[t]); this.faces.appendChild(li); this.faceEls[t] = li }
-    this.idNote = el('div', 'pad-note', 'Ask the receptionist for a Guest badge. Each face lights as you gain that power.')
-    idPane.append(this.badgeLine, this.faces, this.idNote); this.panes.id = idPane
-    card.append(head, this.sig, tabs, goPane, idPane, this.connect)
-    root.appendChild(card); parent.appendChild(root); this.root = root
 
-    this.toggle.addEventListener('click', () => { const on = !root.classList.contains('is-open'); root.classList.toggle('is-open', on); this.toggle.setAttribute('aria-expanded', String(on)); this.toggle.textContent = on ? '\u25B4' : '\u25BE' })
+    // the bar: always visible
+    this.bar = el('button', 'pad-bar'); this.bar.type = 'button'; this.bar.setAttribute('aria-expanded', 'false'); this.bar.setAttribute('aria-controls', 'omni-pad-body')
+    this.light = el('span', 'pad-light', GLYPH.dot); this.light.setAttribute('aria-hidden', 'true')
+    this.sigWord = el('span', 'pad-word', 'No signal'); this.sigWord.setAttribute('role', 'status'); this.sigWord.setAttribute('aria-live', 'polite')
+    this.bar.append(this.light, this.sigWord, el('span', 'pad-title', 'PAD'), el('span', 'pad-chev', '\u25B4'))
+
+    // the body: slides up
+    const body = el('div', 'pad-body'); body.id = 'omni-pad-body'; this.body = body
+    const tabs = el('div', 'pad-tabs'); tabs.setAttribute('role', 'tablist'); this.tabBtns = {}; this.panes = {}
+    for (const [id, label] of [['go', 'Go'], ['talk', 'Talk'], ['id', 'ID'], ['notes', 'Notes'], ['people', 'People'], ['feed', 'Feed']]) { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = id; b.addEventListener('click', () => this.showTab(id)); tabs.appendChild(b); this.tabBtns[id] = b; this.panes[id] = el('div', 'pad-pane') }
+
+    // Go
+    this.go = el('button', 'pad-go'); this.go.type = 'button'
+    this.goLabel = el('span', '', 'Take me there'); this.goSub = el('small', '', 'Reception'); this.go.append(this.goLabel, this.goSub)
+    this.list = el('div', 'pad-list')
+    this.dests = el('div', 'pad-list'); this.stop = el('button', 'pad-stop', 'Stop'); this.stop.type = 'button'; this.list.append(this.dests, this.stop)
+    this.skip = el('button', 'pad-skip', 'Skip ahead to Omnimus'); this.skip.type = 'button'; this.skip.hidden = true   // V332: a returning Member who has met the CEO
+    this.setDestinations(PAD_DESTINATIONS)
+    this.status = el('div', 'pad-status', '')
+    this.panes.go.append(this.go, this.list, this.skip, this.status)
+
+    // Talk
+    this.say = el('div', 'pad-say', 'Walk up to the receptionist, or press Talk below.'); this.say.setAttribute('aria-live', 'polite')
+    this.nameBox = el('input', 'pad-name'); this.nameBox.type = 'text'; this.nameBox.maxLength = NAME_MAX; this.nameBox.placeholder = 'Name on the badge (optional)'; this.nameBox.setAttribute('aria-label', 'Name on the badge, optional'); this.nameBox.autocomplete = 'off'; this.nameBox.hidden = true
+    this.choices = el('div', 'pad-list')
+    this.talkStart = el('button', 'pad-talk-start', 'Talk to the receptionist'); this.talkStart.type = 'button'
+    this.panes.talk.append(this.say, this.nameBox, this.choices, this.talkStart)
+
+    // ID
+    this.badgeLine = el('div', 'pad-status pad-badge', 'Badge: none')
+    const scene = el('div', 'pad-scene'); this.cube = el('div', 'pad-cube'); this.cubeFaces = {}
+    for (const t of TYPES) { const f = el('i', '', FACES[t]); this.cube.appendChild(f); this.cubeFaces[t] = f }
+    scene.appendChild(this.cube); scene.setAttribute('aria-hidden', 'true')
+    this.faces = el('ul', 'pad-faces'); this.faceEls = {}
+    for (const t of TYPES) { const li = el('li', '', t[0].toUpperCase() + t.slice(1)); this.faces.appendChild(li); this.faceEls[t] = li }
+    this.idNote = el('div', 'pad-note', '')
+    const row = el('div', 'pad-row')
+    this.exportBtn = el('button', 'pad-export', 'Export'); this.importBtn = el('button', 'pad-import', 'Import'); this.forgetBtn = el('button', 'pad-forget', 'Forget me')
+    for (const b of [this.exportBtn, this.importBtn, this.forgetBtn]) { b.type = 'button'; row.appendChild(b) }
+    this.file = el('input'); this.file.type = 'file'; this.file.accept = '.json,application/json'; this.file.hidden = true
+    this.idStatus = el('div', 'pad-note', '')
+    this.ringBtn = el('button', 'pad-ring', 'Member key ring'); this.ringBtn.type = 'button'
+    this.panes.id.append(this.badgeLine, scene, this.faces, this.idNote, this.ringBtn, row, this.file, this.idStatus)
+
+    // Notes (the Profiler: the Bomber's Notebook)
+    this.noteBox = el('input', 'pad-field pad-note-in'); this.noteBox.type = 'text'; this.noteBox.maxLength = NB_LIMITS.noteChars; this.noteBox.placeholder = 'Write a note'; this.noteBox.setAttribute('aria-label', 'Write a note'); this.noteBox.autocomplete = 'off'
+    this.noteAdd = el('button', 'pad-note-add', 'Add note'); this.noteAdd.type = 'button'
+    this.noteList = el('div', 'pad-list'); this.logList = el('ul', 'pad-log'); this.nbStatus = el('div', 'pad-note', '')
+    this.panes.notes.append(this.noteBox, this.noteAdd, this.noteList, el('div', 'pad-h', 'WHAT HAPPENED'), this.logList, this.nbStatus)
+
+    // People (contacts)
+    this.peopleList = el('div', 'pad-list')
+    this.cName = el('input', 'pad-field pad-c-name'); this.cName.type = 'text'; this.cName.maxLength = NB_LIMITS.nameChars; this.cName.placeholder = 'New contact name'; this.cName.setAttribute('aria-label', 'New contact name'); this.cName.autocomplete = 'off'
+    this.cKind = el('select', 'pad-field pad-c-kind'); this.cKind.setAttribute('aria-label', 'Kind of contact')
+    for (const k of NB_KINDS) { const o = el('option', '', k); o.value = k; this.cKind.appendChild(o) }
+    this.cHow = el('input', 'pad-field pad-c-how'); this.cHow.type = 'text'; this.cHow.maxLength = NB_LIMITS.howChars; this.cHow.placeholder = 'How to reach them (optional)'; this.cHow.setAttribute('aria-label', 'How to reach them'); this.cHow.autocomplete = 'off'
+    this.cAdd = el('button', 'pad-c-add', 'Add contact'); this.cAdd.type = 'button'; this.callStatus = el('div', 'pad-status pad-call-status', '')
+    this.panes.people.append(this.peopleList, this.callStatus, el('div', 'pad-h', 'ADD SOMEONE'), this.cName, this.cKind, this.cHow, this.cAdd)
+
+    // Feed
+    this.feedUp = el('button', 'pad-feed-up', 'Up'); this.feedDown = el('button', 'pad-feed-down', 'Down'); this.feedUp.type = this.feedDown.type = 'button'
+    const fr = el('div', 'pad-row'); fr.append(this.feedUp, this.feedDown); this.feedWhere = el('div', 'pad-note', '')
+    this.feedList = el('div', 'pad-list'); this.feedRead = el('div', 'pad-say', 'Tap a card to read it.'); this.feedPin = el('button', 'pad-feed-pin', 'Pin to my notebook'); this.feedPin.type = 'button'; this.feedPin.hidden = true
+    this.fTitle = el('input', 'pad-field pad-f-title'); this.fTitle.type = 'text'; this.fTitle.maxLength = FD_LIMITS.title; this.fTitle.placeholder = 'Your card title'; this.fTitle.setAttribute('aria-label', 'Your card title'); this.fTitle.autocomplete = 'off'
+    this.fBody = el('input', 'pad-field pad-f-body'); this.fBody.type = 'text'; this.fBody.maxLength = FD_LIMITS.body; this.fBody.placeholder = 'Card text (optional)'; this.fBody.setAttribute('aria-label', 'Card text'); this.fBody.autocomplete = 'off'
+    this.fPost = el('button', 'pad-f-post', 'Post to my feed'); this.fPost.type = 'button'; this.fStatus = el('div', 'pad-note pad-f-status', '')
+    this.panes.feed.append(fr, this.feedWhere, this.feedList, this.feedRead, this.feedPin, el('div', 'pad-h', 'POST YOUR OWN'), this.fTitle, this.fBody, this.fPost, this.fStatus)
+
+    this.connect = el('button', 'pad-connect', 'Connect'); this.connect.type = 'button'; this.connect.hidden = true
+    body.append(tabs, this.panes.go, this.panes.talk, this.panes.id, this.panes.notes, this.panes.people, this.panes.feed, this.connect)
+    card.append(this.bar, body); root.appendChild(card); parent.appendChild(root); this.root = root
+
+    this.bar.addEventListener('click', () => this.toggle())
+    root.addEventListener('pointerdown', () => this._poke(), true)
     this.go.addEventListener('click', () => this._goTo(this.locked || 'receptionist'))
-    this.connect.addEventListener('click', () => { const T = SERVICES.tooth; if (!T) return; const h = T.get().head; if (!h.id) return; const r = T.connect(h.id); this.status.textContent = r.ok ? 'Connected: ' + h.label : r.error; this.showTab('go') })
-    this.showTab('go')
     this.stop.addEventListener('click', () => { const w = SERVICES.walk; if (w) w.stop('you pressed Stop') })
+    this.connect.addEventListener('click', () => { const T = SERVICES.tooth; if (!T) return; const h = T.get().head; if (!h.id) return; const r = T.connect(h.id); this.status.textContent = r.ok ? 'Connected: ' + h.label : r.error; if (!r.ok) this.showTab('go') })
+    this.talkStart.addEventListener('click', () => { const c = this._here(); const S = c === 'ceo' ? SERVICES.ceo : SERVICES.reception; if (S) S.open() })
+    this.skip.addEventListener('click', () => { const J = SERVICES.journey; if (J) J.skip().then((r) => { if (r && !r.ok && r.error) this.status.textContent = r.error }) })
+    this.ringBtn.addEventListener('click', () => { const R = SERVICES.reception; if (R) this.idStatus.textContent = R.openRing() ? 'The key ring is open: any complete entry works (showcase).' : 'The key ring is not available here.' })
+    this.noteAdd.addEventListener('click', () => { const N = SERVICES.notebook; if (!N) return; const r = N.addNote(this.noteBox.value); this.nbStatus.textContent = r.ok ? 'Written down.' : r.error; if (r.ok) this.noteBox.value = '' })
+    this.noteBox.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.noteAdd.click() })
+    this.cAdd.addEventListener('click', () => { const N = SERVICES.notebook; if (!N) return; const r = N.addContact(this.cName.value, this.cKind.value, this.cHow.value); this.callStatus.textContent = r.ok ? 'Added.' : r.error; if (r.ok) { this.cName.value = ''; this.cHow.value = '' } })
+    this.feedUp.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.scroll(-1) })
+    this.feedDown.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.scroll(1) })
+    this.feedPin.addEventListener('click', () => { const F = SERVICES.feed, N = SERVICES.notebook; if (!F || !N) return; const c = F.get().list.find(x => x.id === F.selected); if (!c) return; const r = N.addNote(c.title + ': ' + c.body); this.fStatus.textContent = r.ok ? 'Pinned to your notebook.' : r.error })
+    this.fPost.addEventListener('click', () => { const F = SERVICES.feed; if (!F) return; const r = F.post(this.fTitle.value, this.fBody.value); this.fStatus.textContent = r.ok ? 'Posted.' : r.error; if (r.ok) { this.fTitle.value = ''; this.fBody.value = '' } })
+    this.exportBtn.addEventListener('click', () => this._export())
+    this.importBtn.addEventListener('click', () => this.file.click())
+    this.file.addEventListener('change', () => this._import())
+    this.forgetBtn.addEventListener('click', () => { const R = SERVICES.reception; if (R) { R.forgetAll(); this.idStatus.textContent = 'Forgotten: no badge, no visits, no notes kept on this device.' } })
 
     const on = (name, fn) => { this.win.addEventListener(name, fn); this._h.push([name, fn]) }
-    on('omni:lobby-target', (e) => { const d2 = e.detail || {}; this.locked = d2.id; this.goSub.textContent = d2.label || 'Reception' })
-    on('omni:walk-start', (e) => { this.walking = true; root.classList.add('is-walking'); this.status.textContent = 'Walking to ' + ((e.detail && e.detail.label) || '') + '...' })
+    on('omni:lobby-target', (e) => { const dd = e.detail || {}; this.locked = dd.id; this.goSub.textContent = dd.label || 'Reception' })
+    on('omni:walk-start', (e) => { this.walking = true; root.classList.add('is-walking'); this.status.textContent = 'Walking to ' + ((e.detail && e.detail.label) || '') + '...'; this._later(1500) })
     on('omni:walk-done', (e) => {
       this.walking = false; root.classList.remove('is-walking')
       const dd = e.detail || {}, t = targetById(dd.id)
       this.status.textContent = dd.ok ? 'Arrived: ' + (t ? t.label : '') : 'Stopped (' + (dd.reason || '') + ')'
     })
-    on('omni:walk-refused', (e) => { this.status.textContent = (e.detail && e.detail.error) || 'You cannot go there yet' })
+    on('omni:walk-refused', (e) => { this.status.textContent = (e.detail && e.detail.error) || 'You cannot go there yet'; this.showTab('go'); this.open() })
     on('omni:tooth-changed', (e) => this._tooth(e.detail || {}))
-    on('omni:tooth-refused', (e) => { this.status.textContent = (e.detail && e.detail.error) || 'Refused' })
-    on('omni:context-changed', (e) => this.setShown(!!(e.detail && e.detail.id === 'lobby')))
-    const c = SERVICES.context && SERVICES.context.get && SERVICES.context.get(); this.setShown(!!(c && c.id === 'lobby'))
+    on('omni:tooth-connected', (e) => { const dd = e.detail || {}; if (/^feed/.test(dd.id || '')) { this.showTab('feed'); this.open() } else if (/^elevator/.test(dd.id || '')) { this.status.textContent = 'The lift is here.'; this.showTab('go'); this.open() } })
+    on('omni:tooth-refused', (e) => { this.status.textContent = (e.detail && e.detail.error) || 'Refused'; this.showTab('go'); this.open() })
+    on('omni:talk', (e) => this._talk((e.detail && e.detail.view) || null))
+    on('omni:feed-changed', (e) => this._feed(e.detail || {}))
+    on('omni:notebook-changed', (e) => this._book(e.detail || {}))
+    on('omni:badge-changed', () => { if (SERVICES.tooth) this._tooth(SERVICES.tooth.get()) })
+    on('omni:context-changed', (e) => { const id = e.detail && e.detail.id; this._places(id); this.setShown(isPlace(id)) })
+    on('omni:journey-changed', () => this._skipShown())
+    on('omni:ride', (e) => { this.status.textContent = 'Going to ' + ((e.detail && e.detail.to) || '') + '...'; this.showTab('go'); this.open() })
+    on('omni:ride-done', (e) => { const d = e.detail || {}; if (!d.ok) this.status.textContent = 'Could not go there' })
+    const c = SERVICES.context && SERVICES.context.get && SERVICES.context.get(); this._places(c && c.id); this.setShown(!!(c && isPlace(c.id)))
     if (SERVICES.tooth) this._tooth(SERVICES.tooth.get())   // the first scan may have been announced before this panel existed
+    this._talk(SERVICES.reception ? SERVICES.reception.get().view : null)
+    this._book(SERVICES.notebook ? SERVICES.notebook.get() : {})
+    this._feed(SERVICES.feed ? SERVICES.feed.get() : {})
+    this.showTab('go')
     return root
   }
 
+  // --- opening and closing
+  get isOpen () { return !!this.root && this.root.classList.contains('is-open') }
+  open () { if (!this.root) return; this.root.classList.add('is-open'); this.bar.setAttribute('aria-expanded', 'true'); this._poke() }
+  retract () { if (!this.root) return; this.root.classList.remove('is-open'); this.bar.setAttribute('aria-expanded', 'false'); clearTimeout(this._timer) }
+  toggle () { this.isOpen ? this.retract() : this.open() }
+  /** Slide back down after `ms` of quiet. Stays up while a conversation is open. */
+  _later (ms) { clearTimeout(this._timer); this._timer = setTimeout(() => { const R = SERVICES.reception; if (R && R.get().open) return this._later(QUIET_MS); this.retract() }, ms) }
+  _poke () { if (this.isOpen) this._later(QUIET_MS) }
+
   showTab (id) {
+    this.tab = id
     for (const k of Object.keys(this.panes)) { this.panes[k].classList.toggle('is-here', k === id); this.tabBtns[k].setAttribute('aria-selected', String(k === id)) }
+    this.connect.hidden = id !== 'go' || this.connect.dataset.can !== '1'
   }
 
-  /** Paint the receiver: edge colour, light shape, pulse, the words, the Connect button, the badge faces. */
+  _here () { const c = SERVICES.context && SERVICES.context.get && SERVICES.context.get(); return c ? c.id : null }
+  /** The module that draws the place you are in (the lobby, or a floor above it). */
+  _placeModule () { const f = SERVICES.floor; return f && f.visible && f.id ? f : SERVICES.lobby }
+  _goTo (id) { const L = this._placeModule(); if (L && L.go) L.go(id) }
+  /** The destination buttons follow the place: the lobby's, or the floor's. */
+  setDestinations (list) {
+    if (!this.dests) return
+    const d = this.doc; this.dests.replaceChildren()
+    for (const [id, label] of list) { const b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.target = id; b.addEventListener('click', () => this._goTo(id)); this.dests.appendChild(b) }
+  }
+  _places (id) {
+    this.setDestinations(FLOORS[id] ? FLOORS[id].destinations : PAD_DESTINATIONS)
+    this.goSub.textContent = FLOORS[id] ? FLOORS[id].targets[0].label : 'Reception'; this.talkStart.textContent = id === 'ceo' ? 'Talk to the CEO' : 'Talk to the receptionist'; this._skipShown()
+  }
+  _skipShown () { const J = SERVICES.journey; if (this.skip) this.skip.hidden = !(J && J.canSkip() && !J.busy) }
+  setShown (on) { if (!this.root) return; this.root.classList.toggle('is-on', !!on); if (on) { this.open(); this._later(QUIET_MS) } else this.retract() }
+
+  /** Paint the receiver: edge colour, light shape, pulse, the words, the Connect button, the badge. */
   _tooth (d) {
     const head = d.head || { state: 'far' }, look = lookOf(head.state), r = this.root; if (!r) return
     r.style.setProperty('--tooth', look.color); r.style.setProperty('--beat', (look.pulse || 1) + 's')
-    r.classList.toggle('is-beating', look.pulse > 0)
-    r.dataset.tooth = head.state
+    r.classList.toggle('is-beating', look.pulse > 0); r.dataset.tooth = head.state
     this.light.textContent = GLYPH[look.shape] || GLYPH.dot
     this.sigWord.textContent = head.state === 'far' ? look.word : look.word + ': ' + head.label
     const can = head.state === 'green' || head.state === 'amber'
-    this.connect.hidden = !can; if (can) this.connect.textContent = 'Connect: ' + head.label
-    const lv = d.level || 0
-    this.badgeLine.textContent = 'Badge: ' + ['none', 'Guest', 'Member'][lv]
-    for (const t of TYPES) this.faceEls[t].classList.toggle('is-lit', (t === 'identity' && lv >= 1) || (lv >= 2 && (t === 'space' || t === 'information')))
-    this.idNote.textContent = lv === 0 ? 'Ask the receptionist for a Guest badge. Each face lights as you gain that power.' : lv === 1 ? 'Guest badge: the gates open. A Member badge opens the elevators (upgrade at Reception).' : 'Member badge: the elevators to Omnimus open.'
+    this.connect.dataset.can = can ? '1' : '0'; this.connect.hidden = !can || this.tab !== 'go'; if (can) this.connect.textContent = 'Connect: ' + head.label
+    const lv = d.level || 0, R = SERVICES.reception, nm = R && lv >= 1 ? R.get().name : ''
+    this.badgeLine.textContent = 'Badge: ' + ['none', 'Guest', 'Member'][lv] + (nm ? ' \u00B7 ' + nm : '')
+    const lit = (t) => (t === 'identity' && lv >= 1) || (lv >= 2 && (t === 'space' || t === 'information'))
+    for (const t of TYPES) { this.faceEls[t].classList.toggle('is-lit', lit(t)); this.cubeFaces[t].classList.toggle('is-lit', lit(t)) }
+    this.ringBtn.hidden = lv >= 2
+    this.idNote.textContent = lv === 0 ? 'No badge yet. The receptionist gives a Guest badge: tap Talk.' : lv === 1 ? 'Guest badge: the gates open. A Member badge (with an account, later) opens the elevators.' : 'Member badge: the elevators to Omnimus open.'
   }
 
-  _goTo (id) { const L = SERVICES.lobby; if (L && L.go) L.go(id) }
-  setShown (on) { if (this.root) this.root.classList.toggle('is-on', !!on) }
+  /** Paint the feed tab: the list (the whole list, the wall's cards marked), the selected card in full, and the remove buttons for your own. */
+  _feed (g) {
+    if (!this.root || !g.list) return
+    const d = this.doc, mk = (tag, cls, text) => { const n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
+    this.feedList.replaceChildren(); const shown = new Set((g.window || []).filter(Boolean).map(c => c.id))
+    this.feedWhere.textContent = 'Wall shows cards ' + (g.start + 1) + ' to ' + Math.min(g.total, g.start + (g.window || []).length) + ' of ' + g.total
+    for (const c of g.list) {
+      if (!shown.has(c.id) && c.id !== g.selected) continue   // only the few on the wall (and the one you picked) are listed: the rest wait behind Up and Down
+      const look = KIND_LOOK[c.kind] || KIND_LOOK.tip, row = mk('div', 'pad-item' + (c.id === g.selected ? ' is-picked' : '')), b = mk('button', '', ''); b.type = 'button'; b.dataset.card = c.id; b.style.flex = '1'
+      const k = mk('span', 'pad-kind', look.label); k.style.color = look.color; k.style.flex = 'none'; b.append(k, d.createTextNode(c.title)); b.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.select(c.id) }); row.appendChild(b)
+      if (c.kind === 'mine') { const x = mk('button', '', 'Del'); x.type = 'button'; x.dataset.cardDel = c.id; x.setAttribute('aria-label', 'Remove your card ' + c.title); x.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.remove(c.id) }); row.appendChild(x) }
+      this.feedList.appendChild(row)
+    }
+    const sel = g.list.find(c => c.id === g.selected)
+    this.feedRead.textContent = sel ? sel.title + ' - ' + (sel.body || '(no text)') : 'Tap a card to read it.'; this.feedPin.hidden = !sel
+  }
+
+  /** Paint the notebook: notes, the log (newest first) and the contacts. */
+  _book (g) {
+    if (!this.root) return
+    const d = this.doc, mk = (tag, cls, text) => { const n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
+    this.noteList.replaceChildren(); this.logList.replaceChildren(); this.peopleList.replaceChildren()
+    for (const n of (g.notes || []).slice().reverse()) {
+      const row = mk('div', 'pad-item'), x = mk('button', '', 'Del'); x.type = 'button'; x.setAttribute('aria-label', 'Delete this note'); x.dataset.note = String(n.id)
+      x.addEventListener('click', () => { const N = SERVICES.notebook; if (N) N.removeNote(n.id) }); row.append(mk('span', '', n.text), x); this.noteList.appendChild(row)
+    }
+    for (const l of (g.log || []).slice(-8).reverse()) { const li = mk('li'); const t = mk('time', '', stamp(l.at)); li.append(t, d.createTextNode(l.text)); this.logList.appendChild(li) }
+    if (!(g.log || []).length) this.logList.appendChild(mk('li', '', 'Nothing yet.'))
+    for (const c of (g.contacts || [])) {
+      const row = mk('div', 'pad-item'), call = mk('button', '', 'Call'); call.type = 'button'; call.dataset.call = c.id; call.setAttribute('aria-label', 'Call ' + c.name)
+      call.addEventListener('click', () => { const N = SERVICES.notebook; if (!N) return; const r = N.call(c.id); this.callStatus.textContent = r.ok ? r.say : r.error; if (r.ok && c.id === 'receptionist') this.showTab('talk') })
+      row.append(mk('span', '', c.name + ' (' + c.kind + ')'), call)
+      if (!c.fixed) { const x = mk('button', '', 'Del'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + c.name); x.dataset.remove = c.id; x.addEventListener('click', () => { const N = SERVICES.notebook; if (N) N.removeContact(c.id) }); row.appendChild(x) }
+      this.peopleList.appendChild(row)
+    }
+  }
+
+  /** Show the receptionist's current line. A closed view clears the choices. */
+  _talk (view) {
+    if (!this.root) return
+    const open = !!(view && !view.closed && view.say)
+    this.choices.replaceChildren(); this.nameBox.hidden = true
+    if (!open) { this.say.textContent = this._here() === 'ceo' ? 'Walk up to the CEO, or press the button below.' : 'Walk up to the receptionist, or press the button below.'; this.talkStart.hidden = false; return }
+    this.talkStart.hidden = true; this.say.textContent = view.say
+    if (view.askName) { this.nameBox.hidden = false; this.nameBox.value = '' }
+    view.choices.forEach((label, i) => {
+      const b = this.doc.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.choice = String(i)
+      b.addEventListener('click', () => { const S = view.speaker === 'ceo' ? SERVICES.ceo : SERVICES.reception; if (S) S.choose(i, this.nameBox.value) })
+      this.choices.appendChild(b)
+    })
+    this.showTab('talk'); this.open()
+  }
+
+  _export () {
+    const R = SERVICES.reception; if (!R) return
+    try {
+      const blob = new this.win.Blob([R.exportText()], { type: 'application/json' }), url = this.win.URL.createObjectURL(blob)
+      const a = this.doc.createElement('a'); a.href = url; a.download = 'omni-profile.omni.json'; this.doc.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => this.win.URL.revokeObjectURL(url), 2000); this.idStatus.textContent = 'Exported omni-profile.omni.json'
+    } catch (_) { this.idStatus.textContent = 'Could not make the file here' }
+  }
+  _import () {
+    const R = SERVICES.reception, f = this.file.files && this.file.files[0]; if (!R || !f) return
+    if (f.size > 4000) { this.idStatus.textContent = 'That file is too big to be a profile'; this.file.value = ''; return }
+    const fr = new this.win.FileReader()
+    fr.onload = () => { const r = R.importText(String(fr.result || '')); this.idStatus.textContent = r.ok ? 'Imported: badge level ' + r.level : r.error; this.file.value = '' }
+    fr.onerror = () => { this.idStatus.textContent = 'Could not read that file' }
+    fr.readAsText(f)
+  }
 
   destroy () {
+    clearTimeout(this._timer)
     for (const [n, f] of this._h) this.win.removeEventListener(n, f)
     this._h = []; if (this.root) this.root.remove(); if (this.style) this.style.remove(); this.root = null
   }

@@ -1,6 +1,6 @@
 # OmniOS User Guide
 
-Applies to: V327 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
+Applies to: V332 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
 
 How to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.
 
@@ -189,4 +189,10 @@ Where older text and the code disagree, this guide follows the code.
 | 89 | [The lobby and the address](89_Lobby_and_the_Address.md) | The fall now lands you in the OmniStarCorp lobby, a room built entirely from code, and the web address always says where you are. |
 | 90 | [Walking and the OmniPad](90_Walking_and_the_OmniPad.md) | Take me there now walks you along the lobby floor to the receptionist, gates, elevators or feed wall, from a tap, the OmniPad or a command. |
 | 91 | [OmniTooth: the pad's receiver](91_OmniTooth_the_pads_receiver.md) | The OmniPad senses what you can connect to: green can connect, amber needs another badge, blue connected, red refused, each with its own shape, sound and vibration. |
+| 92 | [The receptionist and your Guest badge](92_The_Receptionist_and_Your_Guest_Badge.md) | How to get a Guest badge from the receptionist, how the pad slides up like a chat box, and how your badge is kept on this device. |
+| 93 | [Gates, walls, the key ring and the lobby finish](93_Gates_Walls_Key_Ring_and_the_Lobby_Finish.md) | The lobby has walls and working gates, the Member badge comes from the key ring, and the lobby gets fog and a soft finish. |
+| 94 | [Making a client site](94_Making_a_Client_Site.md) | How tools/make-site.mjs turns this build into a static guest-only site you can host. |
+| 95 | [The Notebook and your contacts](95_The_Notebook_and_Your_Contacts.md) | The OmniPad's Notes and People tabs: write notes, read what happened to you, and call the receptionist from anywhere. |
+| 96 | [The feed wall and the fountain](96_The_Feed_Wall_and_the_Fountain.md) | Cards on the lobby wall, the pad's Feed tab, posting your own, and the fountain. |
+| 97 | [The way up: workstation, CEO and Omnimus](97_The_Way_Up_Workstation_CEO_and_Omnimus.md) | The lift, the open workstation floor, the CEO's office and the door into Omnimus, with fades. |
 | 88 | [Places: Back and Forward](88_Places_Back_and_Forward.md) | The app remembers where you have stopped in the space, and the Back and Forward buttons fly you through those places, like a browser's history |

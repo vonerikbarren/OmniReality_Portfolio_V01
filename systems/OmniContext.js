@@ -22,8 +22,10 @@ export default class OmniContext {
   constructor (win = window) {
     this.win = win
     this.reg = M.defaultRegistry()
-    this.lobbyOn = lobbyAllowed(win)
+    this.guestOnly = !!(win.__OMNI_SITE && win.__OMNI_SITE.guestOnly)   // V329: a client site (tools/make-site.mjs): the lobby only, no lab
+    this.lobbyOn = lobbyAllowed(win) || this.guestOnly
     this.current = null
+    this.gate = null   // V332: (id) => true | false | 'reason text': the floors above the lobby need a Member badge
     this._onHash = () => { const r = this._decide(this.win.location.hash); if (r && r.from === 'address' && r.id !== (this.current && this.current.id)) this._set(r.id, 'address') }   // a nonsense or empty address is ignored while the app is running
   }
 
@@ -31,6 +33,8 @@ export default class OmniContext {
   _decide (hash) {
     const r = M.landingFor(this.reg, hash, this.lobbyOn ? 'lobby' : 'omnimus')
     if (r.id === 'lobby' && !this.lobbyOn) return { ...r, id: 'omnimus' }
+    if (r.id === 'omnimus' && this.guestOnly) return { ...r, id: 'lobby' }
+    if (r.id === 'workstation' || r.id === 'ceo') return { ...r, id: 'lobby' }   // V332: a link never lands you on a floor: the badge and the lift come first
     return r
   }
 
@@ -77,6 +81,9 @@ export default class OmniContext {
     }
     let id = target.id
     if (id === 'lobby' && !this.lobbyOn) id = 'omnimus'
+    if (id === 'omnimus' && this.guestOnly) return { ok: false, error: 'Omnimus, the lab, is not part of this site' }
+    if ((id === 'workstation' || id === 'ceo') && this.guestOnly) return { ok: false, error: 'the floors above are not part of this site' }
+    if (this.gate) { const g = this.gate(id); if (g !== true && g !== undefined) return { ok: false, error: typeof g === 'string' ? g : 'you cannot go there yet' } }
     if (!this.reg.byId[id].built) return { ok: false, error: this.reg.byId[id].name + ' is not built yet' }
     return { ok: true, ...this._set(id, 'go'), exact: !!target.exact }
   }

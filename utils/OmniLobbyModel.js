@@ -33,6 +33,8 @@ export const MATERIALS = Object.freeze({
 export const MATERIAL_KEYS = Object.freeze(Object.keys(MATERIALS))
 export const SHAPES = Object.freeze(['box', 'cyl', 'sphere'])
 
+/** V331: the fountain: its centre (x, z), the basin radius, and the height up to which it blocks you (fly over it). */
+export const FOUNTAIN = Object.freeze({ pos: Object.freeze([7, -13]), radius: 1.9, top: 3.4, jetY: 2.1 })
 const P = (id, shape, pos, size, mat) => Object.freeze({ id, shape, pos: Object.freeze(pos), size: Object.freeze(size), mat })
 
 /**
@@ -77,8 +79,7 @@ export function buildLayout () {
   parts.push(P('desk', 'box', [-10.4, 0.84, -26], [5.4, 1.6, 2.2], 'desk'))
   parts.push(P('deskTop', 'box', [-10.4, 1.7, -26], [5.8, 0.2, 2.6], 'trim'))
   parts.push(P('deskLight', 'box', [-10.4, 0.7, -24.85], [4.4, 0.15, 0.1], 'light'))
-  parts.push(P('receptionist', 'cyl', [-10.4, 1.3, -28.4], [0.55, 2.4], 'figure'))
-  parts.push(P('receptionistHead', 'sphere', [-10.4, 3.0, -28.4], [0.48], 'trim'))
+  // V329: there is no body geometry. The receptionist is one large circle (a full-body picture or video, modules/OmniLobby.js) standing behind the desk.
 
   // 12 o'clock: the gates (three lanes between four pillars), glass walls to each side, a strip of light on the floor
   for (const [i, x] of [-6, -2, 2, 6].entries()) {
@@ -94,6 +95,11 @@ export function buildLayout () {
 
   // 3 o'clock: the feed wall, five plane panels on the right glass wall
   for (let i = 0; i < 5; i++) parts.push(P('feed' + i, 'box', [19.5, 5, -10 - i * 4.8], [0.12, 4, 4.4], 'panel'))
+
+  // V331: the fountain, left of the feed wall's aisle: a low basin, a pillar and a bowl (the water is drawn in modules/OmniLobby.js)
+  parts.push(P('fountainBasin', 'cyl', [FOUNTAIN.pos[0], 0.3, FOUNTAIN.pos[1]], [FOUNTAIN.radius, 0.6], 'bench'))
+  parts.push(P('fountainPillar', 'cyl', [FOUNTAIN.pos[0], 1.1, FOUNTAIN.pos[1]], [0.3, 1.8], 'bench'))
+  parts.push(P('fountainBowl', 'cyl', [FOUNTAIN.pos[0], 2.0, FOUNTAIN.pos[1]], [0.75, 0.22], 'trim'))
 
   let b = 0
   for (const [x, z] of [[-14, -12], [14, -12], [14, -30]]) { parts.push(P('bench' + b, 'box', [x, 0.4, z], [1.4, 0.7, 5], 'bench')); b++ }
@@ -173,6 +179,45 @@ export function checkLayout (parts) {
     if (b.minX < BOUNDS.minX || b.maxX > BOUNDS.maxX || b.minZ < BOUNDS.minZ || b.maxZ > BOUNDS.maxZ || b.maxY > BOUNDS.maxY) problems.push(p.id + ': outside the room')
   }
   return problems
+}
+
+/** The receptionist's circle: centre and radius (it stands behind the desk, bottom edge about knee height). */
+export const FIGURE = Object.freeze({ pos: Object.freeze([-10.4, 2.1, -28.4]), radius: 1.65 })
+
+/**
+ * Walls you cannot walk through (V329). constrain(prev, next, { gatesOpen }) returns { x, y, z, hit } where hit is null or what stopped you:
+ * 'bounds' (the room), 'gate' (the gate line: closed gates stop everyone, open gates let you through the three lanes only), 'column'.
+ * Pure: it never moves anything itself, the lobby module applies the answer. Above the gates (y over GATE.top) you may fly over.
+ */
+export const GATE = Object.freeze({ z: -34, half: 0.45, top: 3.8, lanes: Object.freeze([-4, 0, 4]), laneHalf: 1.4 })
+export const COLUMN_XZ = Object.freeze([[-14.5, -12], [14.5, -12], [-14.5, -24], [14.5, -24], [-14.5, -40], [14.5, -40], [-14.5, -47], [14.5, -47]])
+const COLUMN_R = 1.35   // the column's radius plus a body's width
+const MARGIN = 0.4
+export const insideRoom = (p) => p.x > BOUNDS.minX - 1 && p.x < BOUNDS.maxX + 1 && p.z > BOUNDS.minZ - 1 && p.z < BOUNDS.maxZ + 1 && p.y > -1 && p.y < BOUNDS.maxY + 1
+export function constrain (prev, next, opts = {}) {
+  let { x, y, z } = next, hit = null
+  if (![x, y, z].every(Number.isFinite)) return { x: prev.x, y: prev.y, z: prev.z, hit: 'bounds' }
+  const cl = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+  const bx = cl(x, BOUNDS.minX + MARGIN, BOUNDS.maxX - MARGIN), bz = cl(z, BOUNDS.minZ + MARGIN, BOUNDS.maxZ - MARGIN), by = cl(y, 0.6, BOUNDS.maxY - 0.2)
+  if (bx !== x || bz !== z || by !== y) hit = 'bounds'
+  x = bx; z = bz; y = by
+  if (prev && Number.isFinite(prev.z) && y < GATE.top) {
+    const a = prev.z - GATE.z, b = z - GATE.z, crosses = a * b < 0 || Math.abs(b) < GATE.half
+    if (crosses) {
+      const t = a === b ? 0 : a / (a - b), xAt = prev.x + (x - prev.x) * Math.min(1, Math.max(0, t))
+      const lane = GATE.lanes.some(l => Math.abs(xAt - l) <= GATE.laneHalf && Math.abs(x - l) <= GATE.laneHalf + 0.2)
+      if (!(opts.gatesOpen && lane)) { z = GATE.z + (a >= 0 ? 1 : -1) * GATE.half; hit = 'gate' }
+    }
+  }
+  for (const [cx, cz] of COLUMN_XZ) {
+    const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz)
+    if (d < COLUMN_R) { const k = d === 0 ? 1 : COLUMN_R / d; x = cx + (d === 0 ? COLUMN_R : dx * k); z = cz + (d === 0 ? 0 : dz * k); hit = hit || 'column' }
+  }
+  if (y < FOUNTAIN.top) {
+    const dx = x - FOUNTAIN.pos[0], dz = z - FOUNTAIN.pos[1], d = Math.hypot(dx, dz), R = FOUNTAIN.radius + 0.5
+    if (d < R) { const k = d === 0 ? 1 : R / d; x = FOUNTAIN.pos[0] + (d === 0 ? R : dx * k); z = FOUNTAIN.pos[1] + (d === 0 ? 0 : dz * k); hit = hit || 'fountain' }
+  }
+  return { x, y, z, hit }
 }
 
 /** The height band a walking body fills (knee to head, under the gate beams): solids in this band block the floor route. */

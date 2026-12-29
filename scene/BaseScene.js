@@ -194,6 +194,8 @@ export default class BaseScene {
   }
 
   _render() {
+    // V329: a post-processing system (systems/OmniPost.js) may draw the frame instead; it returns true when it did
+    if (this.postRender && this.postRender()) return
     this.renderer.render(this.scene, this.camera)
   }
 

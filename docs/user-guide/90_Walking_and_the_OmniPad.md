@@ -1,6 +1,6 @@
 # Walking and the OmniPad (V326)
 
-Applies to V326.
+Applies to V328.
 
 In the lobby, "Take me there" walks. It follows a path along the floor, turns with it, and at the end faces what you asked for. Nothing moves your camera unless you ask.
 
@@ -13,7 +13,7 @@ In the lobby, "Take me there" walks. It follows a path along the floor, turns wi
 
 ## How to go somewhere
 1. Tap a target in the room (receptionist, a gate, an elevator, the feed wall). It locks and you walk there.
-2. Or use the **OmniPad** on the right edge: the big "Take me there" button goes to whatever is locked; the arrow opens the list (Reception, Gates, Elevators, Feed) and a Stop button.
+2. Or use the **OmniPad** (a box at the bottom right that slides up like a chat box, and slides back down when you are not using it): the big "Take me there" button goes to whatever is locked; the arrow opens the list (Reception, Gates, Elevators, Feed) and a Stop button.
 3. Or type: `Omni Walk to target(reception)` (also gates, elevators, feed, gate0 to gate2, elevator0 to elevator2), `Omni Walk stop`, `Omni Walk where`.
 
 ## Stopping

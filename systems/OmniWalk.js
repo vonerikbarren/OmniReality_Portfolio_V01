@@ -35,6 +35,9 @@ export default class OmniWalk {
 
   get () { const s = this.state; return { walking: s.walking, target: s.target ? s.target.id : null, progress: s.dur ? Math.min(1, s.t / s.dur) : 0 } }
 
+  /** V332: another place (a floor above the lobby) brings its own map and targets; resetPlace() goes back to the lobby's. */
+  setPlace (place) { if (!this._home) this._home = { graph: this.o.graph, targets: this.o.targets }; if (this.state.walking) this.stop('you moved to another place', true); this.o = { ...this.o, graph: place.graph, targets: place.targets } }
+  resetPlace () { if (this._home) { this.o = { ...this.o, graph: this._home.graph, targets: this._home.targets }; this._home = null } }
   _targets () { return this.o.targets || [] }
   _graph () { return this.o.graph }
   _emit (name, detail) { try { this.win && this.win.dispatchEvent(new CustomEvent(name, { detail })) } catch (_) { /* no events in a bare test */ } }

@@ -24,7 +24,9 @@ export const DEFAULT_CONTEXTS = Object.freeze([
   { id: 'omnicity',     name: 'OmniCity',      kind: 'city',   parent: 'home',         built: false },
   { id: 'omnistarcorp', name: 'OmniStarCorp',  kind: 'corp',   parent: 'omnicity',     built: false },
   { id: 'lobby',        name: 'Lobby',         kind: 'lobby',  parent: 'omnistarcorp', built: true },
-  { id: 'omnimus',      name: 'Omnimus',       kind: 'lab',    parent: 'omnistarcorp', built: true }
+  { id: 'omnimus',      name: 'Omnimus',       kind: 'lab',    parent: 'omnistarcorp', built: true },
+  { id: 'workstation',  name: 'Workstation floor', kind: 'room', parent: 'omnistarcorp', built: true },   // V332: the elevator goes here
+  { id: 'ceo',          name: "CEO's office",  kind: 'room',   parent: 'omnistarcorp', built: true }   // V332
 ])
 
 export const DEFAULT_LANDING = 'lobby'

@@ -13,6 +13,15 @@ import { makeGraph } from './utils/OmniRouteModel.js'
 import OmniWalk from './systems/OmniWalk.js'   // V326: Take Me There, walking, in places that walk
 import OmniTooth from './systems/OmniTooth.js'   // V327: the pad's receiver (OmniTooth, working name)
 import { lobbyEmitters } from './utils/OmniToothModel.js'
+import OmniReceptionist from './systems/OmniReceptionist.js'   // V328: the conversation, the Guest badge, the local profile
+import { localStore, NOTEBOOK_KEY, FEED_KEY, JOURNEY_KEY } from './systems/OmniProfileStore.js'
+import OmniUpperFloor from './modules/OmniUpperFloor.js'   // V332: the floors above the lobby
+import OmniFade from './systems/OmniFade.js'
+import OmniCeo from './systems/OmniCeo.js'
+import OmniJourney from './systems/OmniJourney.js'
+import OmniFeed from './systems/OmniFeed.js'   // V331: the lobby feed
+import OmniNotebook from './systems/OmniNotebook.js'   // V330: the Bomber's Notebook
+import OmniPost from './systems/OmniPost.js'   // V329: the lobby's fog, vignette and finish
 import OmniPad from './ui/OmniPad.js'   // V326: the OmniPad shell
 import './utils/OmniTypingShield.js'   // V238: first import on purpose, so it is the first key listener on the window (typing areas keep every key)
 import gsap              from 'gsap'
@@ -224,11 +233,20 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
                    if (decorOn('portalSpheres')) base.addModule(new PortalSpheres(base.context))
                    base.addModule(new OmniPlatform(base.context))
                    const omniLobby = base.addModule(new OmniLobby(base.context, { visible: lobbyLanding })); SERVICES.lobby = omniLobby   // V325
-                   SERVICES.tooth = base.addModule(new OmniTooth(base.context, { emitters: lobbyEmitters(LOBBY_TARGETS), active: () => SERVICES.context?.get()?.id === 'lobby',
+                   SERVICES.tooth = base.addModule(new OmniTooth(base.context, { emitters: lobbyEmitters(LOBBY_TARGETS).filter(e => !(omniContext.guestOnly && e.id.startsWith('elevator'))), active: () => ['lobby', 'workstation', 'ceo'].includes(SERVICES.context?.get()?.id),
                      audio: () => { try { const C = window.AudioContext || window.webkitAudioContext; return C ? new C() : null } catch (_) { return null } },
                      vibrate: (p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (_) { /* no vibration */ } } }))   // V327
                    window.addEventListener('omni:lobby-target', (e) => SERVICES.tooth && SERVICES.tooth.setLocked(e.detail && e.detail.id))
-                   SERVICES.walk = base.addModule(new OmniWalk(base.context, { graph: makeGraph(ROUTE_NODES, ROUTE_EDGES), targets: LOBBY_TARGETS, gatesOpen: () => false, orbit: () => SERVICES.orbit, element: base.context.renderer && base.context.renderer.domElement }))   // V326: the gates stay closed until the badge arrives (V328)
+                   SERVICES.reception = base.addModule(new OmniReceptionist(base.context, { store: localStore(), now: () => Date.now(), tooth: () => SERVICES.tooth, lobby: () => SERVICES.lobby, face: () => SERVICES.lobby, ring: (o) => openGateForm(o) }))   // V328, V329 (the key ring)
+                   SERVICES.fade = new OmniFade(window)   // V332
+                   SERVICES.ceo = base.addModule(new OmniCeo(base.context, { name: () => SERVICES.reception?.get().name || '', met: () => !!SERVICES.journey?.has('ceo'), face: () => SERVICES.floor }))
+                   SERVICES.journey = base.addModule(new OmniJourney(base.context, { store: localStore(undefined, JOURNEY_KEY), context: () => omniContext, fade: () => SERVICES.fade, level: () => SERVICES.tooth?.level || 0, floor: () => SERVICES.floor, ceo: () => SERVICES.ceo }))
+                   SERVICES.floor = base.addModule(new OmniUpperFloor(base.context, { next: (id) => SERVICES.journey?.next(id) }))
+                   omniContext.gate = (id) => ((id === 'workstation' || id === 'ceo') && (SERVICES.tooth?.level || 0) < 2 ? 'The floors above need a Member badge: upgrade at Reception or on the ID tab' : true)
+                   SERVICES.feed = base.addModule(new OmniFeed(base.context, { store: localStore(undefined, FEED_KEY), now: () => Date.now() }))   // V331
+                   SERVICES.notebook = base.addModule(new OmniNotebook(base.context, { store: localStore(undefined, NOTEBOOK_KEY), now: () => Date.now(), reception: () => SERVICES.reception }))   // V330
+                   SERVICES.post = base.addModule(new OmniPost(base.context, { base, active: () => ['lobby', 'workstation', 'ceo'].includes(SERVICES.context?.get()?.id) }))   // V329, V332 (the floors too)
+                   SERVICES.walk = base.addModule(new OmniWalk(base.context, { graph: makeGraph(ROUTE_NODES, ROUTE_EDGES), targets: LOBBY_TARGETS, gatesOpen: () => (SERVICES.tooth ? SERVICES.tooth.level : 0) >= 1, orbit: () => SERVICES.orbit, element: base.context.renderer && base.context.renderer.domElement }))   // V326/V328: the Guest badge opens the gates for walking
                    const omniLandingRoom = decorOn('landingRoom') ? base.addModule(new OmniLandingRoom(base.context)) : { nodes: [], getNode: () => null }   // V239: no shapes; the NavMap just has no rooms to list
                    base.addModule(new NavMapPanel(base.context, omniLandingRoom, '⟐NavMap'))
                    base.addModule(new OmniNotifyPanel(base.context))
@@ -1329,6 +1347,8 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
     try {
       if (window.self !== window.top) return false
       if (/(^|[?&])gate=off(&|$)/.test(window.location.search)) return false
+      // V329: the key ring now lives at the reception (the ID tab and the receptionist): the opening is Enter only, unless the old form is asked for
+      if (lobbyLanding && !/(^|[?&])form=on(&|$)/.test(window.location.search) && window.localStorage.getItem('omni:gate-form') !== 'on') return false
       return loadGateSettings().gate !== false
     } catch (_) { return false }
   }
@@ -1576,6 +1596,10 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
   base.start()
   // V325: tell everyone where we start, and move the camera when the user (not the landing) goes to the lobby later
   omniContext.start()
+  if (omniContext.guestOnly) {   // V329: a client site shows the lobby only: the builder chrome stays hidden
+    const st = document.createElement('style'); st.textContent = '#omni-ribbon, #omni-global-bar, #omni-dock, .omni-hand { display: none !important; }'; document.head.appendChild(st)
+    document.documentElement.classList.add('omni-guest-only')
+  }
   new OmniPad().mount()   // V326: shown only in the lobby
   window.addEventListener('omni:context-changed', (e) => {
     const d = e.detail

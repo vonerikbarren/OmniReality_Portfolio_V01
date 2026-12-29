@@ -20,6 +20,7 @@ const CSS = `
   background: rgba(var(--boot-halo-rgb, 255,255,255), 0.55); border: 1px solid rgba(var(--boot-ink-rgb, 0,0,0), 0.28);
   -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 10px 40px rgba(var(--boot-ink-rgb, 0,0,0), 0.16); }
 #omni-gate-form.is-in { transform: translate(0, -50%); opacity: 1; }
+#omni-gate-form.ogf-float { position: fixed; z-index: 60; background: rgba(247, 248, 250, 0.97); color: #1d2230; border-color: #aab0bd; box-shadow: 0 10px 40px rgba(29, 35, 48, 0.25); }
 #omni-gate-form.is-out { transform: translate(36px, -50%); opacity: 0; }
 #omni-gate-form.is-shake { animation: ogfShake .42s ease; }
 @keyframes ogfShake { 0%,100% { margin-right: 0; } 20% { margin-right: 12px; } 40% { margin-right: -10px; } 60% { margin-right: 7px; } 80% { margin-right: -4px; } }
@@ -71,6 +72,7 @@ export function openGateForm (opts = {}) {
   const old = document.getElementById(FORM_ID); if (old) old.remove()
 
   const form = el('form', { id: FORM_ID, role: 'dialog', 'aria-label': 'Key ring', autocomplete: 'off', novalidate: '' })
+  if (opts.floating) form.classList.add('ogf-float')   // V329: opened over the lobby, not inside the opening screen
   form.appendChild(el('h2', { class: 'ogf-title', text: String(opts.title || 'Omni⟐StarOS') }))
   form.appendChild(el('div', { class: 'ogf-sub', text: 'Key ring' }))
 

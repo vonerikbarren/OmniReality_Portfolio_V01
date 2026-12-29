@@ -33,7 +33,16 @@ export default class OmniTooth {
   _emit (name, detail) { try { this.win && this.win.dispatchEvent(new CustomEvent(name, { detail })) } catch (_) { /* no events in a bare test */ } }
   _soundOn () { if (this.muted) return false; try { return !(this.win && this.win.localStorage && this.win.localStorage.getItem('omni:tooth-sound') === 'off') } catch (_) { return true } }
 
-  setLevel (n) { this.level = Number.isFinite(n) ? Math.max(0, Math.min(2, Math.floor(n))) : 0; this.refused.clear(); this.scan() }
+  setLevel (n) {
+    this.level = Number.isFinite(n) ? Math.max(0, Math.min(2, Math.floor(n))) : 0; this.refused.clear(); this.scan()
+    this._emit('omni:tooth-changed', { head: this.head, list: this.list, level: this.level })   // V329: a new badge repaints the pad even when the headline did not change
+  }
+  /** V332: a floor above the lobby has its own things to sense. resetEmitters() brings the lobby's back. */
+  setEmitters (list) {
+    if (!this._homeEmitters) this._homeEmitters = this.emitters
+    this.emitters = (list || []).filter(e => M.checkEmitter(e).length === 0).slice(0, M.LIMITS.maxEmitters); this.connected.clear(); this.refused.clear(); this.lockedId = null; this.scan()
+  }
+  resetEmitters () { if (this._homeEmitters) { this.emitters = this._homeEmitters; this._homeEmitters = null; this.connected.clear(); this.refused.clear(); this.lockedId = null; this.scan() } }
   setLocked (id) { this.lockedId = id || null; this.scan() }
   get () { return { head: this.head, list: this.list, level: this.level, connected: [...this.connected] } }
 

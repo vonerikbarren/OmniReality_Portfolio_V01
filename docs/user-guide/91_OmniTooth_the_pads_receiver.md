@@ -1,6 +1,6 @@
 # OmniTooth: the pad's receiver (V327)
 
-Applies to V327.
+Applies to V328.
 
 Anything in the lobby that you can connect to gives off a signal. The OmniPad listens. (OmniTooth is the working name; it may change.) The pad's edge and a small light show what it hears, and the colour is never the only clue.
 

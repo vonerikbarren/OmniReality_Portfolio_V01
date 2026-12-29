@@ -5912,6 +5912,7 @@ export default class OmniInspector {
     // Node created → same as selected (auto-open inspector for new nodes)
     this._onCreated = (e) => {
       const { node, mesh, quiet } = e.detail ?? {}
+      if (typeof document !== 'undefined' && document.getElementById('omni-boot')) return   // V329: nodes the system makes while the opening screen is up (the master clock) are not selected: the Inspector no longer pops open over the lobby
       if (quiet) return   // V183: a pinned / test node is created without selecting it; loading it would also open the panel over the store
       if (node && mesh) this.loadNode(node, mesh)
     }

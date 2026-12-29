@@ -17,7 +17,7 @@ const b = await chromium.launch({ args: [`--use-gl=${process.env.OMNI_HEADLESS_G
 const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true }); const pg = await ctx.newPage()
 const errs = []; pg.on('pageerror', e => errs.push('PAGEERROR ' + e.message)); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console.error ' + m.text().slice(0, 200)) })
 await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => { const u = route.request().url(); for (const [re, t] of MAP) { const m = re.exec(u); if (m) { const f = typeof t === 'function' ? t(m) : t; if (fs.existsSync(f)) return route.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }) } } route.abort() })
-await pg.goto(`http://127.0.0.1:${port}/index.html`)
+await pg.goto(`http://127.0.0.1:${port}/index.html${process.env.OMNI_QUERY ?? '?form=on'}`)   // V329: the default opening is Enter only; the smoke run asks for the old key ring form so it stays covered
 let code = 1
 try { const steps = (await import('./smoke.mjs')).default; const res = await steps(pg, errs); code = res.failed ? 1 : 0; console.log(res.report) } catch (e) { console.log('HARNESS ERROR', e.stack || e.message) }
 await b.close(); srv.close(); process.exit(code)
