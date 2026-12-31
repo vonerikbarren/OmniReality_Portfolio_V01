@@ -15,6 +15,7 @@ import * as A from '../utils/OmniAtriumModel.js'
 import { SERVICES } from '../utils/OmniExtraKinds.js'
 import { floorEmitters } from '../utils/OmniFloorsModel.js'
 import { buildPods } from './OmniPods.js'
+import * as O from '../utils/OmniOfficeModel.js'
 import * as LB from '../utils/OmniLabsModel.js'
 
 const INK = 0x2a2d36, GOLD = 0xd8b45a, WALL = 0xaab4c8, SPARK = new THREE.Color(0x3a5fd0), WHITE = new THREE.Color(0xffffff)
@@ -84,7 +85,7 @@ export default class OmniAtrium {
     const ct = new THREE.CanvasTexture(cc); ct.colorSpace = THREE.SRGBColorSpace; this._tex.push(ct); const ceoFig = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, toneMapped: false })); this._mats.push(ceoFig.material); ceoFig.scale.set(6, 6, 1); ceoFig.position.set(8, 0, 0); ceoFig.name = 'sphere-ceo'; ceoFig.raycast = () => {}; sph.add(ceoFig)
     const door = this._sign('OMNIMUS', 'DOOR', 6, 2.8); door.position.set(0, 6, -10); door.rotation.y = 0; door.raycast = () => {}; sph.add(door)
     const cs = this._sign('CEO', 'TOP FLOOR', 7, 3.2); cs.position.set(R - 0.6, A.TOP_Y + 9, 0); cs.rotation.y = -Math.PI / 2; cs.raycast = () => {}; g.add(cs)
-    for (const t of [...A.TARGETS, ...LB.TARGETS]) { const m = new THREE.Mesh(this._keep(new THREE.SphereGeometry(t.r, 8, 6)), this._mat({ visible: false })); m.position.set(...t.pos); m.name = 'atrium-target-' + t.id; m.userData.atriumTarget = t.id; g.add(m); this._targetMeshes.set(t.id, m) }
+    for (const t of [...A.TARGETS, ...O.MEET_TARGETS, ...LB.TARGETS]) { const m = new THREE.Mesh(this._keep(new THREE.SphereGeometry(t.r, 8, 6)), this._mat({ visible: false })); m.position.set(...t.pos); m.name = 'atrium-target-' + t.id; m.userData.atriumTarget = t.id; g.add(m); this._targetMeshes.set(t.id, m) }
     this._area = 'tower'; this._pods = buildPods(THREE, g, 4); this._addManager(g); this._addLabs(g)
     this._addThoughts(g)
     this.ctx.scene.add(g); this.visible = true
@@ -163,7 +164,7 @@ export default class OmniAtrium {
   }
 
   // --- the same things the lobby does for its own targets
-  _tgt (id) { return A.targetById(id) || LB.targetById(id) }
+  _tgt (id) { return A.targetById(id) || O.meetTargetById(id) || LB.targetById(id) }
   lock (id) {
     const t = this._tgt(id), m = this._targetMeshes.get(id); if (!t || !m) return false
     this.locked = id; const tg = SERVICES.targeting; if (tg && tg.lockOn) tg.lockOn(m, t.label)
@@ -203,6 +204,7 @@ export default class OmniAtrium {
 
   /** Take Me There: glide to a target's stand. { ok, duration } or { ok: false, error }. */
   go (id) {
+    if (id === 'meet') id = O.meetIdFor(this.ctx.camera.position.y)   // the pad's shortcut: the meeting sphere on the floor you are on
     if (id === 'labsdoor' && this.visible) return this._toLabs()
     if (id === 'labsback' && this.visible && this._area === 'labs') return this._fromLabs()
     if (id === 'ceotop' && this.visible) { { const D = SERVICES.dome; if (D && !D.get().carry) D.sit(false) } return this._callSphere() }
@@ -236,6 +238,7 @@ export default class OmniAtrium {
     if (t && t.room) window.dispatchEvent(new CustomEvent('omni:lab-door', { detail: { id, label: t.label, room: t.room } }))
     if (id === 'mydesk' && SERVICES.dome) SERVICES.dome.sit(true)
     if (id === 'manager' && SERVICES.manager) SERVICES.manager.open()
+    if (/^meet\d$/.test(id)) { const f = Number(id.slice(4)); window.dispatchEvent(new CustomEvent('omni:meeting', { detail: { floor: f, people: SERVICES.office ? SERVICES.office.present(f) : [] } })) }
   }
 
   update (delta) {

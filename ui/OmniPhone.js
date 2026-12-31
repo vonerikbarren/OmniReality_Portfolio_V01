@@ -19,7 +19,7 @@ const CSS = `
 #omni-phone .ph-title { flex: 1; letter-spacing: 0.12em; font-size: 12px; }
 #omni-phone .ph-body { display: none; padding: 0 8px 8px; max-height: 70vh; overflow-y: auto; }
 #omni-phone.is-open .ph-body { display: block; }
-#omni-phone .ph-apps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 6px; }
+#omni-phone .ph-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
 #omni-phone .ph-apps button { min-height: 40px; padding: 2px; font-size: 11px; text-align: center; }
 #omni-phone .ph-apps button[aria-selected="true"] { background: #5a79d6; color: #fff; }
 #omni-phone .ph-pane { display: none; flex-direction: column; gap: 6px; }
@@ -28,6 +28,7 @@ const CSS = `
 #omni-phone .ph-steps .ph-roll { grid-column: 1 / -1; font-weight: 700; }
 #omni-phone .ph-status { min-height: 1.3em; font-size: 12px; color: #c9d2f5; margin-top: 6px; }
 #omni-phone canvas { width: 100%; aspect-ratio: 1; border-radius: 10px; background: #101426; touch-action: manipulation; }
+#omni-phone .ph-opt[aria-pressed="true"] { background: #5a79d6; color: #fff; }
 #omni-phone .ph-note { font-size: 12px; color: #aab4de; }
 `
 export default class OmniPhone {
@@ -57,6 +58,12 @@ export default class OmniPhone {
     this.sparkLine = el('div', 'ph-note', ''); this.sparkReset = el('button', 'ph-forget', 'Forget my panels and sparks'); this.sparkReset.type = 'button'; this.sparkReset.addEventListener('click', () => { const C0 = SERVICES.city; if (C0) { C0.resetPanels(); this.say('Panels and sparks cleared'); this._paint() } }); this.panes.sparks.append(this.sparkLine, this.sparkReset)
     // Glasses
     this.glassBtn = el('button', 'ph-glass', ''); this.glassBtn.type = 'button'; this.glassBtn.addEventListener('click', () => { const G = SERVICES.glasses; if (G) { G.set(!G.on); this._paint() } }); this.panes.glasses.append(this.glassBtn, el('div', 'ph-note', 'OmniGlasses write the name of every special panel and place over the street, and tick the ones you have visited.'))
+    // Options: time of day, the ground panel layer, and the pocket (not built yet)
+    this.timeBtns = {}; this.panelBtns = {}; const optRow = (title, items, store, act) => { const h = el('div', 'ph-note', title), row = el('div', 'ph-steps'); row.style.gridTemplateColumns = 'repeat(' + Math.min(items.length, 3) + ', 1fr)'; for (const [id, label] of items) { const b = el('button', 'ph-opt', label); b.type = 'button'; b.dataset.opt = id; b.addEventListener('click', () => act(id)); store[id] = b; row.appendChild(b) } return [h, row] }
+    this.timeNote = el('div', 'ph-note', '')
+    this.panes.options.append(...optRow('Time of day', [['auto', 'Real clock'], ['day', 'Day'], ['dusk', 'Dusk'], ['dawn', 'Dawn'], ['night', 'Night']], this.timeBtns, (id) => { const C0 = SERVICES.city, r = C0 ? C0.setTimeMode(id) : { ok: false, error: 'the city is not running' }; this.say(r.ok ? 'Time: ' + id : r.error); this._paint() }), this.timeNote,
+      ...optRow('Ground panels (the glowing tiles)', [['special', 'Only special'], ['all', 'Show all'], ['off', 'Hide']], this.panelBtns, (id) => { const C0 = SERVICES.city, r = C0 ? C0.setPanelMode(id) : { ok: false, error: 'the city is not running' }; this.say(r.ok ? 'Ground panels: ' + id : r.error); this._paint() }),
+      el('div', 'ph-note', 'Pocket: items from event panels will be kept here once they are built.'))
     this.status = el('div', 'ph-status', ''); this.status.setAttribute('role', 'status'); this.status.setAttribute('aria-live', 'polite')
     body.append(this.apps, ...PM.APPS.map(a => this.panes[a.id]), this.status)
     card.append(this.bar, body); root.appendChild(card); parent.appendChild(root); this.root = root
@@ -80,6 +87,7 @@ export default class OmniPhone {
     if (!this.root) return
     const C0 = SERVICES.city, G = SERVICES.glasses
     if (this.app === 'sparks' && C0) { const g = C0.get(); this.sparkLine.textContent = PM.sparksLine(g.sparks, g.visited, g.total) }
+    if (C0 && this.app === 'options') { const g = C0.get(); for (const [id, b] of Object.entries(this.timeBtns)) b.setAttribute('aria-pressed', g.time.mode === id ? 'true' : 'false'); for (const [id, b] of Object.entries(this.panelBtns)) b.setAttribute('aria-pressed', g.panelMode === id ? 'true' : 'false'); this.timeNote.textContent = 'It is ' + g.time.words + ' in OmniCity (' + g.time.phase + ').' }
     if (this.glassBtn) this.glassBtn.textContent = 'OmniGlasses: ' + (G && G.on ? 'on (tap to turn off)' : 'off (tap to turn on)')
     if (this.app === 'map' && C0) this._drawMap()
   }
@@ -90,7 +98,7 @@ export default class OmniPhone {
     g.strokeStyle = '#2f6fb5'; g.lineWidth = 6; g.beginPath(); for (let x = -K.half; x <= K.half; x += 25) { const p = PM.mapXY(x, C.riverZ(x), S); if (x === -K.half) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]) } g.stroke()
     g.beginPath(); for (let z = C.RIVER_B.from; z <= K.half; z += 25) { const p = PM.mapXY(C.riverX(z), z, S); if (z === C.RIVER_B.from) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]) } g.stroke()
     const rect = (r, col) => { const a = PM.mapXY(r.x - r.w / 2, r.z - r.d / 2, S), b = PM.mapXY(r.x + r.w / 2, r.z + r.d / 2, S); g.fillStyle = col; g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]) }
-    rect({ x: 0, z: 0, w: K.plazaHalf * 2, d: K.plazaHalf * 2 }, '#6b6650'); rect(K.services, '#cfc7b0'); rect(K.east, '#39404f'); rect(K.south, '#39404f')
+    rect({ x: 0, z: 0, w: K.plazaHalf * 2, d: K.plazaHalf * 2 }, '#6b6650'); rect(K.services, '#cfc7b0'); rect(K.east, '#cfc7b0'); rect(K.south, '#39404f')
     { const p = PM.mapXY(K.corp.x, K.corp.z, S); g.fillStyle = '#d8b45a'; g.beginPath(); g.arc(p[0], p[1], K.corp.r * S / (K.half * 2), 0, Math.PI * 2); g.fill() }
     if (C0) { g.fillStyle = '#7fe0a8'; for (const k of C0.visited) { const [x, z] = k.split(',').map(Number); if (!Number.isFinite(x)) continue; const p = PM.mapXY(x, z, S); g.fillRect(p[0] - 1, p[1] - 1, 2, 2) } }
     g.fillStyle = '#f6e3a4'; g.strokeStyle = '#7a5f1a'; g.lineWidth = 1; for (const t of C.TARGETS) { const sp = PM.mapSpot(t), p = PM.mapXY(sp[0], sp[1], S); g.beginPath(); g.arc(p[0], p[1], 5, 0, Math.PI * 2); g.fill(); g.stroke() }

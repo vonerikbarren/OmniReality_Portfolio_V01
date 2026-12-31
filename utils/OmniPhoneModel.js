@@ -10,7 +10,8 @@ export const APPS = Object.freeze([
   { id: 'places', label: 'Places', hint: 'Take Me There' },
   { id: 'map', label: 'Map', hint: 'The city from above' },
   { id: 'sparks', label: 'Sparks', hint: 'What you have found' },
-  { id: 'glasses', label: 'Glasses', hint: 'Show names on the street' }
+  { id: 'glasses', label: 'Glasses', hint: 'Show names on the street' },
+  { id: 'options', label: 'Options', hint: 'Time of day and ground panels' }
 ])
 export const appById = (id) => APPS.find(a => a.id === id) || null
 export const GLASS = Object.freeze({ radius: 42, maxLabels: 28, targetRange: 700 })

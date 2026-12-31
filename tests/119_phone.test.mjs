@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import * as M from '../utils/OmniPhoneModel.js'
 import * as C from '../utils/OmniCityModel.js'
 
-test('phone: five apps, each findable', () => { assert.deepEqual(M.APPS.map(a => a.id), ['moves', 'places', 'map', 'sparks', 'glasses']); for (const a of M.APPS) assert.equal(M.appById(a.id).id, a.id); assert.equal(M.appById('x'), null) })
+test('phone: six apps, each findable', () => { assert.deepEqual(M.APPS.map(a => a.id), ['moves', 'places', 'map', 'sparks', 'glasses', 'options']); for (const a of M.APPS) assert.equal(M.appById(a.id).id, a.id); assert.equal(M.appById('x'), null) })
 test('phone: the map puts the city on the square and clamps', () => {
   const [a, b] = M.mapXY(0, 0, 300); assert.equal(a, 150); assert.equal(b, 150)
   assert.deepEqual(M.mapXY(-5000, 5000, 300), [0, 300]); const [cx, cy] = M.mapXY(C.CITY.corp.x, C.CITY.corp.z, 300); assert.ok(cx < 150 && Math.abs(cy - 150) < 0.01, 'the corp is on the left')

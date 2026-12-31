@@ -20,7 +20,7 @@ import { PAD_DESTINATIONS, targetById } from '../utils/OmniLobbyModel.js'
 import { lookOf, TYPES } from '../utils/OmniToothModel.js'
 import { NAME_MAX } from '../utils/OmniProfileModel.js'
 import { isPlace, FLOORS } from '../utils/OmniFloorsModel.js'
-import { LIMITS as FD_LIMITS, KIND_LOOK } from '../utils/OmniFeedModel.js'
+import { LIMITS as FD_LIMITS, KIND_LOOK, CHANNELS as FD_CHANNELS } from '../utils/OmniFeedModel.js'
 import { LIMITS as NB_LIMITS, KINDS as NB_KINDS, stamp } from '../utils/OmniNotebookModel.js'
 import * as LB from '../utils/OmniLabsModel.js'
 const LAB_PAD = LB.PAD_IDS
@@ -83,6 +83,10 @@ const CSS = `
 #omni-pad .pad-log time { color: #7a8190; margin-right: 6px; }
 #omni-pad .pad-kind { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; margin-right: 4px; }
 #omni-pad .pad-item.is-picked { border-color: #b8860b; background: #fff7dc; }
+#omni-pad .pad-dome-face[aria-pressed="true"] { background: #1d2230; color: #f7f8fa; }
+#omni-pad .pad-dome-panel { font-size: 12px; }
+#omni-pad textarea.pad-field { resize: vertical; }
+#omni-pad .pad-feed-chan[aria-pressed="true"] { background: #1d2230; color: #f7f8fa; }
 #omni-pad .pad-h { font-size: 10px; letter-spacing: 0.1em; color: #5b6272; margin-top: 4px; }
 #omni-pad .pad-field { font: inherit; padding: 8px; border: 1px solid #aab0bd; border-radius: 10px; min-height: 40px; width: 100%; box-sizing: border-box; background: #fff; }
 @media (prefers-reduced-motion: reduce) { #omni-pad.is-beating .pad-light, #omni-pad .pad-cube { animation: none; } #omni-pad .pad-body, #omni-pad .pad-card, #omni-pad .pad-chev { transition: none; } }
@@ -163,18 +167,30 @@ export default class OmniPad {
     // Feed
     this.feedUp = el('button', 'pad-feed-up', 'Up'); this.feedDown = el('button', 'pad-feed-down', 'Down'); this.feedUp.type = this.feedDown.type = 'button'
     const fr = el('div', 'pad-row'); fr.append(this.feedUp, this.feedDown); this.feedWhere = el('div', 'pad-note', '')
+    this.feedChans = el('div', 'pad-row pad-feed-chans'); this.feedChanBtns = {}; for (const c of FD_CHANNELS) { const b = el('button', 'pad-feed-chan', c.short); b.type = 'button'; b.dataset.channel = c.id; b.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.setChannel(c.id) }); this.feedChanBtns[c.id] = b; this.feedChans.appendChild(b) }
+    this.fTo = el('select', 'pad-field pad-f-to'); this.fTo.setAttribute('aria-label', 'Post to'); for (const [v, t] of [['voices', 'Post to: Visitor voices'], ['news', 'Post to: News (founder, testing)']]) { const o = el('option', '', t); o.value = v; this.fTo.appendChild(o) }
     this.feedList = el('div', 'pad-list'); this.feedRead = el('div', 'pad-say', 'Tap a card to read it.'); this.feedPin = el('button', 'pad-feed-pin', 'Pin to my notebook'); this.feedPin.type = 'button'; this.feedPin.hidden = true
     this.fTitle = el('input', 'pad-field pad-f-title'); this.fTitle.type = 'text'; this.fTitle.maxLength = FD_LIMITS.title; this.fTitle.placeholder = 'Your card title'; this.fTitle.setAttribute('aria-label', 'Your card title'); this.fTitle.autocomplete = 'off'
     this.fBody = el('input', 'pad-field pad-f-body'); this.fBody.type = 'text'; this.fBody.maxLength = FD_LIMITS.body; this.fBody.placeholder = 'Card text (optional)'; this.fBody.setAttribute('aria-label', 'Card text'); this.fBody.autocomplete = 'off'
     this.fPost = el('button', 'pad-f-post', 'Post to my feed'); this.fPost.type = 'button'; this.fStatus = el('div', 'pad-note pad-f-status', '')
-    this.panes.feed.append(fr, this.feedWhere, this.feedList, this.feedRead, this.feedPin, el('div', 'pad-h', 'POST YOUR OWN'), this.fTitle, this.fBody, this.fPost, this.fStatus)
+    this.panes.feed.append(this.feedChans, fr, this.feedWhere, this.feedList, this.feedRead, this.feedPin, el('div', 'pad-h', 'POST YOUR OWN'), this.fTo, this.fTitle, this.fBody, this.fPost, this.fStatus)
 
     // Dome (V334): spin the ring of widgets, build rows, carry it with you
     const dbtn = (cls, t) => { const b = el('button', cls, t); b.type = 'button'; return b }
     this.dLeft = dbtn('pad-dome-left', 'Spin left'); this.dRight = dbtn('pad-dome-right', 'Spin right'); this.dRowUp = dbtn('pad-dome-rowup', 'Row above'); this.dRowDown = dbtn('pad-dome-rowdown', 'Row below'); this.dCarry = dbtn('pad-dome-carry', 'Carry my dome: off'); this.dSit = dbtn('pad-dome-sit', 'Go to my desk')
     const dr1 = el('div', 'pad-row'); dr1.append(this.dLeft, this.dRight); const dr2 = el('div', 'pad-row'); dr2.append(this.dRowUp, this.dRowDown)
     this.domeWhere = el('div', 'pad-note pad-dome-where', ''); this.domeList = el('div', 'pad-list pad-dome-list')
-    this.domeTut = el('div', 'pad-note pad-dome-tut', ''); this.panes.dome.append(this.domeWhere, this.domeTut, dr1, dr2, this.dCarry, this.dSit, this.domeList)
+    this.domeTut = el('div', 'pad-note pad-dome-tut', '')
+    // V341: panel editor: pick a panel in the list, choose which side shows it, write a note
+    this.dAddNote = dbtn('pad-dome-addnote', 'New note panel'); this.dSel = null; this.dSelLabel = el('div', 'pad-note pad-dome-sel', 'Pick a panel below, or make a new note.')
+    this.dFaces = el('div', 'pad-row'); this.dFaceBtns = {}; for (const [f, t] of [['in', 'Inside'], ['out', 'Outside'], ['both', 'Both']]) { const b = dbtn('pad-dome-face', t); b.dataset.face = f; b.addEventListener('click', () => this._domeFace(f)); this.dFaceBtns[f] = b; this.dFaces.appendChild(b) }
+    this.dTitle = el('input', 'pad-field pad-dome-title'); this.dTitle.type = 'text'; this.dTitle.maxLength = 24; this.dTitle.placeholder = 'Note title'; this.dTitle.setAttribute('aria-label', 'Note title'); this.dTitle.autocomplete = 'off'
+    this.dText = el('textarea', 'pad-field pad-dome-text'); this.dText.maxLength = 400; this.dText.rows = 4; this.dText.placeholder = 'Write your note here'; this.dText.setAttribute('aria-label', 'Note text')
+    this.dSave = dbtn('pad-dome-save', 'Save note'); this.dEditStatus = el('div', 'pad-note pad-dome-edit-status', '')
+    this.dAddNote.addEventListener('click', () => { const D = SERVICES.dome; if (!D) return; const r = D.addNote('', 'My note', 'in'); if (r.ok) { this._domeSelect(r.addr); this.dEditStatus.textContent = 'New note panel ' + r.addr + '. Spin the dome to find it.' } else this.dEditStatus.textContent = r.error })
+    this.dSave.addEventListener('click', () => { const D = SERVICES.dome; if (!D || !this.dSel) { this.dEditStatus.textContent = 'Pick a panel first'; return } const r = D.setNote(this.dSel, this.dText.value, this.dTitle.value); this.dEditStatus.textContent = r.ok ? 'Saved.' : r.error })
+    this.dGrant = dbtn('pad-dome-grant', 'Testing: give me LabAccess now'); this.dGrant.addEventListener('click', () => { const L = SERVICES.labAccess; if (L) { L.grant(); this.dEditStatus.textContent = 'LabAccess (Guest) granted for testing.' } })
+    this.panes.dome.append(this.domeWhere, this.domeTut, dr1, dr2, this.dCarry, this.dSit, el('div', 'pad-h', 'PANELS'), this.domeList, this.dAddNote, this.dSelLabel, this.dFaces, this.dTitle, this.dText, this.dSave, this.dEditStatus, this.dGrant)
     this.connect = el('button', 'pad-connect', 'Connect'); this.connect.type = 'button'; this.connect.hidden = true
     body.append(tabs, this.panes.go, this.panes.talk, this.panes.id, this.panes.notes, this.panes.people, this.panes.feed, this.panes.dome, this.connect)
     card.append(this.bar, body); root.appendChild(card); parent.appendChild(root); this.root = root
@@ -193,7 +209,7 @@ export default class OmniPad {
     this.feedUp.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.scroll(-1) })
     this.feedDown.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.scroll(1) })
     this.feedPin.addEventListener('click', () => { const F = SERVICES.feed, N = SERVICES.notebook; if (!F || !N) return; const c = F.get().list.find(x => x.id === F.selected); if (!c) return; const r = N.addNote(c.title + ': ' + c.body); this.fStatus.textContent = r.ok ? 'Pinned to your notebook.' : r.error })
-    this.fPost.addEventListener('click', () => { const F = SERVICES.feed; if (!F) return; const r = F.post(this.fTitle.value, this.fBody.value); this.fStatus.textContent = r.ok ? 'Posted.' : r.error; if (r.ok) { this.fTitle.value = ''; this.fBody.value = '' } })
+    this.fPost.addEventListener('click', () => { const F = SERVICES.feed; if (!F) return; const r = F.post(this.fTitle.value, this.fBody.value, this.fTo.value); this.fStatus.textContent = r.ok ? 'Posted.' : r.error; if (r.ok) { this.fTitle.value = ''; this.fBody.value = '' } })
     this.exportBtn.addEventListener('click', () => this._export())
     this.importBtn.addEventListener('click', () => this.file.click())
     this.file.addEventListener('change', () => this._import())
@@ -223,6 +239,7 @@ export default class OmniPad {
     this.dRowUp.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.growRow(1) }); this.dRowDown.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.growRow(-1) })
     on('omni:notebook-changed', (e) => this._book(e.detail || {}))
     on('omni:badge-changed', () => { if (SERVICES.tooth) this._tooth(SERVICES.tooth.get()) })
+    on('omni:meeting', (e) => { const d = e.detail || {}, p = d.people || []; this.status.textContent = 'Meeting sphere, floor ' + d.floor + ': ' + (p.length ? p.join(', ') + (p.length === 1 ? ' is' : ' are') + ' here.' : 'nobody is here right now.') })
     on('omni:panel-landed', (e) => { const d = e.detail || {}; this.status.textContent = (d.first ? 'New panel. ' : '') + (d.text || d.label || '') })
     on('omni:city-roll', (e) => { const d = e.detail || {}; this.status.textContent = 'Rolled a ' + d.dice + '.' })
     on('omni:context-changed', (e) => { const id = e.detail && e.detail.id; this._places(id); this.setShown(isPlace(id) && id !== 'omnicity') })
@@ -275,7 +292,16 @@ export default class OmniPad {
     this.domeWhere.textContent = (D.sitting ? 'Sitting at your desk. ' : 'Go to your desk to wear the dome. ') + d.cols + ' columns, rows ' + rows[rows.length - 1] + ' to ' + rows[0] + ', facing column ' + d.yaw + '.'
     { const LA = SERVICES.labAccess; if (LA && this.domeTut) { const g = LA.get(); this.domeTut.textContent = g.access !== 'none' ? 'LabAccess (Guest): yes' : 'LabAccess tutorial: ' + Object.keys(g.text).map(k => (g.steps.includes(k) ? '[x] ' : '[ ] ') + g.text[k]).join(', ') } }
     this.dCarry.textContent = 'Carry my dome: ' + (d.carry ? 'on' : 'off')
-    this.domeList.replaceChildren(); for (const p of D.panels()) { const r = this.doc.createElement('div'); r.className = 'pad-dome-panel'; r.textContent = p.addr + '  ' + p.title + ' (' + p.view + ')'; this.domeList.appendChild(r) }
+    this.domeList.replaceChildren(); for (const p of D.panels()) { const r = this.doc.createElement('button'); r.type = 'button'; r.className = 'pad-dome-panel'; r.dataset.addr = p.addr; r.textContent = p.addr + '  ' + p.title + ' (' + (p.kind === 'note' ? 'note' : p.view) + ', ' + ({ in: 'inside', out: 'outside', both: 'both sides' }[p.face] || 'inside') + ')'; r.addEventListener('click', () => this._domeSelect(p.addr)); this.domeList.appendChild(r) }
+    if (this.dSel && !d.panels[this.dSel]) this.dSel = null; this._domeSelPaint()
+  }
+  _domeSelect (addr) { this.dSel = addr; this._domeSelPaint(true) }
+  _domeFace (f) { const D = SERVICES.dome; if (!D || !this.dSel) { this.dEditStatus.textContent = 'Pick a panel first'; return } const r = D.setFace(this.dSel, f); this.dEditStatus.textContent = r.ok ? 'Contents show ' + { in: 'inside', out: 'outside', both: 'on both sides' }[f] + '.' : r.error }
+  _domeSelPaint (fill) {
+    const D = SERVICES.dome, p = D && this.dSel ? D.get().panels[this.dSel] : null
+    this.dSelLabel.textContent = p ? 'Editing ' + this.dSel + ': ' + p.title + ' (' + (p.kind === 'note' ? 'note' : 'space') + ')' : 'Pick a panel below, or make a new note.'
+    for (const [f, b] of Object.entries(this.dFaceBtns)) b.setAttribute('aria-pressed', p && (p.face || 'in') === f ? 'true' : 'false')
+    if (fill && p) { this.dTitle.value = p.title || ''; this.dText.value = p.kind === 'note' ? (p.text || '') : '' }
   }
   _skipShown () { const J = SERVICES.journey; if (this.skip) this.skip.hidden = !(J && J.canSkip() && !J.busy) }
   setShown (on) { if (!this.root) return; this.root.classList.toggle('is-on', !!on); if (on) { this.open(); this._later(QUIET_MS) } else this.retract() }
@@ -301,10 +327,10 @@ export default class OmniPad {
   _feed (g) {
     if (!this.root || !g.list) return
     const d = this.doc, mk = (tag, cls, text) => { const n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
-    this.feedList.replaceChildren(); const shown = new Set((g.window || []).filter(Boolean).map(c => c.id))
-    this.feedWhere.textContent = 'Wall shows cards ' + (g.start + 1) + ' to ' + Math.min(g.total, g.start + (g.window || []).length) + ' of ' + g.total
-    for (const c of g.list) {
-      if (!shown.has(c.id) && c.id !== g.selected) continue   // only the few on the wall (and the one you picked) are listed: the rest wait behind Up and Down
+    for (const [id, b] of Object.entries(this.feedChanBtns)) b.setAttribute('aria-pressed', id === g.channel ? 'true' : 'false')
+    this.feedList.replaceChildren(); const here = g.list.filter(c => (c.channel || 'guide') === g.channel), ch = FD_CHANNELS.find(c => c.id === g.channel)
+    this.feedWhere.textContent = (ch ? ch.title : '') + ': card ' + Math.min(here.length, g.start + 1) + ' of ' + here.length
+    for (const c of here.slice(g.start, g.start + 5)) {   // the board's cards from where the wall is; Up and Down move it
       const look = KIND_LOOK[c.kind] || KIND_LOOK.tip, row = mk('div', 'pad-item' + (c.id === g.selected ? ' is-picked' : '')), b = mk('button', '', ''); b.type = 'button'; b.dataset.card = c.id; b.style.flex = '1'
       const k = mk('span', 'pad-kind', look.label); k.style.color = look.color; k.style.flex = 'none'; b.append(k, d.createTextNode(c.title)); b.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.select(c.id) }); row.appendChild(b)
       if (c.kind === 'mine') { const x = mk('button', '', 'Del'); x.type = 'button'; x.dataset.cardDel = c.id; x.setAttribute('aria-label', 'Remove your card ' + c.title); x.addEventListener('click', () => { const F = SERVICES.feed; if (F) F.remove(c.id) }); row.appendChild(x) }

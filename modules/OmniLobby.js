@@ -238,12 +238,14 @@ export default class OmniLobby {
       const c = cards[i] || null, g = p.cv.getContext('2d'), W = p.cv.width, H = p.cv.height
       g.fillStyle = '#f7f8fa'; g.fillRect(0, 0, W, H)
       if (c) {
-        const look = KIND_LOOK[c.kind] || KIND_LOOK.tip
-        g.fillStyle = look.color; g.fillRect(0, 0, W, 34); g.fillStyle = '#fff'; g.font = '700 20px "Courier New", monospace'; g.textBaseline = 'middle'; g.fillText(look.label, 12, 18)
-        g.fillStyle = '#1d2230'; g.font = '700 22px "Courier New", monospace'; g.textBaseline = 'top'
-        wrapText(c.title, 20, 2).forEach((l, k) => g.fillText(l, 12, 46 + k * 26))
-        g.fillStyle = '#3a4153'; g.font = '17px "Courier New", monospace'
-        wrapText(c.body, 26, 6).forEach((l, k) => g.fillText(l, 12, 104 + k * 22))
+        const look = KIND_LOOK[c.kind] || KIND_LOOK.tip, head = c.channelTitle || look.label
+        g.fillStyle = c.channelColor || look.color; g.fillRect(0, 0, W, 34); g.fillStyle = '#fff'; g.font = '700 17px "Courier New", monospace'; g.textBaseline = 'middle'; g.fillText(head, 12, 18)
+        if (c.n > 1) { g.textAlign = 'right'; g.fillText((c.i + 1) + '/' + c.n, W - 10, 18); g.textAlign = 'left' }
+        g.fillStyle = look.color; g.font = '700 13px "Courier New", monospace'; g.textBaseline = 'top'; g.fillText(look.label, 12, 40)
+        g.fillStyle = '#1d2230'; g.font = '700 21px "Courier New", monospace'; g.textBaseline = 'top'
+        wrapText(c.title, 21, 2).forEach((l, k) => g.fillText(l, 12, 60 + k * 25))
+        g.fillStyle = '#3a4153'; g.font = '16px "Courier New", monospace'
+        wrapText(c.body, 27, 6).forEach((l, k) => g.fillText(l, 12, 116 + k * 20))
         if (c.id === selected) { g.strokeStyle = '#b8860b'; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H - 8) }
       } else { g.fillStyle = '#aab0bd'; g.font = '18px "Courier New", monospace'; g.textBaseline = 'middle'; g.fillText('(empty)', 12, H / 2) }
       p.tex.needsUpdate = true

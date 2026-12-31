@@ -22,6 +22,7 @@ import OmniDomeView from './modules/OmniDomeView.js'
 import * as ManagerModel from './utils/OmniManagerModel.js'
 import * as AttendantModel from './utils/OmniAttendantModel.js'
 import OmniCity from './modules/OmniCity.js'
+import OmniOffice from './modules/OmniOffice.js'
 import OmniAtrium from './modules/OmniAtrium.js'   // V333: the tower above the lobby
 import OmniFade from './systems/OmniFade.js'
 import OmniCeo from './systems/OmniCeo.js'
@@ -259,6 +260,7 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
                    SERVICES.attendant = base.addModule(new OmniCeo(base.context, { model: AttendantModel, place: 'workstation', event: 'omni:attendant-action', name: () => SERVICES.reception?.get().name || '' }))
                    window.addEventListener('omni:manager-action', (e) => { const a = e.detail && e.detail.action; if (a === 'walk:desk') SERVICES.atrium?.go('mydesk'); else if (a === 'carry:on' || a === 'carry:off') SERVICES.dome?.setCarryOn(a === 'carry:on') })
                    SERVICES.city = base.addModule(new OmniCity(base.context))
+                   SERVICES.office = base.addModule(new OmniOffice(base.context))
                    SERVICES.glasses = base.addModule(new OmniGlasses(base.context))
                    SERVICES.atrium = base.addModule(new OmniAtrium(base.context, { next: (id) => SERVICES.journey?.next(id) }))
                    SERVICES.floor = base.addModule(new OmniUpperFloor(base.context, { next: (id) => SERVICES.journey?.next(id) }))

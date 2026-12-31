@@ -4073,3 +4073,16 @@ The default Reality video wallpaper is now a clock for a cue track: show / hide 
 - New `utils/OmniPhoneModel.js` (pure: apps, map maths, `mapPick`, `glassPanels`, `glassTargets`, distance and sparks words), `ui/OmniPhone.js` (apps Moves/Places/Map/Sparks/Glasses; shown only in OmniCity; the pad is put away there but keeps running hidden), `systems/OmniGlasses.js` (`SERVICES.glasses`, see-through canvas over the picture drawn every second frame, saved at `omni:glasses-v1`).
 - Commands `Omni Phone open|close`, `Omni Glasses set|where`. Tests: `119_phone`; smoke V340 block (42 checks).
 - Known: the glasses are 2D labels, not depth-tested (they can show through buildings).
+
+## V341 (2026-12-30): feedback round after V340 testing
+- Dome: panels carry `kind` (space or note), `face` (in, out, both) and note `text` (400 max); `OmniDomeView` draws a panel once per side (inside = BackSide with the texture flipped, which fixes mirrored inside text; outside = FrontSide); `SERVICES.dome` `setFace`, `setNote`, `addNote` (grows to 8 columns when the row is full); pad Dome tab editor; `Omni Dome note|face`. A Testing button grants LabAccess.
+- OmniLabs: the code path was re-read; with LabAccess the trip works and without it the pad says it needs LabAccess. Not reproduced; asked the owner what the pad said.
+- Day and night: new pure `utils/OmniCityTimeModel.js` (NOT `OmniSkyModel.js`, which is the landing sky); sky colours, sun and moon, shade, lamps by hour; real clock or held mode, saved at `omni:citytime-v1`. Window picture is one shared canvas redrawn for the hour; `_relight()` flips about a fifth of the windows every 30 to 60 s.
+- Roads and the square are now rows of 6.7-unit squares (asphalt and cement, instanced); lane dashes, the gold rim and ring are gone. Ground panels: only types other than `empty` glow (empties went from 40% to 84% of the board); mode special/all/off saved at `omni:panelmode-v1`; phone gets an Options app (six apps).
+- Tests: `120_city_time_dome`; smoke V341 block (20 checks). Known: time changes step every 2 s, which is smooth enough at sunrise; the pocket is only a note.
+
+## V342 (2026-12-30): feed boards, the OmniSchool, people in the tower
+- Feed: four boards (guide, news, voices, local) with title bands; `OmniFeedModel.framesOf` gives one card per board plus a call-to-action card; `OmniFeed` has `setChannel`, per-board scroll and `setRemote(channel, cards)` as the hook for the future server (cleaned, at most 40 per board). Only voices and news take posts (news is a testing stand-in for the founder).
+- OmniSchool: the east plot is now the OmniEducationCenter (`CITY.east` 100x100x60, target `school` replaces `eastplot`, door panel 133,0, solid in `constrain`).
+- Office: pure `utils/OmniOfficeModel.js` (15 people, 3 per floor: dome sitters, floor walkers, floor travelers; five meeting spheres) and `modules/OmniOffice.js` (sprites, tags, bubbles, spheres; `SERVICES.office`). Take Me There `meet` goes to the sphere on the floor you are on; `omni:meeting` tells the pad who is there.
+- Tests: `121_office_feed_school`; smoke V342 block (29 checks). Headless only; not checked on a phone.

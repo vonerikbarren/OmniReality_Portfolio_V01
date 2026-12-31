@@ -10,6 +10,12 @@
 export const LIMITS = Object.freeze({ rows: 3, cols: [4, 8], layers: 4, text: 24 })
 export const MODES = Object.freeze(['many', 'one'])
 export const VIEWS = Object.freeze(['front', 'side', 'top', 'data', 'map', 'live', 'notes', 'list'])
+/** V341: what a panel is (a named space, or a note you write in it) and which side shows its contents: inside (to you), outside, or both. */
+export const KINDS = Object.freeze(['space', 'note'])
+export const FACES = Object.freeze(['in', 'out', 'both'])
+export const NOTE_MAX = 400
+const cleanNote = (t) => String(t ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, '').slice(0, NOTE_MAX)
+const extras = (v) => ({ kind: KINDS.includes(v && v.kind) ? v.kind : 'space', face: FACES.includes(v && v.face) ? v.face : 'in', ...(v && v.kind === 'note' ? { text: cleanNote(v.text) } : {}) })
 export const DEFAULT_SPACES = Object.freeze([['omnimus', 'Omnimus'], ['notebook', "Bomber's Notebook"], ['feed', 'Feed'], ['people', 'People']])
 
 const clean = (t) => String(t ?? '').replace(/[^\w .'\-]/g, '').trim().slice(0, LIMITS.text)
@@ -22,7 +28,7 @@ export function parseAddr (a) {
 const ok = (d, a) => { const p = parseAddr(a); return p && Math.abs(p.r) <= LIMITS.rows && p.c < d.cols && p.l < LIMITS.layers ? p : null }
 
 export function defaultDome () {
-  const panels = {}; DEFAULT_SPACES.forEach(([space, title], c) => { panels[addrOf(0, c, 0)] = { space, view: 'front', title } })
+  const panels = {}; DEFAULT_SPACES.forEach(([space, title], c) => { panels[addrOf(0, c, 0)] = { space, view: 'front', title, kind: 'space', face: 'in' } })
   return { v: 1, cols: 4, yaw: 0, carry: false, rows: { 0: { mode: 'many' } }, panels }
 }
 /** Make anything (a saved file, junk) into a valid dome. */
@@ -30,7 +36,7 @@ export function normalize (x) {
   if (!x || x.v !== 1) return defaultDome()
   const cols = LIMITS.cols.includes(x.cols) ? x.cols : 4, d = { v: 1, cols, yaw: Number.isInteger(x.yaw) ? ((x.yaw % cols) + cols) % cols : 0, carry: x.carry === true, rows: { 0: { mode: 'many' } }, panels: {} }
   for (const [k, v] of Object.entries(x.rows || {})) { const r = Number(k); if (Number.isInteger(r) && Math.abs(r) <= LIMITS.rows && v && MODES.includes(v.mode)) d.rows[r] = { mode: v.mode } }
-  for (const [a, v] of Object.entries(x.panels || {})) { const p = ok(d, a); if (p && d.rows[p.r] && v && typeof v.space === 'string' && clean(v.space)) d.panels[addrOf(p.r, p.c, p.l)] = { space: clean(v.space).toLowerCase(), view: VIEWS.includes(v.view) ? v.view : 'front', title: clean(v.title) || clean(v.space) } }
+  for (const [a, v] of Object.entries(x.panels || {})) { const p = ok(d, a); if (p && d.rows[p.r] && v && typeof v.space === 'string' && clean(v.space)) d.panels[addrOf(p.r, p.c, p.l)] = { space: clean(v.space).toLowerCase(), view: VIEWS.includes(v.view) ? v.view : 'front', title: clean(v.title) || clean(v.space) , ...extras(v) } }
   return d
 }
 export const rowsOf = (d) => Object.keys(d.rows).map(Number).sort((a, b) => b - a)
@@ -55,13 +61,15 @@ export function setRowMode (d, r, mode) {
   if (!d.rows[r]) return bad('there is no such row'); if (!MODES.includes(mode)) return bad('mode must be many or one')
   const n = copy(d); n.rows[r].mode = mode; return done(n)
 }
-export function setPanel (d, addr, { space, view = 'front', title } = {}) {
+export function setPanel (d, addr, { space, view = 'front', title, kind, face, text } = {}) {
   const p = ok(d, addr); if (!p) return bad('that slot does not exist (try ' + addrOf(0, 0, 0) + ')')
   if (!d.rows[p.r]) return bad('build that row first')
   const sp = clean(space).toLowerCase(); if (!sp) return bad('give a space name')
   if (!VIEWS.includes(view)) return bad('view must be one of ' + VIEWS.join(', '))
   if (p.l > 0 && !d.panels[addrOf(p.r, p.c, p.l - 1)]) return bad('fill the layer in front first')
-  const n = copy(d); n.panels[addr] = { space: sp, view, title: clean(title) || clean(space) }; return done(n)
+  if (kind != null && !KINDS.includes(kind)) return bad('kind must be space or note')
+  if (face != null && !FACES.includes(face)) return bad('face must be in, out or both')
+  const old = d.panels[addr] || {}, k = kind || old.kind || 'space', n = copy(d); n.panels[addr] = { space: sp, view, title: clean(title) || clean(space), ...extras({ kind: k, face: face || old.face, text: text != null ? text : old.text }) }; return done(n)
 }
 export function clearPanel (d, addr) {
   const p = ok(d, addr); if (!p || !d.panels[addr]) return bad('nothing there')
@@ -85,3 +93,16 @@ export function geometryOf (d, addr, ring = { radius: 5.8, height: 3.0, rowGap: 
   const p = parseAddr(addr); if (!p) return null
   const slot = (Math.PI * 2) / d.cols; return { angle: columnAngle(p.c, d.cols, d.yaw), length: slot * ring.fill, y: p.r * ring.rowGap, radius: ring.radius + p.l * ring.layerGap, height: ring.height }
 }
+
+/** Change which side shows a panel's contents. */
+export function setFace (d, addr, face) {
+  if (!FACES.includes(face)) return bad('face must be in, out or both'); if (!d.panels[addr]) return bad('nothing there')
+  const n = copy(d); n.panels[addr] = { ...n.panels[addr], face }; return done(n)
+}
+/** Write the text of a note panel (a space panel becomes a note). */
+export function setNote (d, addr, text, title) {
+  if (!d.panels[addr]) return bad('nothing there')
+  const n = copy(d), old = n.panels[addr]; n.panels[addr] = { ...old, kind: 'note', text: cleanNote(text), title: title != null && clean(title) ? clean(title) : old.title }; return done(n)
+}
+/** The first empty slot in the front layer of a row that exists (row 0 by default), or null. */
+export function firstFree (d, r = 0) { if (!d.rows[r]) return null; for (let c = 0; c < d.cols; c++) { const a = addrOf(r, c, 0); if (!d.panels[a]) return a } return null }

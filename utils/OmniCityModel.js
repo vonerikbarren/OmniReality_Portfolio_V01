@@ -14,7 +14,7 @@ export const CITY = Object.freeze({
   half: 750, pitch: 70, road: 14, block: 56, plazaHalf: 80, eye: 2.5, riverW: 40, seed: 2027,
   corp: Object.freeze({ x: -190, z: 0, r: 60, h: 220 }),
   services: Object.freeze({ x: 0, z: -175, w: 120, d: 50, h: 45 }),
-  east: Object.freeze({ x: 190, z: 0, w: 100, d: 100 }),
+  east: Object.freeze({ x: 190, z: 0, w: 100, d: 100, h: 60 }),   // the OmniSchool (OmniEducationCenter) stands here (V342)
   south: Object.freeze({ x: 0, z: 190, w: 100, d: 100 })
 })
 /** Where the centre line of each river runs. A flows west to east in the north; B flows north to south and joins A. */
@@ -100,7 +100,7 @@ export const TARGETS = Object.freeze([
   T('square', 'The Square', 'place', [0, 6, 0], 9, [0, CITY.eye, 21], [0, 8, 0], [0, 21]),
   T('corpdoor', 'OmniStarCorp (door)', 'door', [CITY.corp.x + CITY.corp.r + 1, 4, 0], 5, [-126, CITY.eye, 0], [CITY.corp.x + CITY.corp.r, 4, 0], [-126, 0]),
   T('services', 'OmniServices (door)', 'building', [0, 5, CITY.services.z + CITY.services.d / 2 + 1], 9, [0, CITY.eye, -147], [0, 10, CITY.services.z], [0, -147]),
-  T('eastplot', 'East plot (reserved)', 'reserved', [CITY.east.x, 6, 0], 9, [133, CITY.eye, 0], [CITY.east.x, 12, 0], [133, 0]),
+  T('school', 'OmniSchool (door)', 'building', [CITY.east.x - 40, 5, 0], 9, [133, CITY.eye, 0], [CITY.east.x - 40, 12, 0], [133, 0]),
   T('southplot', 'South plot (reserved)', 'reserved', [0, 6, CITY.south.z], 9, [0, CITY.eye, 133], [0, 12, CITY.south.z], [0, 133]),
   T('bridgenorth', 'North river bridge', 'view', [0, 3, riverZ(0)], 8, [0, CITY.eye + 1, -378], [0, 0, riverZ(0)], [0, -378]),
   T('bridgeeast', 'East river bridge', 'view', [riverX(0), 3, 0], 8, [378, CITY.eye + 1, 0], [riverX(0), 0, 0], [378, 0]),
@@ -117,7 +117,7 @@ export function constrain (prev, next, list) {
   if (y < 1.5) { y = 1.5; hit = hit || 'ground' } else if (y > 1200) { y = 1200; hit = hit || 'sky' }
   const c = CITY.corp, dx = x - c.x, dz = z - c.z, dd = Math.hypot(dx, dz), R = c.r + 1.5
   if (y < c.h + 2 && dd < R) { const k = dd === 0 ? 1 : R / dd; x = c.x + (dd === 0 ? R : dx * k); z = c.z + (dd === 0 ? 0 : dz * k); hit = hit || 'corp' }
-  const boxes = [{ x: CITY.services.x, z: CITY.services.z, w: CITY.services.w, d: CITY.services.d, h: CITY.services.h }, ...(list || [])]
+  const boxes = [{ x: CITY.services.x, z: CITY.services.z, w: CITY.services.w, d: CITY.services.d, h: CITY.services.h }, { x: CITY.east.x, z: CITY.east.z, w: CITY.east.w, d: CITY.east.d, h: CITY.east.h || 60 }, ...(list || [])]
   for (const b of boxes) {
     if (y >= b.h + 1.5) continue
     const hw = b.w / 2 + 1.2, hd = b.d / 2 + 1.2, ox = x - b.x, oz = z - b.z

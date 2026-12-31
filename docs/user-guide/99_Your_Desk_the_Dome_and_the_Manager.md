@@ -21,3 +21,12 @@ Round your seat is a ring of OmniWindowWidgets. Each is a space (a saved scene) 
 A round figure beside your desk on floor 3. Glide to him (pad: Floor manager) and he talks on the Talk tab: how the monitors work, carrying your office, or take me to my desk.
 
 Not yet: live spaces inside the panels (only labels now), drag to spin, the CEO's sphere lift (V335). Real devices: not verified.
+
+## Panel sides and notes (V341)
+Every dome panel now has a **side** that shows its contents: **Inside** (what you see from your seat, the default), **Outside** (what a person standing beside the dome would see), or **Both**. The inside picture is now flipped the right way, so text reads correctly.
+
+A panel can also be a **note**: a small text panel you write yourself. On the pad's Dome tab, tap **New note panel** (the ring grows to eight columns if the first four are full), tap a panel in the PANELS list to pick it, choose **Inside / Outside / Both**, type a title and your note (up to 400 characters), and press **Save note**. Spin the dome to find it.
+
+Commands: `Omni Dome note text(buy milk) title(Shopping) side(both)`, `Omni Dome note slot(r0.c4.l0) text(...)`, `Omni Dome face slot(r0.c4.l0) side(out)`.
+
+The Dome tab also has a **Testing: give me LabAccess now** button that skips the tutorial (the same as `Omni Labs grant`), so you can try the OmniLabs trip straight away. If Take Me There to OmniLabs says it needs LabAccess, that is the tutorial not being finished yet.

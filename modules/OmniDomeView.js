@@ -35,9 +35,11 @@ export default class OmniDomeView {
   faceCamera () { this.fwd = heading(this.ctx.camera) }
   _clear () { if (!this.group) return; for (const c of [...this.group.children]) this.group.remove(c); this._geos.forEach(g => g.dispose()); this._mats.forEach(m => m.dispose()); this._tex.forEach(t => t.dispose()); this._geos = []; this._mats = []; this._tex = [] }
   _label (p, front) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d')
-    g.fillStyle = '#1b2236'; g.fillRect(0, 0, 256, 128); g.strokeStyle = front ? '#d8b45a' : '#5b6a9a'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 122)
-    g.fillStyle = '#f4f1e8'; g.textAlign = 'center'; g.font = '700 26px "Courier New", monospace'; g.fillText(String(p.title).slice(0, 16), 128, 58); g.fillStyle = '#9fb0d8'; g.font = '16px "Courier New", monospace'; g.fillText(p.view + ' . ' + p.addr, 128, 92)
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'), note = p.kind === 'note'
+    g.fillStyle = note ? '#2a2a1c' : '#1b2236'; g.fillRect(0, 0, 256, 128); g.strokeStyle = front ? '#d8b45a' : note ? '#8a8350' : '#5b6a9a'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 122)
+    g.fillStyle = '#f4f1e8'; g.textAlign = 'center'; g.font = '700 ' + (note ? 18 : 26) + 'px "Courier New", monospace'; g.fillText(String(p.title).slice(0, note ? 22 : 16), 128, note ? 26 : 58)
+    if (note) { g.textAlign = 'left'; g.fillStyle = '#e8e4c8'; g.font = '14px "Courier New", monospace'; const words = String(p.text || '').split(/\s+/).filter(Boolean); let line = '', y = 50; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 232) { g.fillText(line, 12, y); y += 17; line = w; if (y > 118) break } else line = t } if (line && y <= 118) g.fillText(line, 12, y); if (!words.length) { g.fillStyle = '#8a8668'; g.fillText('(empty note: write in the pad Dome tab)', 12, 56, 232) } }
+    else { g.fillStyle = '#9fb0d8'; g.font = '16px "Courier New", monospace'; g.fillText(p.view + ' . ' + p.addr, 128, 92) }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; this._tex.push(t); return t
   }
   _build () {
@@ -46,8 +48,14 @@ export default class OmniDomeView {
     const mk = (addr, p) => {
       const geo = D.geometryOf({ ...d, yaw: 0 }, addr); if (!geo) return
       const g = new THREE.CylinderGeometry(geo.radius, geo.radius, geo.height, 14, 1, true, geo.angle - geo.length / 2, geo.length); this._geos.push(g)
-      const ghost = !p, m = new THREE.MeshBasicMaterial({ color: ghost ? 0x7d8494 : 0xffffff, map: ghost ? null : this._label(p, parseInt(addr.split('.c')[1], 10) === d.yaw), side: THREE.DoubleSide, toneMapped: false, transparent: true, opacity: ghost ? 0.12 : 0.92, depthWrite: false }); this._mats.push(m)
-      const mesh = new THREE.Mesh(g, m); mesh.position.y = geo.y; mesh.raycast = () => {}; mesh.name = ghost ? 'dome-ghost' : 'dome-panel'; this.group.add(mesh)
+      const ghost = !p, face = ghost ? 'in' : (p.face || 'in'), tex = ghost ? null : this._label({ ...p, addr }, parseInt(addr.split('.c')[1], 10) === d.yaw)
+      const side = (inside) => {   // inside = the face you see from the middle of the ring: it reads mirrored unless flipped
+        const t = tex ? tex.clone() : null; if (t) { this._tex.push(t); t.needsUpdate = true; if (inside) { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1 } }
+        const m = new THREE.MeshBasicMaterial({ color: ghost ? 0x7d8494 : 0xffffff, map: t, side: inside ? THREE.BackSide : THREE.FrontSide, toneMapped: false, transparent: true, opacity: ghost ? 0.12 : 0.92, depthWrite: false }); this._mats.push(m)
+        const mesh = new THREE.Mesh(g, m); mesh.position.y = geo.y; mesh.raycast = () => {}; mesh.name = ghost ? 'dome-ghost' : 'dome-panel'; mesh.userData.face = inside ? 'in' : 'out'; this.group.add(mesh)
+      }
+      if (ghost || face === 'in' || face === 'both') side(true)
+      if (!ghost && (face === 'out' || face === 'both')) side(false)
     }
     for (const r of Object.keys(d.rows).map(Number)) for (let c = 0; c < d.cols; c++) { const a = D.addrOf(r, c, 0), p = d.panels[a]; mk(a, p) }
     for (const p of D.list(d)) if (p.l > 0) mk(p.addr, p)

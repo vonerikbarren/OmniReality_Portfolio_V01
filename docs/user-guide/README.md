@@ -1,6 +1,6 @@
 # OmniOS User Guide
 
-Applies to: V340 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
+Applies to: V342 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
 
 How to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.
 
@@ -202,4 +202,5 @@ Where older text and the code disagree, this guide follows the code.
 | 102 | [OmniCity: the street outside](102_OmniCity_the_Street.md) | The door from the lobby, the square, OmniStarCorp, OmniServices, the reserved plots, the two rivers, and how to get around. |
 | 103 | [Ground panels and the board game](103_OmniCity_Ground_Panels.md) | The glowing tiles along the roads: step, roll the dice, what each type does, sparks, and how Take Me There lands on a tile. |
 | 104 | [OmniPhone and OmniGlasses](104_OmniPhone_and_OmniGlasses.md) | What you carry in the city instead of the pad: the five apps, the map, and the glasses that name things on the street. |
+| 105 | [Feed boards, the OmniSchool, and people in the tower](105_Feed_Boards_OmniSchool_and_People_in_the_Tower.md) | The four lobby boards, the OmniSchool on the east side of the square, and the people and meeting spheres on every floor of the tower. |
 | 88 | [Places: Back and Forward](88_Places_Back_and_Forward.md) | The app remembers where you have stopped in the space, and the Back and Forward buttons fly you through those places, like a browser's history |

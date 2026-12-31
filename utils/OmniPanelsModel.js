@@ -1,7 +1,7 @@
 /**
  * utils/OmniPanelsModel.js (V339) - OmniCityGroundPanels (OCGPs): the glowing floor tiles of OmniCity that stand where sidewalks would be.
  * Pure data, no THREE. The tiles sit on a lattice (every 7 units) along the road lines and across the square, so they join into a board.
- * Landing on a tile can trigger something, by its type. Seeded: the same tiles every visit.
+ * Plain panels are drawn as road or cement; only the ones that do something glow. Landing on a tile can trigger something, by its type. Seeded: the same tiles every visit.
  * Panel: { key, x, z, ix, iz, type, id, label, text }.   Types: empty, info, shop, door, event, story, view.
  */
 import * as C from './OmniCityModel.js'
@@ -17,7 +17,7 @@ export const LOOK = Object.freeze({
 export const DIRS = Object.freeze({ north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] })   // north is -z, the way OmniServices faces the square
 export const DIR_NAMES = Object.freeze(Object.keys(DIRS))
 const TEXT = Object.freeze({
-  info: ['A notice board: the square is the middle of OmniCity, and every road leads back to it.', 'A notice board: OmniServices, in front of the square, will hold resident services.', 'A notice board: the east and south plots are saved for big buildings.', 'A notice board: the rivers run west to east and north to south, and the bridges are on the roads.'],
+  info: ['A notice board: the square is the middle of OmniCity, and every road leads back to it.', 'A notice board: OmniServices, in front of the square, will hold resident services.', 'A notice board: the OmniSchool stands east of the square, and the south plot is saved for another big building.', 'A notice board: the rivers run west to east and north to south, and the bridges are on the roads.'],
   shop: ['A shop panel. The OmniShop is not open yet; shelves arrive in a later build.', 'A shop panel. A chip shop will stand here one day.'],
   door: ['A door panel. The building behind it is not open yet.'],
   event: ['A spark pops up from the panel. +1 spark.', 'The panel hums and a spark floats up. +1 spark.', 'A small light jumps from the tile into your hand. +1 spark.'],
@@ -29,7 +29,7 @@ const SPECIAL = Object.freeze({
   '-126,0': { type: 'door', id: 'corpdoor', label: 'OmniStarCorp door', text: 'The OmniStarCorp door. Step through to go back inside.' },
   '0,-147': { type: 'door', id: 'services', label: 'OmniServices door', text: 'The OmniServices door. Resident services are not open yet; they are coming.' },
   '0,21': { type: 'info', id: 'square', label: 'The Square', text: 'The Square: the middle of OmniCity.' },
-  '133,0': { type: 'info', id: 'eastplot', label: 'East plot', text: 'The east plot is reserved for a major building.' },
+  '133,0': { type: 'door', id: 'school', label: 'OmniSchool door', text: 'The OmniSchool (the OmniEducationCenter). Classes are coming; the doors are not open yet.' },
   '0,133': { type: 'info', id: 'southplot', label: 'South plot', text: 'The south plot is reserved for a major building.' },
   '0,-378': { type: 'view', id: 'bridgenorth', label: 'North river bridge', text: 'The north river bridge: the river runs west to east below you.' },
   '378,0': { type: 'view', id: 'bridgeeast', label: 'East river bridge', text: 'The east river bridge: the river runs north to south below you.' }
@@ -51,7 +51,7 @@ function make (ix, iz) {
   const x = ix * STEP, z = iz * STEP, key = keyOf(x, z), sp = SPECIAL[key]
   if (sp) return Object.freeze({ key, x, z, ix, iz, ...sp })
   const rng = makeRng(C.CITY.seed * 31 + (ix + 200) * 7919 + (iz + 200) * 104729); const r = rng()
-  let type = r < 0.6 ? 'empty' : r < 0.72 ? 'info' : r < 0.8 ? 'shop' : r < 0.86 ? 'door' : r < 0.93 ? 'event' : 'story'
+  let type = r < 0.84 ? 'empty' : r < 0.89 ? 'info' : r < 0.92 ? 'shop' : r < 0.95 ? 'door' : r < 0.98 ? 'event' : 'story'   // most of the board is plain road: only about a sixth of the panels do anything
   if (x % C.CITY.pitch === 0 && z % C.CITY.pitch === 0 && ((x / C.CITY.pitch + z / C.CITY.pitch) & 1) === 0) type = 'view'   // street corners give views
   const list = TEXT[type]; return Object.freeze({ key, x, z, ix, iz, type, id: type + ':' + key, label: LOOK[type].name, text: list[Math.floor(rng() * list.length)] })
 }

@@ -19,7 +19,7 @@ test('the context tree has the two floors beside the lobby; links to a floor lan
 })
 test('every floor: valid parts, a good walking map, nothing in the way, targets reachable, emitters valid, bounds hold the spawn', () => {
   for (const id of F.FLOOR_IDS) {
-    const f = F.FLOORS[id]; if (f.city) { assert.equal(f.destinations.length, f.destinations.filter(d => f.targets.some(t => t.id === d[0])).length, "city destinations"); for (const e of F.floorEmitters(id)) assert.deepEqual(checkEmitter(e), []); continue }; if (f.atrium) { assert.ok(f.targets.length >= 7 && f.destinations.length === f.targets.length, 'tower targets'); for (const e of F.floorEmitters(id)) assert.deepEqual(checkEmitter(e), [], e.id); continue }
+    const f = F.FLOORS[id]; if (f.city) { assert.equal(f.destinations.length, f.destinations.filter(d => f.targets.some(t => t.id === d[0])).length, "city destinations"); for (const e of F.floorEmitters(id)) assert.deepEqual(checkEmitter(e), []); continue }; if (f.atrium) { assert.ok(f.targets.length >= 7 && f.destinations.length === f.targets.length - 5 + 1, 'tower targets: the five meeting spheres share one pad button'); for (const e of F.floorEmitters(id)) assert.deepEqual(checkEmitter(e), [], e.id); continue }
     assert.ok(f.parts.length > 10 && f.parts.length < 160, id)
     assert.equal(new Set(f.parts.map(p => p.id)).size, f.parts.length, id + ' unique ids')
     for (const p of f.parts) { assert.ok(L.MATERIALS[p.mat], p.id); assert.ok(L.SHAPES.includes(p.shape), p.id); assert.ok([...p.pos, ...p.size].every(Number.isFinite), p.id) }

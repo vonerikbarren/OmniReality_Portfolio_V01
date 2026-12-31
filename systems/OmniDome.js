@@ -35,5 +35,13 @@ export default class OmniDome {
     return this._apply(D.addRow(this.dome, dir > 0 ? Math.max(r, 1) : Math.min(r, -1)))
   }
   shrinkRow (dir) { const rows = Object.keys(this.dome.rows).map(Number), r = dir > 0 ? Math.max(...rows) : Math.min(...rows); return this._apply(D.removeRow(this.dome, r)) }
+  setFace (addr, face) { return this._apply(D.setFace(this.dome, addr, face)) }
+  setNote (addr, text, title) { return this._apply(D.setNote(this.dome, addr, text, title)) }
+  /** Make a new note panel in the first free front slot (the ring grows to eight columns if the four are taken). { ok, addr } */
+  addNote (text = '', title = 'My note', face = 'in') {
+    let a = D.firstFree(this.dome, 0); if (!a && this.dome.cols < 8) { const c = this.setCols(8); if (!c.ok) return c; a = D.firstFree(this.dome, 0) }
+    if (!a) return { ok: false, error: 'no free slot in the front row: clear a panel first' }
+    const r = this.setPanel(a, { space: 'note', view: 'notes', title, kind: 'note', face, text }); return r.ok ? { ok: true, addr: a, dome: this.dome } : r
+  }
   reset () { this.dome = D.defaultDome(); if (this.o.store) this.o.store.clear(); this._emit('omni:dome-changed', { dome: this.dome, reset: true }); return { ok: true, dome: this.dome } }
 }

@@ -9,6 +9,7 @@
  */
 import { partBox } from './OmniLobbyModel.js'
 import { TARGETS as ATRIUM_TARGETS, SPAWN as ATRIUM_SPAWN } from './OmniAtriumModel.js'
+import { MEET_TARGETS } from './OmniOfficeModel.js'
 import { TARGETS as CITY_TARGETS, SPAWN as CITY_SPAWN, PAD_IDS as CITY_PAD } from './OmniCityModel.js'
 
 const P = (id, shape, pos, size, mat) => Object.freeze({ id, shape, pos: Object.freeze(pos), size: Object.freeze(size), mat })
@@ -66,10 +67,10 @@ export const FLOORS = Object.freeze({
   // V333: the workstation floor is now the tower (utils/OmniAtriumModel.js, drawn by modules/OmniAtrium.js): its targets come from there
   workstation: Object.freeze({
     id: 'workstation', name: 'The tower', atrium: true, parts: Object.freeze([]), labels: Object.freeze([]),
-    targets: ATRIUM_TARGETS, nodes: Object.freeze({}), edges: Object.freeze([]),
+    targets: Object.freeze([...ATRIUM_TARGETS, ...MEET_TARGETS]), nodes: Object.freeze({}), edges: Object.freeze([]),
     bounds: Object.freeze({ minX: -60, maxX: 60, minZ: -60, maxZ: 60, maxY: 240 }),
     spawn: Object.freeze({ pos: ATRIUM_SPAWN.pos, look: ATRIUM_SPAWN.look, orbitTarget: Object.freeze([0, 12, 0]) }),
-    destinations: Object.freeze(['floor', 'desk', 'manager', 'labs', 'ceo', 'lobby'].flatMap(g => ATRIUM_TARGETS.filter(t => t.group === g).map(t => [t.id, t.label]))),
+    destinations: Object.freeze(['floor', 'desk', 'manager', 'meet', 'labs', 'ceo', 'lobby'].flatMap(g => g === 'meet' ? [['meet', 'Meeting sphere (this floor)']] : ATRIUM_TARGETS.filter(t => t.group === g).map(t => [t.id, t.label]))),
     blockers: Object.freeze([])
   }),
   // V338: OmniCity, the street outside (utils/OmniCityModel.js, drawn by modules/OmniCity.js)
