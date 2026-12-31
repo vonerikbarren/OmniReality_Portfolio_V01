@@ -45,7 +45,7 @@ export default class OmniLobby {
 
   init () {
     this.group = new THREE.Group(); this.group.name = 'OmniLobby'
-    this.parts = buildLayout()
+    this.parts = buildLayout({ city: !(typeof window !== 'undefined' && window.__OMNI_SITE && window.__OMNI_SITE.guestOnly) })
     const gateParts = this.parts.filter(p => /^gateBeam\d$/.test(p.id))   // V329: separate objects so they can change with the badge
     const byMat = groupByMaterial(this.parts.filter(p => !gateParts.includes(p)))
     const edgeGeos = []
@@ -72,7 +72,7 @@ export default class OmniLobby {
       edgeGeos.forEach(g => g.dispose()); lines.name = 'lobby-edges'; lines.raycast = () => {}; lines.userData.omniLobby = true
       this.group.add(lines); this._geos.push(lines.geometry); this._mats.push(lines.material); this.stats.lines = 1
     }
-    this._addSign()
+    this._addSign(); this._addCitySign()
     this._addFace()
     this._addGates(gateParts)
     this._addFeedWall()
@@ -120,6 +120,18 @@ export default class OmniLobby {
     this._ray.setFromCamera({ x: ((clientX - r.left) / r.width) * 2 - 1, y: -((clientY - r.top) / r.height) * 2 + 1 }, this.ctx.camera)
     const hit = this._ray.intersectObjects([...this._targetMeshes.values()], false)[0]
     return hit ? hit.object.userData.lobbyTarget : null
+  }
+
+  _addCitySign () {
+    if (!this.parts.some(p => p.id === 'citySign')) return
+    try {
+      const c = document.createElement('canvas'); c.width = 768; c.height = 136
+      const g = c.getContext('2d'); g.fillStyle = '#2a2d36'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#f4f1e8'; g.textAlign = 'center'; g.textBaseline = 'middle'
+      g.font = '600 70px "Courier New", monospace'; g.fillText('OmniCity', 384, 52); g.fillStyle = '#d8b45a'; g.font = '28px "Courier New", monospace'; g.fillText('E X I T   T O   T H E   S T R E E T', 384, 108)
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), plane = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.5), mat)
+      plane.position.set(0, 8.2, -4.5); plane.rotation.y = Math.PI; plane.name = 'lobby-city-sign'; plane.raycast = () => {}; plane.userData.omniLobby = true
+      this.group.add(plane); this._geos.push(plane.geometry); this._mats.push(mat); this._cityTex = tex
+    } catch (_) { /* no canvas (headless test) */ }
   }
 
   _addSign () {

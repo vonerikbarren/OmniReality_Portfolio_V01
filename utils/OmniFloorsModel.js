@@ -8,6 +8,8 @@
  * (utils/OmniContextModel.js: 'workstation', 'ceo').
  */
 import { partBox } from './OmniLobbyModel.js'
+import { TARGETS as ATRIUM_TARGETS, SPAWN as ATRIUM_SPAWN } from './OmniAtriumModel.js'
+import { TARGETS as CITY_TARGETS, SPAWN as CITY_SPAWN, PAD_IDS as CITY_PAD } from './OmniCityModel.js'
 
 const P = (id, shape, pos, size, mat) => Object.freeze({ id, shape, pos: Object.freeze(pos), size: Object.freeze(size), mat })
 const T = (id, label, group, pos, r, stand) => Object.freeze({ id, label, group, pos: Object.freeze(pos), r, stand })
@@ -61,24 +63,20 @@ function ceoParts () {
 }
 
 export const FLOORS = Object.freeze({
+  // V333: the workstation floor is now the tower (utils/OmniAtriumModel.js, drawn by modules/OmniAtrium.js): its targets come from there
   workstation: Object.freeze({
-    id: 'workstation', name: 'Workstation floor', parts: workstationParts(),
-    labels: Object.freeze([
-      Object.freeze({ text: 'YOUR WORKSTATION', sub: 'one big room, no barriers', pos: Object.freeze([-4, 4.2, -26]), size: Object.freeze([4.6, 1.2]), rotY: 0 }),
-      Object.freeze({ text: 'CEO OFFICE', sub: 'straight ahead', pos: Object.freeze([0, 6, -49.4]), size: Object.freeze([6, 1.4]), rotY: 0 }),
-      Object.freeze({ text: 'LOBBY', sub: 'elevator', pos: Object.freeze([0, 6, -4.6]), size: Object.freeze([5, 1.2]), rotY: Math.PI })
-    ]),
-    targets: Object.freeze([
-      T('workstation', 'My workstation', 'workstation', [-4, 2, -26], 2.4, 'ws'),
-      T('ceodoor', "CEO's office", 'ceo', [0, 3, -49.3], 2.6, 'door'),
-      T('liftback', 'Back to the lobby', 'lobby', [0, 3, -4.9], 2.4, 'lift')
-    ]),
-    nodes: Object.freeze({ lift: [0, -7.2], spawn: [0, -9], aisle: [0, -26], ws: [-1.8, -26], door: [0, -46.5] }),
-    edges: Object.freeze([['lift', 'spawn'], ['spawn', 'aisle'], ['aisle', 'ws'], ['aisle', 'door']]),
-    bounds: Object.freeze({ minX: -24, maxX: 24, minZ: -50, maxZ: -4, maxY: 12 }),
-    spawn: Object.freeze({ pos: Object.freeze([0, 2.5, -9]), look: Object.freeze([0, 3, -30]), orbitTarget: Object.freeze([0, 2.5, -19]) }),
-    destinations: Object.freeze([['workstation', 'My workstation'], ['ceodoor', "CEO's office"], ['liftback', 'Back to the lobby']]),
-    blockers: Object.freeze(['desk', 'deskMine'])   // part ids (prefix match) that stop you below head height
+    id: 'workstation', name: 'The tower', atrium: true, parts: Object.freeze([]), labels: Object.freeze([]),
+    targets: ATRIUM_TARGETS, nodes: Object.freeze({}), edges: Object.freeze([]),
+    bounds: Object.freeze({ minX: -60, maxX: 60, minZ: -60, maxZ: 60, maxY: 240 }),
+    spawn: Object.freeze({ pos: ATRIUM_SPAWN.pos, look: ATRIUM_SPAWN.look, orbitTarget: Object.freeze([0, 12, 0]) }),
+    destinations: Object.freeze(['floor', 'desk', 'manager', 'labs', 'ceo', 'lobby'].flatMap(g => ATRIUM_TARGETS.filter(t => t.group === g).map(t => [t.id, t.label]))),
+    blockers: Object.freeze([])
+  }),
+  // V338: OmniCity, the street outside (utils/OmniCityModel.js, drawn by modules/OmniCity.js)
+  omnicity: Object.freeze({
+    id: 'omnicity', name: 'OmniCity', city: true, parts: Object.freeze([]), labels: Object.freeze([]), targets: CITY_TARGETS, nodes: Object.freeze({}), edges: Object.freeze([]), range: 480,
+    bounds: Object.freeze({ minX: -750, maxX: 750, minZ: -750, maxZ: 750, maxY: 1200 }), spawn: Object.freeze({ pos: CITY_SPAWN.pos, look: CITY_SPAWN.look, orbitTarget: CITY_SPAWN.look }),
+    destinations: Object.freeze(CITY_PAD.map(id => [id, CITY_TARGETS.find(t => t.id === id).label])), blockers: Object.freeze([])
   }),
   ceo: Object.freeze({
     id: 'ceo', name: "CEO's office", parts: ceoParts(),
@@ -111,7 +109,7 @@ export const JOURNEY = Object.freeze(['workstation', 'ceo', 'omnimus'])
 /** The target to lock on first on a floor, given which steps are done. */
 export function nextTarget (floor, steps) {
   const done = new Set(Array.isArray(steps) ? steps : [])
-  if (floor === 'workstation') return done.has('workstation') ? 'ceodoor' : 'workstation'
+  if (floor === 'workstation') return done.has('workstation') ? 'ceotop' : 'floor3'
   if (floor === 'ceo') return done.has('ceo') ? 'omnidoor' : 'ceo'
   return null
 }
@@ -142,6 +140,6 @@ export function constrainFloor (floor, prev, next) {
 /** Tooth emitters for a floor: what the pad can sense. Everything on the floors is for Members (level 2), except the way back. */
 export function floorEmitters (floor) {
   const f = FLOORS[floor]; if (!f) return []
-  const type = { workstation: 'identity', ceodoor: 'space', liftback: 'space', ceo: 'identity', omnidoor: 'space', ceoback: 'space' }
-  return f.targets.map(t => ({ id: t.id, label: t.label, type: type[t.id] || 'information', pos: [t.pos[0], t.pos[1], t.pos[2]], range: 60, needs: 0 }))
+  const type = { ceotop: 'space', liftback: 'space', ceo: 'identity', omnidoor: 'space', ceoback: 'space' }
+  return f.targets.map(t => ({ id: t.id, label: t.label, type: type[t.id] || (/^floor/.test(t.id) ? 'space' : 'information'), pos: [t.pos[0], t.pos[1], t.pos[2]], range: f.range || 60, needs: 0 }))
 }

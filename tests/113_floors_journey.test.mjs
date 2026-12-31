@@ -19,7 +19,8 @@ test('the context tree has the two floors beside the lobby; links to a floor lan
 })
 test('every floor: valid parts, a good walking map, nothing in the way, targets reachable, emitters valid, bounds hold the spawn', () => {
   for (const id of F.FLOOR_IDS) {
-    const f = F.FLOORS[id]; assert.ok(f.parts.length > 10 && f.parts.length < 160, id)
+    const f = F.FLOORS[id]; if (f.city) { assert.equal(f.destinations.length, f.destinations.filter(d => f.targets.some(t => t.id === d[0])).length, "city destinations"); for (const e of F.floorEmitters(id)) assert.deepEqual(checkEmitter(e), []); continue }; if (f.atrium) { assert.ok(f.targets.length >= 7 && f.destinations.length === f.targets.length, 'tower targets'); for (const e of F.floorEmitters(id)) assert.deepEqual(checkEmitter(e), [], e.id); continue }
+    assert.ok(f.parts.length > 10 && f.parts.length < 160, id)
     assert.equal(new Set(f.parts.map(p => p.id)).size, f.parts.length, id + ' unique ids')
     for (const p of f.parts) { assert.ok(L.MATERIALS[p.mat], p.id); assert.ok(L.SHAPES.includes(p.shape), p.id); assert.ok([...p.pos, ...p.size].every(Number.isFinite), p.id) }
     assert.deepEqual(L.blockedNodes(f.parts, f.nodes), [], id); assert.deepEqual(L.blockedEdges(f.parts, f.nodes, f.edges), [], id)
@@ -33,15 +34,12 @@ test('every floor: valid parts, a good walking map, nothing in the way, targets 
   assert.equal(F.isPlace('lobby'), true); assert.equal(F.isPlace('omnimus'), false); assert.equal(F.isFloor('ceo'), true)
 })
 test('floor walls and desks: you slide off a desk, stay inside the room and may fly over the desks', () => {
-  let r = F.constrainFloor('workstation', { x: -4, y: 2.5, z: -20 }, { x: -4, y: 2.5, z: -26 }); assert.equal(r.hit, 'desk'); assert.ok(Math.abs(r.z + 26) > 0.8)
-  r = F.constrainFloor('workstation', { x: -4, y: 6, z: -20 }, { x: -4, y: 6, z: -26 }); assert.equal(r.hit, null)
-  r = F.constrainFloor('workstation', { x: 0, y: 2.5, z: -20 }, { x: 99, y: 2.5, z: -99 }); assert.equal(r.hit, 'bounds'); assert.ok(r.x < 24 && r.z > -50)
-  r = F.constrainFloor('ceo', { x: 0, y: 2.5, z: -26 }, { x: 0, y: 2.5, z: -31 }); assert.equal(r.hit, 'desk')
+  let r = F.constrainFloor('ceo', { x: 0, y: 2.5, z: -26 }, { x: 0, y: 2.5, z: -31 }); assert.equal(r.hit, 'desk')
   assert.equal(F.constrainFloor('nope', { x: 1, y: 2, z: 3 }, { x: 5, y: 2, z: 5 }).hit, 'bounds'); assert.equal(F.constrainFloor('ceo', { x: 0, y: 2, z: -20 }, { x: NaN, y: 2, z: 0 }).hit, 'bounds')
   for (const id of F.FLOOR_IDS) for (const n of Object.values(F.FLOORS[id].nodes)) assert.equal(F.constrainFloor(id, { x: n[0], y: 2.5, z: n[1] }, { x: n[0], y: 2.5, z: n[1] }).hit, null, id + ' node ' + n)
 })
 test('the next target follows the steps', () => {
-  assert.equal(F.nextTarget('workstation', []), 'workstation'); assert.equal(F.nextTarget('workstation', ['workstation']), 'ceodoor')
+  assert.equal(F.nextTarget('workstation', []), 'floor3'); assert.equal(F.nextTarget('workstation', ['workstation']), 'ceotop')
   assert.equal(F.nextTarget('ceo', []), 'ceo'); assert.equal(F.nextTarget('ceo', ['workstation', 'ceo']), 'omnidoor'); assert.equal(F.nextTarget('lobby', []), null); assert.equal(F.nextTarget('ceo', 'junk'), 'ceo')
 })
 test('the CEO conversation: complete tree, new and returning, bad choices do nothing, every path can end', () => {
@@ -50,7 +48,7 @@ test('the CEO conversation: complete tree, new and returning, bad choices do not
   const bad = C.step(s, 9); assert.equal(bad.state, s); assert.deepEqual(bad.actions, [])
   let r = C.step(s, 2); assert.deepEqual(r.actions, ['walk:omnimus']); assert.equal(r.view.closed, true); r = C.step(s, 3); assert.deepEqual(r.actions, ['walk:back'])
   r = C.step(s, 0); assert.deepEqual(r.actions, ['mark']); assert.equal(r.state.node, 'what')
-  for (const id of C.NODE_IDS) { let st = { node: id, name: '' }, n = 0; while (st.node !== 'end' && n++ < 20) st = C.step(st, st.node === 'bye' || st.node === 'omnimus' ? 0 : C.NODE_IDS.includes(st.node) ? 2 : 0).state; assert.equal(st.node, 'end', id) }
+  for (const id of C.NODE_IDS) { let st = { node: id, name: '' }, n = 0; while (st.node !== 'end' && n++ < 20) st = C.step(st, st.node === 'bye' || st.node === 'omnimus' ? 0 : /^labs/.test(st.node) ? C.NODES[st.node].choices.length - 1 : C.NODE_IDS.includes(st.node) ? 2 : 0).state; assert.equal(st.node, 'end', id) }
 })
 test('the CEO service talks, refuses when closed, announces actions and closes when you leave', () => {
   const heard = [], acts = [], win = { addEventListener () {}, removeEventListener () {}, dispatchEvent (e) { (e.type === 'omni:talk' ? heard : acts).push(e.detail); return true } }
@@ -69,10 +67,10 @@ test('the journey: steps in order and once, saved, wiped; skip needs Member and 
   const j = new OmniJourney({}, { store: st, win: null, context: () => ctx, fade: () => fade, level: () => level, floor: () => floor, ceo: () => ({ open: () => locks.push('ceo-open') }) }); j.init()
   assert.equal(j.canSkip(), false); assert.equal((await j.skip()).ok, false)
   j.arrive('elevator1'); await new Promise(r => setTimeout(r, 5)); assert.deepEqual(moves, ['workstation'])
-  j.arrive('workstation'); assert.equal(j.has('workstation'), true); assert.equal(locks.at(-1), 'ceodoor'); assert.equal(j.next('workstation'), 'ceodoor')
-  j.arrive('ceodoor'); await new Promise(r => setTimeout(r, 5)); assert.deepEqual(moves, ['workstation', 'ceo'])
-  j.arrive('ceo'); assert.equal(locks.at(-1), 'ceo-open'); j._ceoAction('walk:omnimus'); assert.equal(j.has('ceo'), true); assert.equal(locks.at(-1), 'go:omnidoor')
-  j.arrive('omnidoor'); await new Promise(r => setTimeout(r, 5)); assert.equal(moves.at(-1), 'omnimus'); assert.deepEqual(j.get().steps, ['workstation', 'ceo', 'omnimus'])
+  j.arrive('floor3'); assert.equal(j.has('workstation'), true); assert.equal(locks.at(-1), 'ceotop'); assert.equal(j.next('workstation'), 'ceotop')
+  j.arrive('ceotop'); await new Promise(r => setTimeout(r, 5)); assert.deepEqual(moves, ['workstation'], 'V335: the CEO is met in the sphere, no ride'); assert.equal(locks.at(-1), 'ceo-open'); assert.equal(j.has('ceo'), true)
+  j._ceoAction('walk:omnimus'); await new Promise(r => setTimeout(r, 5)); assert.equal(j.has('ceo'), true); assert.equal(moves.at(-1), 'omnimus', 'the door is in the sphere')
+  assert.deepEqual(j.get().steps, ['workstation', 'ceo', 'omnimus'])
   assert.equal(st.load().steps.length, 3); assert.equal(j.mark('workstation'), false); assert.equal(j.mark('bogus'), false)
   here = 'lobby'; assert.equal(j.canSkip(), true); const sk = await j.skip(); assert.equal(sk.ok, true); assert.equal(moves.at(-1), 'omnimus'); level = 1; assert.equal(j.canSkip(), false)
   const j2 = new OmniJourney({}, { store: st, win: null, context: () => ctx, fade: () => fade, level: () => 2 }); j2.init(); assert.equal(j2.canSkip(), true, 'steps survive a reload')

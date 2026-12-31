@@ -43,11 +43,13 @@ export default class OmniJourney {
   arrive (id, viaConnect = false) {
     const here = this._here(), floor = this.o.floor && this.o.floor()
     if (this.busy) return
+    if (here === 'lobby' && id === 'citydoor') { const ctx = this.o.context && this.o.context(); if (!(ctx && ctx.guestOnly)) this.ride('omnicity').then((r) => { if (r && !r.ok) this._emit('omni:walk-refused', { error: r.error || 'you cannot go outside yet' }) }); return }   // V338: the door leads out to OmniCity (a fade)
     if (here === 'lobby' && /^elevator/.test(id)) { if (this.level() >= 2) this.ride('workstation'); return }
     if (here === 'workstation') {
-      if (id === 'workstation') { this.mark('workstation'); if (floor && floor.lock) floor.lock('ceodoor') }
-      else if (id === 'ceodoor') this.ride('ceo')
+      if (id === 'floor3') { this.mark('workstation'); if (floor && floor.lock) floor.lock('ceotop') }   // V333: floor 3 is yours
+      else if (id === 'ceotop') { const c = this.o.ceo && this.o.ceo(); if (c) c.open(); this.mark('ceo') }   // (open first: the first time he introduces himself)   // V335: the CEO talks in his sphere
       else if (id === 'liftback') this.ride('lobby')
+    } else if (here === 'omnicity') {   // V339: the panels do the work (landing on the OmniStarCorp door panel rides you back in)
     } else if (here === 'ceo') {
       if (id === 'ceo') { const c = this.o.ceo && this.o.ceo(); if (c) c.open() }
       else if (id === 'omnidoor') { this.mark('ceo'); this.ride('omnimus') }
@@ -58,8 +60,8 @@ export default class OmniJourney {
   _ceoAction (a) {
     const floor = this.o.floor && this.o.floor()
     if (a === 'mark') this.mark('ceo')
-    else if (a === 'walk:omnimus') { this.mark('ceo'); if (floor && floor.go) floor.go('omnidoor') }
-    else if (a === 'walk:back') { if (floor && floor.go) floor.go('ceoback') }
+    else if (a === 'walk:omnimus') { this.mark('ceo'); if (this._here() === 'workstation') this.ride('omnimus'); else if (floor && floor.go) floor.go('omnidoor') }   // V335: the door is in the sphere
+    else if (a === 'walk:back') { if (this._here() === 'workstation') { if (floor && floor.leaveSphere) floor.leaveSphere() } else if (floor && floor.go) floor.go('ceoback') }
   }
 
   /** Fade, then go to a place. Resolves with the result of the move. */
@@ -71,6 +73,12 @@ export default class OmniJourney {
     const move = () => { result = ctx.go(id) }
     const done = () => { this.busy = false; this._emit('omni:ride-done', { to: id, ok: !!(result && result.ok) }); return result }
     return (fade ? fade.run(move) : Promise.resolve(move())).then(done, done)
+  }
+  /** V336: disconnect from Omnimus (the ribbon's OmniStar tab): back to the tower, at your own desk. */
+  disconnect () {
+    if (this._here() !== 'omnimus') return { ok: false, error: 'You are not connected to Omnimus' }
+    this.ride('workstation').then((r) => { const A = this.o.atrium && this.o.atrium(); if (r && r.ok && A && A.land) A.land('mydesk') })
+    return { ok: true }
   }
   /** Returning Member who has met the CEO: straight to Omnimus. */
   skip () { if (!this.canSkip()) return Promise.resolve({ ok: false, error: this.level() < 2 ? 'a Member badge is needed' : 'meet the CEO once first' }); return this.ride('omnimus') }

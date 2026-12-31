@@ -22,6 +22,8 @@ import { NAME_MAX } from '../utils/OmniProfileModel.js'
 import { isPlace, FLOORS } from '../utils/OmniFloorsModel.js'
 import { LIMITS as FD_LIMITS, KIND_LOOK } from '../utils/OmniFeedModel.js'
 import { LIMITS as NB_LIMITS, KINDS as NB_KINDS, stamp } from '../utils/OmniNotebookModel.js'
+import * as LB from '../utils/OmniLabsModel.js'
+const LAB_PAD = LB.PAD_IDS
 
 const GLYPH = { dot: '\u00B7', ring: '\u25CB', diamond: '\u25C7', solid: '\u25CF', cross: '\u2715' }
 const FACES = { identity: 'ID', information: 'INFO', space: 'SPACE', time: 'TIME', power: 'POWER', expression: 'EXPR' }
@@ -51,6 +53,8 @@ const CSS = `
 #omni-pad .pad-go { width: 100%; font-weight: 700; background: #1d2230; color: #f7f8fa; border-color: #1d2230; }
 #omni-pad .pad-go small { display: block; font-weight: 400; opacity: 0.8; font-size: 11px; }
 #omni-pad .pad-list { display: flex; flex-direction: column; gap: 6px; }
+#omni-pad .pad-steps { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+#omni-pad .pad-steps .pad-roll { grid-column: 1 / -1; font-weight: 700; }
 #omni-pad .pad-status { min-height: 1.3em; font-size: 12px; color: #3a4153; }
 #omni-pad .pad-stop { display: none; }
 #omni-pad.is-walking .pad-stop { display: block; }
@@ -103,7 +107,7 @@ export default class OmniPad {
     // the body: slides up
     const body = el('div', 'pad-body'); body.id = 'omni-pad-body'; this.body = body
     const tabs = el('div', 'pad-tabs'); tabs.setAttribute('role', 'tablist'); this.tabBtns = {}; this.panes = {}
-    for (const [id, label] of [['go', 'Go'], ['talk', 'Talk'], ['id', 'ID'], ['notes', 'Notes'], ['people', 'People'], ['feed', 'Feed']]) { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = id; b.addEventListener('click', () => this.showTab(id)); tabs.appendChild(b); this.tabBtns[id] = b; this.panes[id] = el('div', 'pad-pane') }
+    for (const [id, label] of [['go', 'Go'], ['talk', 'Talk'], ['id', 'ID'], ['notes', 'Notes'], ['people', 'People'], ['feed', 'Feed'], ['dome', 'Dome']]) { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = id; b.addEventListener('click', () => this.showTab(id)); tabs.appendChild(b); this.tabBtns[id] = b; this.panes[id] = el('div', 'pad-pane') }
 
     // Go
     this.go = el('button', 'pad-go'); this.go.type = 'button'
@@ -113,7 +117,10 @@ export default class OmniPad {
     this.skip = el('button', 'pad-skip', 'Skip ahead to Omnimus'); this.skip.type = 'button'; this.skip.hidden = true   // V332: a returning Member who has met the CEO
     this.setDestinations(PAD_DESTINATIONS)
     this.status = el('div', 'pad-status', '')
-    this.panes.go.append(this.go, this.list, this.skip, this.status)
+    this.steps = el('div', 'pad-steps'); this.steps.hidden = true   // V339: board-game moves in OmniCity
+    for (const [d, label] of [['north', 'North'], ['west', 'West'], ['east', 'East'], ['south', 'South']]) { const b = el('button', 'pad-step', label); b.type = 'button'; b.dataset.dir = d; b.addEventListener('click', () => { const C = SERVICES.city, r = C ? C.step(d) : { ok: false, error: 'the city is not running' }; if (!r.ok) this.status.textContent = r.error }); this.steps.appendChild(b) }
+    this.rollBtn = el('button', 'pad-roll', 'Roll the dice'); this.rollBtn.type = 'button'; this.rollBtn.addEventListener('click', () => { const C = SERVICES.city, r = C ? C.roll() : { ok: false, error: 'the city is not running' }; if (!r.ok) this.status.textContent = r.error }); this.steps.appendChild(this.rollBtn)
+    this.panes.go.append(this.go, this.list, this.steps, this.skip, this.status)
 
     // Talk
     this.say = el('div', 'pad-say', 'Walk up to the receptionist, or press Talk below.'); this.say.setAttribute('aria-live', 'polite')
@@ -162,8 +169,14 @@ export default class OmniPad {
     this.fPost = el('button', 'pad-f-post', 'Post to my feed'); this.fPost.type = 'button'; this.fStatus = el('div', 'pad-note pad-f-status', '')
     this.panes.feed.append(fr, this.feedWhere, this.feedList, this.feedRead, this.feedPin, el('div', 'pad-h', 'POST YOUR OWN'), this.fTitle, this.fBody, this.fPost, this.fStatus)
 
+    // Dome (V334): spin the ring of widgets, build rows, carry it with you
+    const dbtn = (cls, t) => { const b = el('button', cls, t); b.type = 'button'; return b }
+    this.dLeft = dbtn('pad-dome-left', 'Spin left'); this.dRight = dbtn('pad-dome-right', 'Spin right'); this.dRowUp = dbtn('pad-dome-rowup', 'Row above'); this.dRowDown = dbtn('pad-dome-rowdown', 'Row below'); this.dCarry = dbtn('pad-dome-carry', 'Carry my dome: off'); this.dSit = dbtn('pad-dome-sit', 'Go to my desk')
+    const dr1 = el('div', 'pad-row'); dr1.append(this.dLeft, this.dRight); const dr2 = el('div', 'pad-row'); dr2.append(this.dRowUp, this.dRowDown)
+    this.domeWhere = el('div', 'pad-note pad-dome-where', ''); this.domeList = el('div', 'pad-list pad-dome-list')
+    this.domeTut = el('div', 'pad-note pad-dome-tut', ''); this.panes.dome.append(this.domeWhere, this.domeTut, dr1, dr2, this.dCarry, this.dSit, this.domeList)
     this.connect = el('button', 'pad-connect', 'Connect'); this.connect.type = 'button'; this.connect.hidden = true
-    body.append(tabs, this.panes.go, this.panes.talk, this.panes.id, this.panes.notes, this.panes.people, this.panes.feed, this.connect)
+    body.append(tabs, this.panes.go, this.panes.talk, this.panes.id, this.panes.notes, this.panes.people, this.panes.feed, this.panes.dome, this.connect)
     card.append(this.bar, body); root.appendChild(card); parent.appendChild(root); this.root = root
 
     this.bar.addEventListener('click', () => this.toggle())
@@ -171,7 +184,7 @@ export default class OmniPad {
     this.go.addEventListener('click', () => this._goTo(this.locked || 'receptionist'))
     this.stop.addEventListener('click', () => { const w = SERVICES.walk; if (w) w.stop('you pressed Stop') })
     this.connect.addEventListener('click', () => { const T = SERVICES.tooth; if (!T) return; const h = T.get().head; if (!h.id) return; const r = T.connect(h.id); this.status.textContent = r.ok ? 'Connected: ' + h.label : r.error; if (!r.ok) this.showTab('go') })
-    this.talkStart.addEventListener('click', () => { const c = this._here(); const S = c === 'ceo' ? SERVICES.ceo : SERVICES.reception; if (S) S.open() })
+    this.talkStart.addEventListener('click', () => { const c = this._here(); const S = c === 'ceo' ? SERVICES.ceo : c === 'workstation' ? SERVICES.manager : c === 'omnicity' ? null : SERVICES.reception; if (S) S.open() })
     this.skip.addEventListener('click', () => { const J = SERVICES.journey; if (J) J.skip().then((r) => { if (r && !r.ok && r.error) this.status.textContent = r.error }) })
     this.ringBtn.addEventListener('click', () => { const R = SERVICES.reception; if (R) this.idStatus.textContent = R.openRing() ? 'The key ring is open: any complete entry works (showcase).' : 'The key ring is not available here.' })
     this.noteAdd.addEventListener('click', () => { const N = SERVICES.notebook; if (!N) return; const r = N.addNote(this.noteBox.value); this.nbStatus.textContent = r.ok ? 'Written down.' : r.error; if (r.ok) this.noteBox.value = '' })
@@ -191,7 +204,7 @@ export default class OmniPad {
     on('omni:walk-start', (e) => { this.walking = true; root.classList.add('is-walking'); this.status.textContent = 'Walking to ' + ((e.detail && e.detail.label) || '') + '...'; this._later(1500) })
     on('omni:walk-done', (e) => {
       this.walking = false; root.classList.remove('is-walking')
-      const dd = e.detail || {}, t = targetById(dd.id)
+      const dd = e.detail || {}, t = targetById(dd.id) || ((FLOORS[this._here()] || { targets: [] }).targets.find(x => x.id === dd.id))
       this.status.textContent = dd.ok ? 'Arrived: ' + (t ? t.label : '') : 'Stopped (' + (dd.reason || '') + ')'
     })
     on('omni:walk-refused', (e) => { this.status.textContent = (e.detail && e.detail.error) || 'You cannot go there yet'; this.showTab('go'); this.open() })
@@ -200,13 +213,23 @@ export default class OmniPad {
     on('omni:tooth-refused', (e) => { this.status.textContent = (e.detail && e.detail.error) || 'Refused'; this.showTab('go'); this.open() })
     on('omni:talk', (e) => this._talk((e.detail && e.detail.view) || null))
     on('omni:feed-changed', (e) => this._feed(e.detail || {}))
+    on('omni:dome-changed', () => this._dome()); on('omni:dome-sit', () => this._dome())
+    on('omni:labaccess-changed', (e) => { this._dome(); const d = e.detail || {}; if (d.granted) { this.status.textContent = 'LabAccess (Guest) granted: the OmniLabs door on floor 3 is yours now.'; this.showTab('go'); this.open() } })
+    on('omni:atrium-area', (e) => { const labs = e.detail && e.detail.area === 'labs'; this.setDestinations(labs ? LAB_PAD.map(id => [id, LB.targetById(id).label]) : FLOORS.workstation.destinations) })
+    on('omni:city-door', () => { this.status.textContent = 'OmniCity is being built: the street is coming in the next build. You will step out here.'; this.showTab('go'); this.open() })
+    on('omni:lab-door', (e) => { const d = e.detail || {}; this.status.textContent = 'Lab ' + (d.label || '') + ' is closed for now: each lab will teach one skill you need in Omnimus (above the OmniHand level, not built yet).'; this.showTab('go'); this.open() })
+    this.dLeft.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.spin(-1) }); this.dRight.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.spin(1) })
+    this.dCarry.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.setCarryOn(!D.get().carry) }); this.dSit.addEventListener('click', () => { this._goTo('mydesk') })
+    this.dRowUp.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.growRow(1) }); this.dRowDown.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.growRow(-1) })
     on('omni:notebook-changed', (e) => this._book(e.detail || {}))
     on('omni:badge-changed', () => { if (SERVICES.tooth) this._tooth(SERVICES.tooth.get()) })
-    on('omni:context-changed', (e) => { const id = e.detail && e.detail.id; this._places(id); this.setShown(isPlace(id)) })
+    on('omni:panel-landed', (e) => { const d = e.detail || {}; this.status.textContent = (d.first ? 'New panel. ' : '') + (d.text || d.label || '') })
+    on('omni:city-roll', (e) => { const d = e.detail || {}; this.status.textContent = 'Rolled a ' + d.dice + '.' })
+    on('omni:context-changed', (e) => { const id = e.detail && e.detail.id; this._places(id); this.setShown(isPlace(id) && id !== 'omnicity') })
     on('omni:journey-changed', () => this._skipShown())
     on('omni:ride', (e) => { this.status.textContent = 'Going to ' + ((e.detail && e.detail.to) || '') + '...'; this.showTab('go'); this.open() })
     on('omni:ride-done', (e) => { const d = e.detail || {}; if (!d.ok) this.status.textContent = 'Could not go there' })
-    const c = SERVICES.context && SERVICES.context.get && SERVICES.context.get(); this._places(c && c.id); this.setShown(!!(c && isPlace(c.id)))
+    const c = SERVICES.context && SERVICES.context.get && SERVICES.context.get(); this._places(c && c.id); this.setShown(!!(c && isPlace(c.id) && c.id !== 'omnicity'))
     if (SERVICES.tooth) this._tooth(SERVICES.tooth.get())   // the first scan may have been announced before this panel existed
     this._talk(SERVICES.reception ? SERVICES.reception.get().view : null)
     this._book(SERVICES.notebook ? SERVICES.notebook.get() : {})
@@ -232,7 +255,7 @@ export default class OmniPad {
 
   _here () { const c = SERVICES.context && SERVICES.context.get && SERVICES.context.get(); return c ? c.id : null }
   /** The module that draws the place you are in (the lobby, or a floor above it). */
-  _placeModule () { const f = SERVICES.floor; return f && f.visible && f.id ? f : SERVICES.lobby }
+  _placeModule () { return SERVICES.placeNow ? SERVICES.placeNow() : SERVICES.lobby }
   _goTo (id) { const L = this._placeModule(); if (L && L.go) L.go(id) }
   /** The destination buttons follow the place: the lobby's, or the floor's. */
   setDestinations (list) {
@@ -241,8 +264,18 @@ export default class OmniPad {
     for (const [id, label] of list) { const b = d.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.target = id; b.addEventListener('click', () => this._goTo(id)); this.dests.appendChild(b) }
   }
   _places (id) {
-    this.setDestinations(FLOORS[id] ? FLOORS[id].destinations : PAD_DESTINATIONS)
-    this.goSub.textContent = FLOORS[id] ? FLOORS[id].targets[0].label : 'Reception'; this.talkStart.textContent = id === 'ceo' ? 'Talk to the CEO' : 'Talk to the receptionist'; this._skipShown()
+    this.setDestinations(FLOORS[id] ? FLOORS[id].destinations : PAD_DESTINATIONS.filter(d => !(SERVICES.context && SERVICES.context.guestOnly && (d[0] === 'citydoor' || d[0] === 'elevator1'))))
+    if (this.steps) this.steps.hidden = id !== 'omnicity'
+    this.goSub.textContent = FLOORS[id] ? FLOORS[id].targets[0].label : 'Reception'; this.talkStart.textContent = id === 'ceo' ? 'Talk to the CEO' : id === 'workstation' ? 'Talk to the floor manager' : id === 'omnicity' ? 'Nobody to talk to out here yet' : 'Talk to the receptionist'; this._skipShown()
+  }
+  /** Paint the Dome tab. */
+  _dome () {
+    const D = SERVICES.dome; if (!this.domeWhere || !D) return
+    const d = D.get(), rows = Object.keys(d.rows).map(Number).sort((x, y) => y - x)
+    this.domeWhere.textContent = (D.sitting ? 'Sitting at your desk. ' : 'Go to your desk to wear the dome. ') + d.cols + ' columns, rows ' + rows[rows.length - 1] + ' to ' + rows[0] + ', facing column ' + d.yaw + '.'
+    { const LA = SERVICES.labAccess; if (LA && this.domeTut) { const g = LA.get(); this.domeTut.textContent = g.access !== 'none' ? 'LabAccess (Guest): yes' : 'LabAccess tutorial: ' + Object.keys(g.text).map(k => (g.steps.includes(k) ? '[x] ' : '[ ] ') + g.text[k]).join(', ') } }
+    this.dCarry.textContent = 'Carry my dome: ' + (d.carry ? 'on' : 'off')
+    this.domeList.replaceChildren(); for (const p of D.panels()) { const r = this.doc.createElement('div'); r.className = 'pad-dome-panel'; r.textContent = p.addr + '  ' + p.title + ' (' + p.view + ')'; this.domeList.appendChild(r) }
   }
   _skipShown () { const J = SERVICES.journey; if (this.skip) this.skip.hidden = !(J && J.canSkip() && !J.busy) }
   setShown (on) { if (!this.root) return; this.root.classList.toggle('is-on', !!on); if (on) { this.open(); this._later(QUIET_MS) } else this.retract() }
@@ -306,12 +339,12 @@ export default class OmniPad {
     if (!this.root) return
     const open = !!(view && !view.closed && view.say)
     this.choices.replaceChildren(); this.nameBox.hidden = true
-    if (!open) { this.say.textContent = this._here() === 'ceo' ? 'Walk up to the CEO, or press the button below.' : 'Walk up to the receptionist, or press the button below.'; this.talkStart.hidden = false; return }
+    if (!open) { this.say.textContent = this._here() === 'ceo' ? 'Walk up to the CEO, or press the button below.' : this._here() === 'workstation' ? 'Glide to the floor manager, or press the button below.' : 'Walk up to the receptionist, or press the button below.'; this.talkStart.hidden = false; return }
     this.talkStart.hidden = true; this.say.textContent = view.say
     if (view.askName) { this.nameBox.hidden = false; this.nameBox.value = '' }
     view.choices.forEach((label, i) => {
       const b = this.doc.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.choice = String(i)
-      b.addEventListener('click', () => { const S = view.speaker === 'ceo' ? SERVICES.ceo : SERVICES.reception; if (S) S.choose(i, this.nameBox.value) })
+      b.addEventListener('click', () => { const S = view.speaker === 'ceo' ? SERVICES.ceo : view.speaker === 'manager' ? SERVICES.manager : view.speaker === 'attendant' ? SERVICES.attendant : SERVICES.reception; if (S) S.choose(i, this.nameBox.value) })
       this.choices.appendChild(b)
     })
     this.showTab('talk'); this.open()

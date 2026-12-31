@@ -26,7 +26,7 @@ export default class OmniUpperFloor {
     this._face = null; this._faceMode = 'idle'; this._faceT = 0
     this._onCtx = (e) => {
       const d = e && e.detail; if (!d) return
-      if (isFloor(d.id)) this.enter(d.id, d.source); else this.leave()
+      if (isFloor(d.id) && !FLOORS[d.id].atrium && !FLOORS[d.id].city) this.enter(d.id, d.source); else this.leave()   // V333: 'workstation' is the tower, drawn by OmniAtrium
     }
     this._onDown = (e) => { this._down = { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target } }
     this._onUp = (e) => {

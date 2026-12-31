@@ -80,7 +80,7 @@ test('addressOf gives real OmniAddress text', () => {
 test('describe lists every place with depth, built flag and hash', () => {
   const d = C.describe(reg); assert.equal(d.length, 8)
   assert.deepEqual(d.map(x => x.depth), [0, 1, 2, 3, 4, 4, 4, 4])
-  assert.equal(d.filter(x => x.built).length, 4)
+  assert.equal(d.filter(x => x.built).length, 5)
   assert.deepEqual(C.describe(null), [])
 })
 

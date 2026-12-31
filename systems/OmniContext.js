@@ -34,7 +34,7 @@ export default class OmniContext {
     const r = M.landingFor(this.reg, hash, this.lobbyOn ? 'lobby' : 'omnimus')
     if (r.id === 'lobby' && !this.lobbyOn) return { ...r, id: 'omnimus' }
     if (r.id === 'omnimus' && this.guestOnly) return { ...r, id: 'lobby' }
-    if (r.id === 'workstation' || r.id === 'ceo') return { ...r, id: 'lobby' }   // V332: a link never lands you on a floor: the badge and the lift come first
+    if (r.id === 'workstation' || r.id === 'ceo' || r.id === 'omnicity') return { ...r, id: 'lobby' }   // V332: a link never lands you on a floor: the badge and the lift come first
     return r
   }
 
@@ -82,7 +82,7 @@ export default class OmniContext {
     let id = target.id
     if (id === 'lobby' && !this.lobbyOn) id = 'omnimus'
     if (id === 'omnimus' && this.guestOnly) return { ok: false, error: 'Omnimus, the lab, is not part of this site' }
-    if ((id === 'workstation' || id === 'ceo') && this.guestOnly) return { ok: false, error: 'the floors above are not part of this site' }
+    if ((id === 'workstation' || id === 'ceo' || id === 'omnicity') && this.guestOnly) return { ok: false, error: 'the floors above are not part of this site' }
     if (this.gate) { const g = this.gate(id); if (g !== true && g !== undefined) return { ok: false, error: typeof g === 'string' ? g : 'you cannot go there yet' } }
     if (!this.reg.byId[id].built) return { ok: false, error: this.reg.byId[id].name + ' is not built yet' }
     return { ok: true, ...this._set(id, 'go'), exact: !!target.exact }

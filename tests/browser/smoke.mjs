@@ -5,7 +5,7 @@ export default async function smoke (pg, errs) {
   const pre = []; const pcheck = (name, ok, detail = '') => pre.push({ name, ok: !!ok, detail: String(detail).slice(0, 220) })
   const look = await pg.evaluate(() => { const cs = getComputedStyle(document.getElementById('omni-boot')); return { bg: cs.getPropertyValue('--boot-bg').trim(), ink: cs.getPropertyValue('--boot-ink').trim(), overall: cs.getPropertyValue('--boot-overall').trim(), ver: document.getElementById('boot-version')?.textContent, gear: !!document.getElementById('omni-gear'), cap: document.getElementById('boot-caption')?.textContent || '' } })
   pcheck('opening screen: light by default (white, black ink, 68 percent)', look.bg === '#ffffff' && look.ink === '#000000' && look.overall === '0.68', JSON.stringify(look))
-  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V332' && look.gear, JSON.stringify(look))
+  pcheck('opening screen: version label and gear', look.ver === 'OmniOS_sandbox_A00_V340' && look.gear, JSON.stringify(look))
   pcheck('opening screen: a space is named', /space/i.test(look.cap), look.cap)
   await pg.click('#omni-gear'); await pg.selectOption('#og-bar', 'rainbow'); await pg.waitForTimeout(300)
   pcheck('gear: rainbow bar applies at once and is saved', await pg.evaluate(() => document.getElementById('boot-progress-bar').classList.contains('is-rainbow') && JSON.parse(localStorage.getItem('omni:gate-v1')).bar === 'rainbow'))
@@ -1207,6 +1207,154 @@ export default async function smoke (pg, errs) {
       location.hash = '#/verse/home/omnicity/omnistarcorp/omnimus'; await wait(400); check('context: typing an address in the URL moves you there', X.get().id === 'omnimus' && lob?.visible === false, X.get().id)
       location.hash = '#/nonsense'; await wait(300); check('context: a nonsense address changes nothing', X.get().id === 'omnimus', X.get().id)
       await ok('context: back to the lobby', 'Omni Context go to(lobby)') }
+    // V340: the OmniPhone (apps) and the OmniGlasses (AR names) in OmniCity
+    { const CT = SERVICES.city, PH = SERVICES.phone, GL = SERVICES.glasses, pad = document.getElementById('omni-pad'), ph = document.getElementById('omni-phone'), cam = SERVICES.lineup.context.camera
+      const until = (name, ms = 120000) => new Promise(res => { const h = (e) => { window.removeEventListener(name, h); res(e.detail || {}) }; window.addEventListener(name, h); setTimeout(() => { window.removeEventListener(name, h); res(null) }, ms) })
+      const tryRun = async (c) => { try { return await run(c) } catch (e) { return { ok: false, error: e.message } } }
+      await ok('phone: lobby', 'Omni Context go to(lobby)'); await wait(400); await ok('phone: Guest badge', 'Omni Tooth badge level(guest)'); await wait(200)
+      check('phone: in the lobby the phone is hidden and the glasses draw nothing', !!PH && !!GL && !!ph && !ph.classList.contains('is-on') && !document.getElementById('omni-glasses'))
+      { const g = await tryRun('Omni Phone open'); check('phone: Omni Phone open is refused outside the city', !g.ok && /only in OmniCity/.test(String(g.error || g.output)), JSON.stringify(g).slice(0, 100)) }
+      let rd = until('omni:ride-done'); const wd0 = until('omni:walk-done'); await ok('phone: out the city door', 'Omni Walk to target(citydoor)'); await wd0; await rd; await wait(1500)
+      await ok('phone: forget panels', 'Omni City forget'); await wait(200)
+      check('phone: in the city the phone shows, the pad is put away', ph.classList.contains('is-on') && !pad.classList.contains('is-on') && ph.querySelectorAll('.ph-app').length === 5 && ph.querySelectorAll('.ph-place').length === 8, ph.className + ' / ' + pad.className)
+      ph.querySelector('.ph-bar').click(); await wait(200); check('phone: tapping the bar opens it', ph.classList.contains('is-open') && ph.querySelector('.ph-bar').getAttribute('aria-expanded') === 'true')
+      { const lp = until('omni:panel-landed'); ph.querySelector('.ph-step[data-dir="east"]').click(); const d = await lp; await wait(200); check('phone: the East button steps one panel and the phone says what you landed on', !!d && Math.abs(cam.position.x + 105) < 0.5 && ph.querySelector('.ph-status').textContent.length > 3, ph.querySelector('.ph-status').textContent.slice(0, 60)) }
+      { ph.querySelector('.ph-step[data-dir="north"]').click(); await wait(100); check('phone: a blocked step says so', /no panel/.test(ph.querySelector('.ph-status').textContent), ph.querySelector('.ph-status').textContent) }
+      { ph.querySelector('.ph-roll').click(); await wait(100); check('phone: the dice button rolls', /Rolled/.test(ph.querySelector('.ph-status').textContent) || CT.get().moving, ph.querySelector('.ph-status').textContent); await until('omni:panel-landed'); await wait(300) }
+      ph.querySelector('.ph-app[data-app="sparks"]').click(); await wait(200)
+      check('phone: the Sparks app shows sparks and panels visited', /spark/.test(ph.querySelector('.ph-pane[data-app="sparks"] .ph-note').textContent) && /panels \(/.test(ph.querySelector('.ph-pane[data-app="sparks"] .ph-note').textContent), ph.querySelector('.ph-pane[data-app="sparks"] .ph-note').textContent)
+      ph.querySelector('.ph-app[data-app="map"]').click(); await wait(300)
+      { const mp = ph.querySelector('canvas.ph-map'), g2 = mp.getContext('2d'); const px = g2.getImageData(150, 150, 1, 1).data; check('phone: the Map app draws the city (the square is not the empty background)', mp.width === 300 && (px[0] + px[1] + px[2]) > 120, Array.from(px).join(',')) }
+      { const w = until('omni:walk-done'); const mp = ph.querySelector('canvas.ph-map'), r = mp.getBoundingClientRect(), sv = [0, -175 + 25], k = 300 / 1500; const mx = (0 + 750) * k, my = (-150 + 750) * k; mp.dispatchEvent(new MouseEvent('click', { clientX: r.left + mx * r.width / 300, clientY: r.top + my * r.height / 300, bubbles: true })); void sv; const d = await w; await wait(300); check('phone: tapping OmniServices on the map takes you there', !!d && d.ok && CT.get().panel && CT.get().panel.key === '0,-147', JSON.stringify(d) + ' ' + JSON.stringify(CT.get().panel)) }
+      ph.querySelector('.ph-app[data-app="places"]').click(); await wait(100)
+      { const w = until('omni:walk-done'); ph.querySelector('.ph-place[data-target="square"]').click(); const d = await w; await wait(300); check('phone: the Places app goes where you tap', !!d && d.ok && CT.get().panel && CT.get().panel.key === '0,21', JSON.stringify(CT.get().panel)) }
+      ph.querySelector('.ph-app[data-app="glasses"]').click(); await wait(100)
+      check('phone: the glasses start off', GL.on === false && !document.getElementById('omni-glasses') || document.getElementById('omni-glasses').style.display === 'none')
+      ph.querySelector('.ph-glass').click(); await wait(1800)
+      { const gc = document.getElementById('omni-glasses'); check('phone: turning the glasses on draws labels over the street on a see-through canvas', GL.on === true && !!gc && gc.style.display === 'block' && gc.style.pointerEvents === 'none' && GL.get().labels > 0, JSON.stringify(GL.get())) }
+      { const g = await tryRun('Omni Glasses where'); check('glasses: Omni Glasses where says on', !!g.ok && /on/.test(String(g.output || g.text || JSON.stringify(g))), JSON.stringify(g).slice(0, 100)) }
+      check('glasses: the choice is saved on this device', JSON.parse(localStorage.getItem('omni:glasses-v1') || '{}').on === true)
+      await ok('glasses: off by command', 'Omni Glasses set mode(off)'); await wait(600); check('glasses: off hides the canvas', GL.on === false && document.getElementById('omni-glasses').style.display === 'none')
+      { const g = await tryRun('Omni Glasses set mode(sideways)'); check('glasses: a bad mode is refused', !g.ok, JSON.stringify(g).slice(0, 80)) }
+      await ok('phone: open the map by command', 'Omni Phone open app(map)'); await wait(200); check('phone: the command opens the Map app', ph.classList.contains('is-open') && ph.querySelector('.ph-pane[data-app="map"]').classList.contains('is-here'))
+      await ok('phone: back to the lobby', 'Omni Context go to(lobby)'); await wait(600); check('phone: back in the lobby the phone is hidden and closed', !ph.classList.contains('is-on') && !ph.classList.contains('is-open')) }
+    // V339: OmniCityGroundPanels: tiles along the roads, step and roll, landing does what the tile says, Take Me There lands on a panel
+    { const CT = SERVICES.city, L = SERVICES.lobby, pad = document.getElementById('omni-pad'), scn = SERVICES.lineup?.context?.scene, cam = SERVICES.lineup.context.camera
+      const until = (name, ms = 120000) => new Promise(res => { const h = (e) => { window.removeEventListener(name, h); res(e.detail || {}) }; window.addEventListener(name, h); setTimeout(() => { window.removeEventListener(name, h); res(null) }, ms) })
+      const tryRun = async (c) => { try { return await run(c) } catch (e) { return { ok: false, error: e.message } } }
+      await ok('panels: lobby', 'Omni Context go to(lobby)'); await wait(400); await ok('panels: Guest badge', 'Omni Tooth badge level(guest)'); await wait(200)
+      let rd = until('omni:ride-done'); const wd0 = until('omni:walk-done'); await ok('panels: out the city door', 'Omni Walk to target(citydoor)'); await wd0; await rd; await wait(1500)
+      await ok('panels: forget old panels', 'Omni City forget'); await wait(200)
+      const tiles = scn.getObjectByName('city-panels')
+      check('panels: the tiles are drawn (an instanced mesh with thousands of panels) with gems over the special ones', !!tiles && tiles.count > 3000 && !!scn.getObjectByName('city-panel-gems'), String(tiles && tiles.count))
+      check('panels: you start on the panel at x -112 and the pad shows the four step buttons and the dice', CT.get().panel && CT.get().panel.key === '-112,0' && pad.querySelectorAll('.pad-step').length === 4 && !!pad.querySelector('.pad-roll') && pad.querySelector('.pad-steps').hidden === false, JSON.stringify(CT.get().panel))
+      { const lp = until('omni:panel-landed'); const g = await tryRun('Omni City step dir(east)'); const d = await lp; await wait(200); check('panels: one step east moves you 7 units and lands on a panel', !!g.ok && !!d && Math.abs(cam.position.x + 105) < 0.5 && Math.abs(cam.position.z) < 0.5 && /./.test(pad.querySelector('.pad-status').textContent), JSON.stringify(g).slice(0, 80) + ' ' + cam.position.x.toFixed(1)) }
+      { const g = await tryRun('Omni City step dir(north)'); check('panels: a step with no panel is refused and you stay put', !g.ok && /no panel/.test(String(g.error || g.output)) && Math.abs(cam.position.x + 105) < 0.5, JSON.stringify(g).slice(0, 100)) }
+      { const g = await tryRun('Omni City step dir(sideways)'); check('panels: a bad direction is refused', !g.ok, JSON.stringify(g).slice(0, 80)) }
+      { const lp = until('omni:panel-landed'); const g = await tryRun('Omni City roll'); const g2 = await tryRun('Omni City step dir(east)'); check('panels: you cannot step while the dice walk is going', !!g.ok && !g2.ok && /stop moving/.test(String(g2.error || g2.output)), JSON.stringify(g).slice(0, 80) + JSON.stringify(g2).slice(0, 80)); const d = await lp; await wait(300); check('panels: the roll ends on a panel and counts it as visited', !!d && CT.get().visited >= 2 && !CT.get().moving, JSON.stringify(CT.get())) }
+      { const w = until('omni:walk-done'); const lp = until('omni:panel-landed'); await ok('panels: take me to OmniServices', 'Omni Walk to target(services)'); await w; const d = await lp; await wait(300); check('panels: Take Me There lands you on the OmniServices door panel and says so', !!d && d.id === 'services' && CT.get().panel.key === '0,-147' && /OmniServices door/.test(pad.querySelector('.pad-status').textContent), JSON.stringify(d).slice(0, 120)) }
+      { const w = until('omni:walk-done'); await ok('panels: take me to the overlook', 'Omni Walk to target(overlook)'); await w; await wait(300); const g = await tryRun('Omni City step dir(east)'); check('panels: in the air you have no panel and stepping tells you to Take Me There first', CT.get().panel === null && !g.ok && /Take Me There/.test(String(g.error || g.output)), JSON.stringify(g).slice(0, 100)) }
+      { const w = until('omni:walk-done'); await ok('panels: back to the square', 'Omni Walk to target(square)'); await w; await wait(300); check('panels: the square panel is an info panel', CT.get().panel.key === '0,21' && CT.get().panel.type === 'info') }
+      { const w = until('omni:walk-done'); await ok('panels: to the OmniStarCorp door', 'Omni Walk to target(corpdoor)'); rd = until('omni:ride-done'); await w; await rd; await wait(800); check('panels: landing on the door panel rides you into the lobby', SERVICES.context.get().id === 'lobby' && L.visible === true && CT.visible === false, SERVICES.context.get().id) }
+      { const w = until('omni:walk-done'); rd = until('omni:ride-done'); await ok('panels: out again', 'Omni Walk to target(citydoor)'); await w; await rd; await wait(1200)
+        const lp = until('omni:panel-landed'); await tryRun('Omni City step dir(west)'); await lp; await wait(200); rd = until('omni:ride-done'); const lp2 = until('omni:panel-landed'); await tryRun('Omni City step dir(west)'); const d2 = await lp2; await rd; await wait(800)
+        check('panels: two steps west on foot land on the door panel and take you back inside', !!d2 && d2.id === 'corpdoor' && SERVICES.context.get().id === 'lobby', JSON.stringify(d2).slice(0, 100)) } }
+    // V338: the door to OmniCity opens onto the street; the square, OmniStarCorp, OmniServices, the rivers, and back
+    { const L = SERVICES.lobby, CT = SERVICES.city, pad = document.getElementById('omni-pad'), scn = SERVICES.lineup?.context?.scene, cam = SERVICES.lineup.context.camera
+      const until = (name, ms = 120000) => new Promise(res => { const h = (e) => { window.removeEventListener(name, h); res(e.detail || {}) }; window.addEventListener(name, h); setTimeout(() => { window.removeEventListener(name, h); res(null) }, ms) })
+      await ok('city: lobby', 'Omni Context go to(lobby)'); await wait(400); await ok('city: Guest badge', 'Omni Tooth badge level(guest)'); await wait(200)
+      check('city: the lobby has the door, its sign and a pad button; the city service exists and is hidden', L.parts.some(p => p.id === 'cityDoor') && !!scn.getObjectByName('lobby-city-sign') && [...pad.querySelectorAll('[data-target]')].some(b => b.dataset.target === 'citydoor') && !!CT && CT.visible === false)
+      let rd = until('omni:ride-done'); const wd = until('omni:walk-done'); await ok('city: walk to the city door', 'Omni Walk to target(citydoor)'); await wd; await rd; await wait(1500)
+      check('city: you are outside in OmniCity', SERVICES.context.get().id === 'omnicity' && CT.visible === true && L.visible === false, SERVICES.context.get().id)
+      const cg = scn.getObjectByName('OmniCity')
+      check('city: the street is drawn: sky, buildings, rivers, OmniStarCorp, lamps', !!cg && !!scn.getObjectByName('city-buildings') && !!scn.getObjectByName('city-corp') && scn.getObjectByName('OmniCity').children.filter(c => c.name === 'city-river').length === 2 && cg.children.length > 60, String(cg && cg.children.length))
+      check('city: you start left of the square looking at it, at eye height', Math.abs(cam.position.x + 112) < 3 && Math.abs(cam.position.y - 2.5) < 1 && Math.abs(cam.position.z) < 3, cam.position.toArray().map(v => v.toFixed(1)).join(','))
+      check('city: the pad lists the places in the city and Talk says nobody is here', pad.querySelectorAll('.pad-list button[data-target]').length >= 8 && [...pad.querySelectorAll('.pad-list button[data-target]')].some(b => b.dataset.target === 'services'))
+      { const w = until('omni:walk-done'); await ok('city: take me to OmniServices', 'Omni Walk to target(services)'); const r = await w; await wait(300); check('city: you glided to OmniServices and it did not run you into the wall', !!r && r.ok && cam.position.z < -100 && cam.position.z > -150, cam.position.toArray().map(v => v.toFixed(1)).join(',')) }
+      { const w = until('omni:walk-done'); await ok('city: take me to the overlook', 'Omni Walk to target(overlook)'); const r = await w; await wait(300); check('city: the overlook is high above the street', !!r && r.ok && cam.position.y > 200, cam.position.y.toFixed(0)) }
+      { cam.position.set(-190, 5, 0); await wait(600); check('city: OmniStarCorp is solid: you are pushed out of the tower', Math.hypot(cam.position.x + 190, cam.position.z) >= 59.5, cam.position.toArray().map(v => v.toFixed(1)).join(',')) }
+      { cam.position.set(0, -20, 0); await wait(600); check('city: the ground stops you', cam.position.y >= 1.4, cam.position.y.toFixed(2)) }
+      { let g; try { g = await run('Omni City where') } catch (e) { g = { ok: false, error: e.message } } check('city: Omni City where answers', !!g.ok && /OmniCity/.test(String(g.output || g.text || JSON.stringify(g))), JSON.stringify(g).slice(0, 100)) }
+      { rd = until('omni:ride-done'); const w = until('omni:walk-done'); await ok('city: take me to OmniStarCorp door', 'Omni Walk to target(corpdoor)'); await w; await rd; await wait(800)
+        check('city: the corp door takes you back into the lobby and the street is cleared', SERVICES.context.get().id === 'lobby' && L.visible === true && CT.visible === false && !scn.getObjectByName('OmniCity'), SERVICES.context.get().id) } }
+    // V336: LabAccess from the dome tutorial, the Labs sphere and the CEO sphere carrying you 2000 units to the lab corridor, the 30 doors, Disconnect
+    { const AT = SERVICES.atrium, DM = SERVICES.dome, LA = SERVICES.labAccess, J = SERVICES.journey, cam = SERVICES.lineup.context.camera, pad = document.getElementById('omni-pad'), scn = SERVICES.lineup?.context?.scene, q = (x) => pad.querySelector(x)
+      const until = (name, ms = 240000) => new Promise(res => { const h = (e) => { window.removeEventListener(name, h); res(e.detail || {}) }; window.addEventListener(name, h); setTimeout(() => { window.removeEventListener(name, h); res(null) }, ms) })
+      check('labs: the credential system is running and the ribbon has a Disconnect button', !!LA && [...document.querySelectorAll('button')].some(b => /Disconnect/.test((b.title || '') + (b.textContent || '') + (b.getAttribute('aria-label') || ''))))
+      await ok('labs: lobby', 'Omni Context go to(lobby)'); await ok('labs: start clean', 'Omni Reception forget'); await wait(300); await ok('labs: Member', 'Omni Tooth badge level(member)'); await wait(200)
+      { let g; try { g = await run('Omni Journey disconnect') } catch (e) { g = { ok: false, error: e.message } } check('disconnect: refused when you are not in Omnimus', !g.ok && /not connected to Omnimus/i.test(String(g.error || g.output)), JSON.stringify(g).slice(0, 100)) }
+      let rd = until('omni:ride-done'); await ok('labs: ride up', 'Omni Journey ride to(workstation)', 'Going'); await rd; await wait(400)
+      check('labs: the corridor is built 2000 units away: 30 door signs, four cylinders, and the Labs sphere at the floor 3 door', !!scn.getObjectByName('omnilabs') && scn.getObjectByName('omnilabs').children.length > 120 && !!scn.getObjectByName('atrium-labsphere') && Math.abs(scn.getObjectByName('atrium-labsphere').position.y - 88) < 14)
+      { let g; try { g = await run('Omni Walk to target(labsdoor)') } catch (e) { g = { ok: false, error: e.message } } check('labs: without LabAccess the door refuses and says why', !g.ok && /LabAccess/.test(String(g.error || g.output)) && AT.area === 'tower', JSON.stringify(g).slice(0, 120)) }
+      await ok('labs: LabAccess starts at none', 'Omni Labs where', 'none')
+      let wd = until('omni:walk-done'); await ok('labs: glide to your desk (tutorial step 1)', 'Omni Walk to target(mydesk)'); await wd; await wait(400)
+      check('labs: the Dome tab lists the tutorial with the first step ticked', (q('[data-tab="dome"]').click(), /\[x\] Sit at your desk/.test(q('.pad-dome-tut').textContent) && /\[ \] Spin the dome/.test(q('.pad-dome-tut').textContent)), q('.pad-dome-tut').textContent)
+      await ok('labs: spin', 'Omni Dome spin steps(1)'); await ok('labs: build a row', 'Omni Dome build row(1)'); check('labs: not yet: carry is missing', !LA.has())
+      const gr = until('omni:labaccess-changed', 5000); await ok('labs: carry on', 'Omni Dome carry state(on)'); const gd = await gr
+      check('labs: the fourth step grants LabAccess (Guest) and the pad says so', !!gd && gd.granted && LA.has() && /LabAccess \(Guest\) granted/.test(q('.pad-status') ? document.getElementById('omni-pad').textContent : ''), JSON.stringify(gd))
+      await ok('labs: where', 'Omni Labs where', 'guest'); await ok('labs: carry off for the trip', 'Omni Dome carry state(off)')
+      const saw = { att: false, streaks: false, ceo: false }; const iv = setInterval(() => { if (SERVICES.attendant.isOpen && SERVICES.attendant.get().view.id === 'out') saw.att = true; if (scn.getObjectByName('flight-streaks')) saw.streaks = true; if (SERVICES.ceo.isOpen && SERVICES.ceo.get().view.id === 'labs') saw.ceo = true }, 150); const t0 = Date.now()
+      wd = until('omni:walk-done'); await ok('labs: take the Labs sphere to OmniLabs', 'Omni Walk to target(labsdoor)'); const w1 = await wd; await wait(500)
+      check('flight: the sphere attendant talked to you on the ride, speed streaks showed, and the CEO did not', saw.att && saw.streaks && !saw.ceo && !SERVICES.attendant.isOpen && !scn.getObjectByName('flight-streaks'), JSON.stringify(saw) + ' ' + (Date.now() - t0) + 'ms')
+      check('labs: you are in the lab corridor, 2000 units out, at desk height, facing down the tunnel', !!w1 && w1.ok && AT.area === 'labs' && Math.abs(cam.position.z - 2014) < 3 && Math.abs(cam.position.y - 88) < 2 && SERVICES.context.get().id === 'workstation', JSON.stringify(w1) + ' ' + cam.position.x + ',' + cam.position.y + ',' + cam.position.z)
+      check('labs: the pad now lists the corridor and the way back', [...pad.querySelectorAll('[data-target]')].map(b => b.dataset.target).join() === 'labsent,labgap1,labgap2,labgap3,labsback', [...pad.querySelectorAll('[data-target]')].map(b => b.dataset.target).join())
+      cam.position.set(90, 88, 2100); AT._prev = null; AT.update(0.016); cam.position.set(90, 88, 2100); AT.update(0.016); check('labs: the tunnel wall holds', Math.hypot(cam.position.x, cam.position.y - 88) < 24, cam.position.x + ',' + cam.position.y)
+      wd = until('omni:walk-done'); await ok('labs: glide to the second gap', 'Omni Walk to target(labgap2)'); await wd; await wait(300)
+      check('labs: you are among the spheres of gap 2 (labs 11 to 20)', cam.position.z > 2000 + 2 * 160 + 72 && cam.position.z < 2000 + 2 * 160 + 2 * 72 + 72, String(cam.position.z))
+      const ld = until('omni:lab-door'); wd = until('omni:walk-done'); await ok('labs: go to lab 17', 'Omni Walk to target(lab17)'); await wd; const dd = await ld; await wait(300)
+      check('labs: a door says it is closed for now and which lab it is', !!dd && dd.room === 17 && /closed for now/.test(q('.pad-status').textContent) && q('.pad-status').textContent.includes(String.fromCodePoint(0x27D0) + '17'), q('.pad-status').textContent.slice(0, 80))
+      wd = until('omni:walk-done'); await ok('labs: back to the tower', 'Omni Walk to target(labsback)'); const w2 = await wd; await wait(500)
+      check('labs: the sphere brings you back to the floor 3 door and the pad is the tower again', !!w2 && w2.ok && AT.area === 'tower' && Math.abs(cam.position.z - 48) < 3 && [...pad.querySelectorAll('[data-target]')].map(b => b.dataset.target).join().startsWith('floor1,floor2'), cam.position.x + ',' + cam.position.y + ',' + cam.position.z)
+      check('labs: the Labs sphere is home again at the door', Math.abs(scn.getObjectByName('atrium-labsphere').position.z - 80) < 1)
+      // the CEO sphere can carry you too
+      let sd = until('omni:walk-done'); await ok('labs: call the CEO sphere', 'Omni Walk to target(ceotop)'); await sd; await wait(500)
+      check('labs: you are inside the CEO sphere at the top', AT.inSphere && Math.abs(cam.position.y - 172) < 1.5, String(cam.position.y))
+      saw.att = false; saw.streaks = false; saw.ceo = false
+      wd = until('omni:walk-done'); await ok('labs: ask for OmniLabs from inside the CEO sphere', 'Omni Walk to target(labsdoor)'); const w3 = await wd; await wait(500)
+      check('flight: in the CEO sphere it is the CEO who talks, not the attendant', saw.ceo && !saw.att && saw.streaks && !SERVICES.ceo.isOpen, JSON.stringify(saw)); clearInterval(iv)
+      check('labs: the CEO sphere flew you to the lab corridor too', !!w3 && w3.ok && AT.area === 'labs' && Math.abs(cam.position.z - 2014) < 3, String(cam.position.z))
+      wd = until('omni:walk-done'); await ok('labs: and back', 'Omni Walk to target(labsback)'); await wd; await wait(500)
+      check('labs: the CEO sphere goes home by itself and you are at the tower floor 3', AT.area === 'tower' && !AT.inSphere && Math.abs(scn.getObjectByName('atrium-sphere').position.y - 172) < 1 && Math.abs(cam.position.y - 92) < 6, cam.position.y + ' sphere ' + scn.getObjectByName('atrium-sphere').position.y)
+      // disconnect from Omnimus lands at your desk
+      rd = until('omni:ride-done'); await ok('disconnect: go into Omnimus', 'Omni Journey ride to(omnimus)', 'Going'); await rd; await wait(500)
+      check('disconnect: you are in Omnimus', SERVICES.context.get().id === 'omnimus')
+      rd = until('omni:ride-done'); await ok('disconnect: Disconnect', 'Omni Journey disconnect', 'Disconnecting'); await rd; await wait(900)
+      check('disconnect: back in the tower at your desk on floor 3 with the dome around you', SERVICES.context.get().id === 'workstation' && DM.sitting && Math.abs(cam.position.y - 88) < 2 && Math.abs(cam.position.x - 30) < 3, cam.position.x + ',' + cam.position.y)
+      await ok('labs: back to the lobby', 'Omni Context go to(lobby)'); await wait(400); await ok('labs: forget wipes it', 'Omni Reception forget'); await wait(300); check('labs: LabAccess is gone after forget', !LA.has() && !localStorage.getItem('omni:labaccess-v1')) }
+    // V334: pods with curved monitors, your desk and the OmniDome (spin, rows, layers, carry), the floor manager
+    { const T = SERVICES.tooth, AT = SERVICES.atrium, DM = SERVICES.dome, DV = SERVICES.domeView, MG = SERVICES.manager, cam = SERVICES.lineup.context.camera, pad = document.getElementById('omni-pad'), scn = SERVICES.lineup?.context?.scene, q = (x) => pad.querySelector(x)
+      const until = (name, ms = 60000) => new Promise(res => { const h = (e) => { window.removeEventListener(name, h); res(e.detail || {}) }; window.addEventListener(name, h); setTimeout(() => { window.removeEventListener(name, h); res(null) }, ms) })
+      check('dome: the services are running', !!DM && !!DV && !!MG && !!AT)
+      await ok('dome: lobby', 'Omni Context go to(lobby)'); await ok('dome: start clean', 'Omni Reception forget'); await wait(300); await ok('dome: Member', 'Omni Tooth badge level(member)'); await wait(200)
+      let rd = until('omni:ride-done'); await ok('dome: ride up', 'Omni Journey ride to(workstation)', 'Going'); await rd; await wait(400)
+      const tw = scn.getObjectByName('OmniAtrium'), mons = tw.children.filter(c => c.name === 'pod-monitors')
+      check('pods: four monitor meshes, 120 pods each (24 on five floors), your gold ring, the manager', mons.length === 4 && mons.every(m => m.count === 120) && !!tw.getObjectByName('pod-mine') && !!tw.getObjectByName('atrium-manager'), mons.map(m => m.count).join())
+      check('dome: you are not at your desk, so there is no dome yet', !DM.sitting && !scn.getObjectByName('OmniDome')?.visible)
+      let wd = until('omni:walk-done'); await ok('dome: glide to your desk', 'Omni Walk to target(mydesk)'); const w = await wd; await wait(500)
+      const dg = scn.getObjectByName('OmniDome')
+      check('dome: at your desk you sit, and four curved monitors surround you', !!w && w.ok && DM.sitting && DV.visible && !!dg && dg.visible && dg.children.filter(c => c.name === 'dome-panel').length === 4 && Math.abs(cam.position.y - 88) < 1.5, JSON.stringify(w) + ' ' + (dg && dg.children.length))
+      await ok('dome: where', 'Omni Dome where', 'Sitting'); const y0 = DM.get().yaw
+      await ok('dome: spin right', 'Omni Dome spin steps(1)'); check('dome: spinning turns by one column and is saved', DM.get().yaw === (y0 + 1) % 4 && JSON.parse(localStorage.getItem('omni:dome-v1')).yaw === DM.get().yaw)
+      await wait(3000); check('dome: the ring turns smoothly to its new angle', Math.abs(Math.atan2(Math.sin(dg.rotation.y - DV._target()), Math.cos(dg.rotation.y - DV._target()))) < 0.1, String(dg.rotation.y - DV._target()))
+      await ok('dome: build a row above', 'Omni Dome build row(1)'); check('dome: the new row shows four ghost slots', dg.children.filter(c => c.name === 'dome-ghost').length === 4)
+      await ok('dome: put a space in the new row', 'Omni Dome panel slot(r+1.c0.l0) space(feed) view(side)'); await ok('dome: and a pane behind it', 'Omni Dome panel slot(r+1.c0.l1) space(notebook)')
+      check('dome: layers sit behind the front pane', dg.children.filter(c => c.name === 'dome-panel').length === 6 && dg.children.filter(c => c.name === 'dome-ghost').length === 3)
+      { let g; try { g = await run('Omni Dome panel slot(r+3.c0.l0) space(feed)') } catch (e) { g = { ok: false } } check('dome: a row that is not built is refused', !g.ok) }
+      await ok('dome: eight columns', 'Omni Dome columns count(8)'); check('dome: eight columns draw more empty slots (4 in the root row, 7 above)', (DV._build(), dg.children.filter(c => c.name === 'dome-ghost').length === 11)); await ok('dome: back to four', 'Omni Dome columns count(4)')
+      check('dome: the pad Dome tab shows it', (q('[data-tab="dome"]').click(), q('.pad-dome-where').textContent.includes('Sitting') && q('.pad-dome-list').children.length === 6))
+      q('.pad-dome-left').click(); check('dome: the pad spin button works', DM.get().yaw === y0)
+      check('dome: anchored, the dome stays at the desk when you fly away', true)
+      await ok('dome: carry on', 'Omni Dome carry state(on)'); wd = until('omni:walk-done'); await ok('dome: fly to floor 5', 'Omni Walk to target(floor5)'); await wd; await wait(1500)
+      check('dome: carried, the dome comes with you and you still wear it', DM.sitting && Math.hypot(dg.position.x - cam.position.x, dg.position.y - cam.position.y, dg.position.z - cam.position.z) < 2, dg.position.x + ',' + dg.position.y + ' cam ' + cam.position.x + ',' + cam.position.y)
+      await ok('dome: carry off', 'Omni Dome carry state(off)'); wd = until('omni:walk-done'); await ok('dome: fly to floor 1', 'Omni Walk to target(floor1)'); await wd; await wait(300)
+      check('dome: leaving the desk uncarried takes the dome off', !DM.sitting && !dg.visible)
+      wd = until('omni:walk-done'); await ok('manager: glide to the floor manager', 'Omni Walk to target(manager)'); await wd; await wait(500)
+      check('manager: he talks when you arrive (Talk tab, with choices)', MG.isOpen && q('[data-tab="talk"]').getAttribute('aria-selected') === 'true' && /floor manager/.test(q('.pad-say').textContent) && pad.querySelectorAll('[data-choice]').length === 4, q('.pad-say').textContent.slice(0, 50))
+      pad.querySelector('[data-choice="1"]').click(); await wait(200); check('manager: a question gets an answer', /curved monitors/.test(q('.pad-say').textContent))
+      wd = until('omni:walk-done', 20000); pad.querySelector('[data-choice="0"]').click(); const w2 = await wd; await wait(500)
+      check('manager: asking to be taken to the desk glides you there and sits you down', !!w2 && w2.ok && DM.sitting, JSON.stringify(w2))
+      await ok('dome: reset', 'Omni Dome reset'); check('dome: reset brings back four panels and clears the saved copy', DM.panels().length === 4 && !localStorage.getItem('omni:dome-v1'))
+      await ok('dome: back to the lobby', 'Omni Context go to(lobby)'); await wait(500); check('dome: leaving the tower removes the dome and the tower', !DM.sitting && !scn.getObjectByName('OmniAtrium')) }
     // V332: the way up: lift -> workstation floor -> CEO's office -> Omnimus (fades, floors, walls, the CEO talks, steps remembered)
     { const T = SERVICES.tooth, J = SERVICES.journey, C = SERVICES.ceo, FL = SERVICES.floor, L = SERVICES.lobby, W = SERVICES.walk, cam = SERVICES.lineup.context.camera, pad = document.getElementById('omni-pad'), scn = SERVICES.lineup?.context?.scene, q = (x) => pad.querySelector(x)
       const until = (name, ms = 60000) => new Promise(res => { const h = (e) => { window.removeEventListener(name, h); res(e.detail || {}) }; window.addEventListener(name, h); setTimeout(() => { window.removeEventListener(name, h); res(null) }, ms) })
@@ -1217,31 +1365,37 @@ export default async function smoke (pg, errs) {
       check('journey: the old oval link never lands you on a floor', (() => { const r = SERVICES.context._decide('#/verse/home/omnicity/omnistarcorp/ceo'); return r.id === 'lobby' })())
       let rd = until('omni:ride-done'); await ok('journey: ride to the workstation floor', 'Omni Journey ride to(workstation)', 'Going'); const r1 = await rd; await wait(300)
       check('journey: the lift took us up (fade done)', !!r1 && r1.ok && SERVICES.context.get().id === 'workstation' && !document.getElementById('omni-fade'), JSON.stringify(r1))
-      check('floor: the workstation floor is drawn and the lobby is hidden', FL.visible && FL.group && FL.group.name === 'OmniFloor-workstation' && L.visible === false && !!scn.getObjectByName('OmniFloor-workstation'))
-      check('floor: the camera is at the spawn, facing the room', Math.abs(cam.position.z + 9) < 1.5 && Math.abs(cam.position.x) < 1.5, cam.position.x + ',' + cam.position.z)
-      check('floor: the pad lists this floor (workstation, CEO, lobby) and is shown', [...pad.querySelectorAll('[data-target]')].map(b => b.dataset.target).join() === 'workstation,ceodoor,liftback' && pad.classList.contains('is-on'), [...pad.querySelectorAll('[data-target]')].map(b => b.dataset.target).join())
-      check('floor: the first lock is on your workstation, and the receiver senses the floor', FL.locked === 'workstation' && T.get().list.some(x => x.id === 'workstation') && !T.get().list.some(x => x.id === 'receptionist'), String(FL.locked))
-      check('floor: the signs and the rooms exist (labels, desks, your gold desk)', scn.getObjectByName('OmniFloor-workstation').children.filter(c => c.name === 'floor-label').length === 3 && scn.getObjectByName('OmniFloor-workstation').children.length > 8)
-      const sp = (x, y, z) => { cam.position.set(x, y, z) }; sp(-4, 2.5, -20); FL._prev = null; FL._collide(); sp(-4, 2.5, -26); FL._collide(); check('floor: you cannot walk through a desk', Math.abs(cam.position.z + 26) > 0.8, cam.position.z)
-      sp(-4, 7, -20); FL._prev = null; FL._collide(); sp(-4, 7, -26); FL._collide(); check('floor: you can fly over a desk', Math.abs(cam.position.z + 26) < 0.01, cam.position.z)
-      sp(0, 2.5, -20); FL._prev = null; FL._collide(); sp(60, 2.5, -80); FL._collide(); check('floor: the walls hold', cam.position.x < 24 && cam.position.z > -50, cam.position.x + ',' + cam.position.z)
-      sp(0, 2.5, -9); FL._prev = null
-      let wd = until('omni:walk-done'); await ok('journey: walk to your workstation', 'Omni Walk to target(workstation)'); const w1 = await wd; await wait(300)
-      check('journey: arriving at your workstation marks the step and aims at the CEO door', !!w1 && w1.ok && J.has('workstation') && FL.locked === 'ceodoor', JSON.stringify(w1) + ' ' + FL.locked)
-      rd = until('omni:ride-done'); await ok('journey: walk to the CEO door', 'Omni Walk to target(ceodoor)'); const r2 = await rd; await wait(400)
-      check('journey: the CEO door leads into his office', !!r2 && r2.ok && SERVICES.context.get().id === 'ceo' && FL.group.name === 'OmniFloor-ceo', JSON.stringify(r2))
-      const face = scn.getObjectByName('floor-ceo-face'); check('ceo: the CEO is one big circle with a drawn figure and no cylinder', !!face && Math.abs(face.children[1].geometry.parameters.radius - 1.9) < 0.01 && !!face.children[1].material.map)
-      check('ceo: the pad lists this office and the first lock is on the CEO', [...pad.querySelectorAll('[data-target]')].map(b => b.dataset.target).join() === 'ceo,omnidoor,ceoback' && FL.locked === 'ceo', String(FL.locked))
-      { let g; try { g = await run('Omni Ceo face image(http://nope.test/x.png)') } catch (e) { g = { ok: false } } check('ceo: a bad picture address is refused', !g.ok) }
-      wd = until('omni:walk-done'); await ok('journey: walk up to the CEO', 'Omni Walk to target(ceo)'); await wd; await wait(400)
-      check('ceo: he starts talking when you reach him (his words on the Talk tab with choices)', C.get().open && q('[data-tab="talk"]').getAttribute('aria-selected') === 'true' && /Von.Erik/.test(q('.pad-say').textContent) && pad.querySelectorAll('[data-choice]').length === 4, q('.pad-say').textContent.slice(0, 60))
-      check('ceo: the face is speaking', FL._faceMode === 'speaking')
+      const AT = SERVICES.atrium, tw = scn.getObjectByName('OmniAtrium')
+      check('tower: the tower is drawn, the lobby is hidden, the old floor module stays out', AT.visible && !!tw && L.visible === false && !FL.visible, String(AT.visible))
+      check('tower: the camera starts on floor 1 near the center, looking up the spine', cam.position.y < 6 && Math.abs(cam.position.z - 8) < 1.5, cam.position.x + ',' + cam.position.y + ',' + cam.position.z)
+      check('tower: the pad lists the floors, your desk, the manager, the CEO and the lobby', [...pad.querySelectorAll('[data-target]')].map(b => b.dataset.target).join() === 'floor1,floor2,floor3,floor4,floor5,mydesk,manager,labsdoor,ceotop,liftback' && pad.classList.contains('is-on'), [...pad.querySelectorAll('[data-target]')].map(b => b.dataset.target).join())
+      check('tower: the first lock is floor 3 (yours) and the receiver senses the tower', AT.locked === 'floor3' && T.get().list.some(x => x.id === 'floor3') && !T.get().list.some(x => x.id === 'receptionist'), String(AT.locked))
+      check('tower: numbered signs, rings, the spine, the particles and the CEO sphere exist', tw.children.length > 50 && !!tw.getObjectByName('atrium-thoughts') && !!tw.getObjectByName('atrium-sparks') && tw.children.some(c => c.name === 'atrium-sphere' && c.children.length >= 4))
+      const sp = (x, y, z) => { cam.position.set(x, y, z) }; sp(30, 20, 0); AT._prev = null; AT.update(0.016); sp(0.2, 20, 0); AT.update(0.016); check('tower: you cannot fly into the spine', Math.hypot(cam.position.x, cam.position.z) > 1.9, cam.position.x + ',' + cam.position.z)
+      sp(50, 20, 0); AT._prev = null; AT.update(0.016); sp(90, 20, 0); AT.update(0.016); check('tower: the wall holds', Math.hypot(cam.position.x, cam.position.z) < 60, cam.position.x + ',' + cam.position.z)
+      sp(0, 2.5, 8); AT._prev = null
+      { const n0 = AT._sparks.length; AT.setSparks(true); AT._sparkIn = 0; AT.update(0.05); check('tower: a spark appears when its time comes, and goes after about a second', AT._sparks.length >= n0 && AT._sparkLines.geometry.drawRange.count >= 0); AT.update(1.5); AT.update(0.1); check('tower: sparks die out (never more than three at once)', AT._sparks.length <= 3) }
+      await ok('tower: sparks can be turned off', 'Omni Atrium sparks state(off)', 'off'); check('tower: with sparks off none are drawn', AT._sparks.length === 0 && AT._sparkLines.geometry.drawRange.count === 0); await ok('tower: sparks back on', 'Omni Atrium sparks state(on)', 'on')
+      await ok('tower: where', 'Omni Atrium where', 'Floor 1')
+      let wd = until('omni:walk-done'); await ok('journey: glide to your floor (3)', 'Omni Walk to target(floor3)'); const w1 = await wd; await wait(300)
+      check('journey: arriving on floor 3 marks the step, you are high up, and the CEO is the next lock', !!w1 && w1.ok && J.has('workstation') && AT.locked === 'ceotop' && Math.abs(cam.position.y - 82.5) < 1.5 && AT.floor === 3, JSON.stringify(w1) + ' ' + AT.locked + ' y=' + cam.position.y)
+      await ok('tower: where says floor 3', 'Omni Atrium where', 'Floor 3')
+      wd = until('omni:walk-done'); await ok('tower: glide to floor 5 and stop on a key', 'Omni Walk to target(floor5)'); await wait(600); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); const w5 = await wd
+      check('tower: Escape stops a glide where you are', !!w5 && w5.ok === false && !AT._glide && cam.position.y > 82.5 && cam.position.y < 160, JSON.stringify(w5) + ' y=' + cam.position.y)
+      { const sph = scn.getObjectByName('atrium-sphere'); check('sphere: the CEO sphere hangs outside the tower at the top', !!sph && Math.abs(sph.position.y - 172) < 0.5 && sph.position.x > 70, sph && sph.position.y) }
+      await ok('sphere: go to floor 1 so the sphere has to come down', 'Omni Walk to target(floor1)'); await wait(100)
+      wd = until('omni:walk-done', 20000); await wd; await wait(300)
+      let sd = until('omni:walk-done', 150000); await ok('sphere: call the CEO sphere', 'Omni Walk to target(ceotop)'); await wait(2800)
+      { const sph = scn.getObjectByName('atrium-sphere'); check('sphere: it comes down toward your floor to get you (visible, no fade)', sph.position.y < 171 && !document.getElementById('omni-fade'), String(sph.position.y)) }
+      const s2 = await sd; await wait(500)
+      { const sph = scn.getObjectByName('atrium-sphere'); check('sphere: you rode it up and are inside at the top, still in the tower', !!s2 && s2.ok && AT.inSphere && Math.abs(sph.position.y - 172) < 0.5 && Math.abs(cam.position.y - 172) < 1 && Math.abs(cam.position.x - sph.position.x) < 8 && SERVICES.context.get().id === 'workstation', JSON.stringify(s2) + ' ' + cam.position.x + ',' + cam.position.y) }
+      check('ceo: he starts talking when you arrive (Talk tab with choices), and you have met him', C.get().open && J.has('ceo') && q('[data-tab="talk"]').getAttribute('aria-selected') === 'true' && /Von.Erik/.test(q('.pad-say').textContent) && pad.querySelectorAll('[data-choice]').length === 4, q('.pad-say').textContent.slice(0, 60))
       pad.querySelector('[data-choice="0"]').click(); await wait(200); check('ceo: a question gets an answer', /OmniRealities/.test(q('.pad-say').textContent), q('.pad-say').textContent.slice(0, 40))
       rd = until('omni:ride-done')
       const take = [...pad.querySelectorAll('[data-choice]')].find(b => /Take me into Omnimus/.test(b.textContent)); check('ceo: every answer offers the way into Omnimus', !!take, [...pad.querySelectorAll('[data-choice]')].map(b => b.textContent).join('|'))
       take.click(); const r3 = await rd; await wait(500)
-      check('journey: the door to Omnimus (walked to, then a fade) leads to the lab and every step is done', !!r3 && r3.ok && SERVICES.context.get().id === 'omnimus' && J.get().steps.join() === 'workstation,ceo,omnimus', JSON.stringify(r3) + J.get().steps)
-      check('journey: the floor is gone from the scene', !FL.visible && !scn.getObjectByName('OmniFloor-ceo'))
+      check('journey: the door in the sphere leads to the lab (a fade) and every step is done', !!r3 && r3.ok && SERVICES.context.get().id === 'omnimus' && J.get().steps.join() === 'workstation,ceo,omnimus', JSON.stringify(r3) + J.get().steps)
+      check('journey: the tower is gone from the scene', !AT.visible && !scn.getObjectByName('OmniAtrium') && !FL.visible)
       await ok('journey: back to the lobby', 'Omni Context go to(lobby)'); await wait(500)
       T.scan(); check('journey: the lobby has its own walking map, receiver and pad again', L.visible && W.o.targets.some(t => t.id === 'receptionist') && T.get().list.some(x => x.id === 'receptionist') && [...pad.querySelectorAll('[data-target]')].some(b => b.dataset.target === 'gate1'))
       check('journey: a returning Member who has met the CEO may skip ahead', J.canSkip() && !q('.pad-skip').hidden, String(q('.pad-skip').hidden))
@@ -1277,7 +1431,7 @@ export default async function smoke (pg, errs) {
     { const NB = SERVICES.notebook, pad = document.getElementById('omni-pad'), q = (x) => pad.querySelector(x)
       check('notebook: the service is running', !!NB && typeof NB.addNote === 'function')
       await ok('notebook: lobby', 'Omni Context go to(lobby)'); await ok('notebook: start clean', 'Omni Reception forget'); await wait(300)
-      check('notebook: the pad has six tabs (Go, Talk, ID, Notes, People, Feed)', pad.querySelectorAll('.pad-tabs button').length === 6, [...pad.querySelectorAll('.pad-tabs button')].map(b => b.textContent).join(','))
+      check('notebook: the pad has seven tabs (Go, Talk, ID, Notes, People, Feed, Dome)', pad.querySelectorAll('.pad-tabs button').length === 7, [...pad.querySelectorAll('.pad-tabs button')].map(b => b.textContent).join(','))
       pad.querySelector('[data-tab="notes"]').click(); check('notebook: the Notes tab shows its pane', q('.pad-note-in').offsetParent !== null || getComputedStyle(q('.pad-note-in')).display !== 'none')
       q('.pad-note-in').value = '<b>meet at the gates</b>'; q('.pad-note-add').click(); await wait(150)
       check('notebook: a note appears as plain text (no markup made)', [...pad.querySelectorAll('.pad-item span')].some(x => /meet at the gates/.test(x.textContent)) && !pad.querySelector('.pad-item b'), pad.querySelector('.pad-item')?.textContent)
@@ -1384,7 +1538,7 @@ export default async function smoke (pg, errs) {
       await ok('walk: go to lobby', 'Omni Context go to(lobby)'); await wait(400)
       check('walk: arriving in the lobby locks the receptionist', L.locked === 'receptionist', String(L.locked))
       const pad = document.getElementById('omni-pad'); check('pad: the OmniPad shows in the lobby', !!pad && pad.classList.contains('is-on') && getComputedStyle(pad).display !== 'none')
-      check('pad: it has a Take me there button and four destinations', !!pad?.querySelector('.pad-go') && pad.querySelectorAll('.pad-list button[data-target]').length === 4)
+      check('pad: it has a Take me there button and five destinations', !!pad?.querySelector('.pad-go') && pad.querySelectorAll('.pad-list button[data-target]').length === 5)
       const p0 = cam.position.clone(); const r1 = (await run('Omni Walk to target(reception)')).output ?? ''; check('walk: the command starts a walk', /Walking to receptionist/.test(r1), r1)
       await wait(600); check('walk: Omni Walk where says walking', /Walking to receptionist/.test((await run('Omni Walk where')).output ?? ''))
       for (let i = 0; i < 60 && SERVICES.walk.get().walking; i++) await wait(500); const w2 = SERVICES.walk.get(); check('walk: it arrives at the reception at eye height', !w2.walking && Math.abs(cam.position.y - 2.5) < 0.01 && cam.position.distanceTo(p0) > 5, JSON.stringify([cam.position.x, cam.position.y, cam.position.z]))

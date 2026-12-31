@@ -1,6 +1,6 @@
 # OmniOS User Guide
 
-Applies to: V332 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
+Applies to: V340 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
 
 How to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.
 
@@ -195,4 +195,11 @@ Where older text and the code disagree, this guide follows the code.
 | 95 | [The Notebook and your contacts](95_The_Notebook_and_Your_Contacts.md) | The OmniPad's Notes and People tabs: write notes, read what happened to you, and call the receptionist from anywhere. |
 | 96 | [The feed wall and the fountain](96_The_Feed_Wall_and_the_Fountain.md) | Cards on the lobby wall, the pad's Feed tab, posting your own, and the fountain. |
 | 97 | [The way up: workstation, CEO and Omnimus](97_The_Way_Up_Workstation_CEO_and_Omnimus.md) | The lift, the open workstation floor, the CEO's office and the door into Omnimus, with fades. |
+| 98 | [The tower and the thought particles](98_The_Tower_and_the_Thought_Particles.md) | The round tower with five numbered floors, gliding between them, and the calm thought particles. |
+| 99 | [Your desk, the OmniDome and the floor manager](99_Your_Desk_the_Dome_and_the_Manager.md) | Floating pods, the curved monitors round your seat, spin, rows, layers, carry, and the manager. |
+| 100 | [The CEO's sphere](100_The_CEO_Sphere.md) | The sphere that travels to your floor, the visible ride, and the door to Omnimus. |
+| 101 | [OmniLabs, LabAccess and Disconnect](101_OmniLabs_and_LabAccess.md) | The lab corridor 2000 units out, the two spheres, the dome tutorial that earns LabAccess, and Disconnect. |
+| 102 | [OmniCity: the street outside](102_OmniCity_the_Street.md) | The door from the lobby, the square, OmniStarCorp, OmniServices, the reserved plots, the two rivers, and how to get around. |
+| 103 | [Ground panels and the board game](103_OmniCity_Ground_Panels.md) | The glowing tiles along the roads: step, roll the dice, what each type does, sparks, and how Take Me There lands on a tile. |
+| 104 | [OmniPhone and OmniGlasses](104_OmniPhone_and_OmniGlasses.md) | What you carry in the city instead of the pad: the five apps, the map, and the glasses that name things on the street. |
 | 88 | [Places: Back and Forward](88_Places_Back_and_Forward.md) | The app remembers where you have stopped in the space, and the Back and Forward buttons fly you through those places, like a browser's history |

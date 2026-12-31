@@ -4033,3 +4033,43 @@ The default Reality video wallpaper is now a clock for a cue track: show / hide 
 - `Omni Journey where|ride|skip|reset`, `Omni Ceo face`.
 - Fix: the client-site import map used bare vendor/ paths (browsers refuse them: the site never booted); now ./vendor/, found by running a generated site in a browser with the CDN blocked.
 - Known: the long guided tour is not built; the workstation is a demo room (no real systems yet); the CEO words and figure are stand-ins; Omnimus has no door back to the floors.
+
+## V333 - the tower and the thought particles (2026-12-30)
+- `utils/OmniAtriumModel.js` (pure: floors, targets, collision, glide planner, seeded particle cloud and spark planner), `modules/OmniAtrium.js` (SERVICES.atrium: cylinder, numbered floors, spine, particles + sparks, 3D glide), `SERVICES.placeNow()`.
+- The `workstation` context is now the tower; `OmniUpperFloor` ignores it (CEO office unchanged). Journey ids: floor3 -> ceotop -> ride to the CEO. `Omni Atrium where|sparks`.
+- Known: pods, curved monitors, dome, manager and carry-with-camera are V334; the CEO sphere elevator is V335.
+
+## V334 - pods, your desk, the OmniDome, the manager (2026-12-30)
+- `utils/OmniPodsModel.js`, `modules/OmniPods.js` (instanced curved monitors, 24 pods x 5 floors), `utils/OmniDomeModel.js` + `systems/OmniDome.js` (slot model, saved under omni:dome-v1) + `modules/OmniDomeView.js`, `utils/OmniManagerModel.js` (talked through OmniCeo with a model option), pad Dome tab, `Omni Dome ...` commands, atrium targets mydesk and manager.
+- Known: panels are labels (no live spaces yet), no drag to spin, "one space, many views" is stored but not drawn differently, the CEO sphere is V335.
+
+## V335 - the CEO sphere spatial elevator (2026-12-30)
+- `OmniAtrium._callSphere/_stepSeq/leaveSphere`: call (sphere comes to your floor), walk in, rise to the top, no fade; `SPHERE`, `sphereDockY`, `sphereSeconds` in the model. The CEO talks in the sphere (journey arrive ceotop opens him); his Omnimus choice rides straight to Omnimus; Back steps out to floor 3.
+- Known: the old rectangular CEO office is no longer on the way; the sphere does not go home by itself; the figures are stand-ins; Omnimus still has no door back.
+
+## V336 - OmniLabs, LabAccess, Disconnect (2026-12-30)
+- `utils/OmniLabsModel.js` (corridor numbers, 30 rooms, constrain, flight seconds), `utils/OmniLabAccessModel.js` + `systems/OmniLabAccess.js` (tutorial steps -> Guest, saved under omni:labaccess-v1), Atrium: the Labs sphere at the floor 3 door, `_toLabs/_fromLabs/_beginFlight/_endFlight`, the corridor drawn at z 2000 in the same context, the pad switches lists by area ('omni:atrium-area'), spheres move only from the pad.
+- Ribbon OmniStar > Disconnect, `Journey.disconnect`, `Atrium.land`. Manager gets the OmniLabs question. `Omni Labs where|grant|reset`.
+- Known: labs are closed doors; no OmniHand skills yet; the lab credential is local only; the corridor has no particles or content.
+
+## V337 - the longer ride, the ride talkers, the city door (2026-12-30)
+- Labs flight 12 s with speed streaks (`_startStreaks`); `OmniAttendantModel` and CEO ride nodes; `OmniCeo.open(node)`; the lobby gets `cityWall/cityDoor/citySign`, a `citydoor` target, a route node and a pad button (left out on guest-only sites); arriving emits `omni:city-door` (the street is V338).
+- Known: the door goes nowhere yet; the attendant is a stand-in figure-less voice (no picture).
+- Client-site check (2026-12-30): a site made from this build, run with the CDN blocked, boots to the lobby, guest-only, no tower/labs/city door in the scene, Omnimus and the floors refused; the pad no longer lists the lift or the city door there and `Omni Walk to` refuses them. Only the optional howler sound CDN request fails.
+
+## V338 (2026-12-30): OmniCity shell
+- New `utils/OmniCityModel.js` (pure: layout, seeded buildings, road segments, bridges, merged mesh data, targets, `constrain`, `planGlide`) and `modules/OmniCity.js` (`SERVICES.city`, context `omnicity`): square, OmniStarCorp (west, door east face), OmniServices (north), reserved east/south plots, two rivers with bridges, lamps, dusk sky.
+- Wiring: `FLOORS.omnicity` (`city:true`, emitter range 480), context `omnicity` built, guest-only sites refuse it, Guest badge gate, lobby `citydoor` rides in, `corpdoor` rides back, `Omni City where`. The temporary "being built" message and `omni:city-door` use are gone.
+- Orbit pivot is kept 20 units ahead of the camera (the controls pull the camera back when the pivot is far).
+- Tests: `117_city`, updated 106 and 113; smoke block V338 replaces the V337 door check.
+
+## V339 (2026-12-30): OmniCityGroundPanels and the board game
+- New `utils/OmniPanelsModel.js` (pure): about 8,500 seeded tiles on a 7-unit lattice along the road lines and in the square; types empty/info/shop/door/event/story/view; `neighbor`, `nearest`, `rollPath`, `diceFrom`, `landing`, `panelY`.
+- `modules/OmniCity.js`: instanced tiles and gems, step/roll hops (0.28 s each), landing events `omni:panel-landed` / `omni:city-roll`, visited and sparks saved at `omni:city-v1`; Take Me There targets now carry a `panel` and land on it. Landing on the OmniStarCorp door tile rides you to the lobby (the Journey special case is gone).
+- Pad: step buttons and dice on the Go tab in the city. Commands `Omni City step|roll|forget`, `where` shows panel and sparks.
+- Tests: `118_panels`; smoke V339 block (37 checks).
+
+## V340 (2026-12-30): OmniPhone and OmniGlasses
+- New `utils/OmniPhoneModel.js` (pure: apps, map maths, `mapPick`, `glassPanels`, `glassTargets`, distance and sparks words), `ui/OmniPhone.js` (apps Moves/Places/Map/Sparks/Glasses; shown only in OmniCity; the pad is put away there but keeps running hidden), `systems/OmniGlasses.js` (`SERVICES.glasses`, see-through canvas over the picture drawn every second frame, saved at `omni:glasses-v1`).
+- Commands `Omni Phone open|close`, `Omni Glasses set|where`. Tests: `119_phone`; smoke V340 block (42 checks).
+- Known: the glasses are 2D labels, not depth-tested (they can show through buildings).

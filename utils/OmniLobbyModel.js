@@ -44,8 +44,8 @@ const P = (id, shape, pos, size, mat) => Object.freeze({ id, shape, pos: Object.
  *   3 o'clock   the feed: a wall of plane panels along the right glass wall
  * Order is fixed and ids are unique.
  */
-export function buildLayout () {
-  const parts = []
+export function buildLayout (opts = {}) {
+  const parts = [], city = opts.city !== false   // V337: the door to OmniCity (left out on a guest-only client site)
   parts.push(P('floor', 'box', [0, -0.06, -28], [40, 0.2, 48], 'floor'))
   for (let i = 0; i < 8; i++) parts.push(P('rung' + i, 'box', [0, 0.05, -8 - i * 3.4], [26 - i * 2.2, 0.02, 0.18], 'light'))   // light rungs that narrow toward the gates, like an arrow on the floor
 
@@ -54,6 +54,12 @@ export function buildLayout () {
     parts.push(P('elevatorFrame' + i, 'box', [x, 3.45, -51.95], [3.9, 6.9, 0.2], 'trim'))
     parts.push(P('elevatorDoor' + i, 'box', [x, 3.2, -51.8], [3.2, 6.4, 0.3], 'elevator'))
     parts.push(P('elevatorLight' + i, 'box', [x, 7.2, -51.8], [1.2, 0.12, 0.1], 'light'))
+  }
+  if (city) {   // V337: behind the spawn, the way out to OmniCity
+    parts.push(P('cityWall', 'box', [0, 7.5, -4.3], [40, 15, 0.6], 'wall'))
+    parts.push(P('cityDoorFrame', 'box', [0, 3.45, -4.62], [5.2, 6.9, 0.2], 'trim'))
+    parts.push(P('cityDoor', 'box', [0, 3.2, -4.75], [4.4, 6.4, 0.3], 'light'))
+    parts.push(P('citySign', 'box', [0, 8.2, -4.62], [9, 1.6, 0.2], 'sign'))
   }
   parts.push(P('sign', 'box', [0, 10.8, -51.9], [14, 2.2, 0.2], 'sign'))
 
@@ -118,21 +124,22 @@ export const TARGETS = Object.freeze([
   Object.freeze({ id: 'elevator0', label: 'Elevator 1', group: 'elevators', pos: Object.freeze([-8, 3.2, -51.8]), r: 2.2, stand: 'elev0' }),
   Object.freeze({ id: 'elevator1', label: 'Elevator 2', group: 'elevators', pos: Object.freeze([0, 3.2, -51.8]), r: 2.2, stand: 'elev1' }),
   Object.freeze({ id: 'elevator2', label: 'Elevator 3', group: 'elevators', pos: Object.freeze([8, 3.2, -51.8]), r: 2.2, stand: 'elev2' }),
+  Object.freeze({ id: 'citydoor', label: 'OmniCity (door)', group: 'city', pos: Object.freeze([0, 3.2, -4.75]), r: 2.4, stand: 'citydoor' }),
   Object.freeze({ id: 'feed', label: 'Feed', group: 'feed', pos: Object.freeze([19.2, 4.6, -20]), r: 3, stand: 'feed' })
 ])
 /** What the OmniPad offers first: one target per group. */
-export const PAD_DESTINATIONS = Object.freeze([['receptionist', 'Reception'], ['gate1', 'Gates'], ['elevator1', 'Elevators'], ['feed', 'Feed']])
+export const PAD_DESTINATIONS = Object.freeze([['receptionist', 'Reception'], ['gate1', 'Gates'], ['elevator1', 'Elevators'], ['feed', 'Feed'], ['citydoor', 'OmniCity']])
 export const targetById = (id) => TARGETS.find(t => t.id === id) || null
 
 /** The floor route map: waypoints (x, z) and edges. An edge marked gate only counts when the gates are open (utils/OmniRouteModel.js). */
 export const ROUTE_NODES = Object.freeze({
-  spawn: [0, -20], reception: [-8.6, -22.8], aisle: [0, -27], feed: [14.5, -20],
+  spawn: [0, -20], citydoor: [0, -8], reception: [-8.6, -22.8], aisle: [0, -27], feed: [14.5, -20],
   gate0: [-4, -31.5], gate1: [0, -31.5], gate2: [4, -31.5],
   pass0: [-4, -37], pass1: [0, -37], pass2: [4, -37],
   elev0: [-8, -47], elev1: [0, -47], elev2: [8, -47]
 })
 export const ROUTE_EDGES = Object.freeze([
-  ['spawn', 'reception'], ['spawn', 'aisle'], ['spawn', 'feed'], ['aisle', 'reception'],
+  ['spawn', 'reception'], ['spawn', 'citydoor'], ['spawn', 'aisle'], ['spawn', 'feed'], ['aisle', 'reception'],
   ['aisle', 'gate0'], ['aisle', 'gate1'], ['aisle', 'gate2'],
   ['gate0', 'pass0', { gate: true }], ['gate1', 'pass1', { gate: true }], ['gate2', 'pass2', { gate: true }],
   ['pass0', 'pass1'], ['pass1', 'pass2'], ['pass0', 'elev0'], ['pass1', 'elev1'], ['pass2', 'elev2']

@@ -14,15 +14,24 @@ import OmniWalk from './systems/OmniWalk.js'   // V326: Take Me There, walking, 
 import OmniTooth from './systems/OmniTooth.js'   // V327: the pad's receiver (OmniTooth, working name)
 import { lobbyEmitters } from './utils/OmniToothModel.js'
 import OmniReceptionist from './systems/OmniReceptionist.js'   // V328: the conversation, the Guest badge, the local profile
-import { localStore, NOTEBOOK_KEY, FEED_KEY, JOURNEY_KEY } from './systems/OmniProfileStore.js'
+import { localStore, NOTEBOOK_KEY, FEED_KEY, JOURNEY_KEY, DOME_KEY, LABS_KEY } from './systems/OmniProfileStore.js'
 import OmniUpperFloor from './modules/OmniUpperFloor.js'   // V332: the floors above the lobby
+import OmniLabAccess from './systems/OmniLabAccess.js'
+import OmniDome from './systems/OmniDome.js'
+import OmniDomeView from './modules/OmniDomeView.js'
+import * as ManagerModel from './utils/OmniManagerModel.js'
+import * as AttendantModel from './utils/OmniAttendantModel.js'
+import OmniCity from './modules/OmniCity.js'
+import OmniAtrium from './modules/OmniAtrium.js'   // V333: the tower above the lobby
 import OmniFade from './systems/OmniFade.js'
 import OmniCeo from './systems/OmniCeo.js'
 import OmniJourney from './systems/OmniJourney.js'
 import OmniFeed from './systems/OmniFeed.js'   // V331: the lobby feed
 import OmniNotebook from './systems/OmniNotebook.js'   // V330: the Bomber's Notebook
 import OmniPost from './systems/OmniPost.js'   // V329: the lobby's fog, vignette and finish
-import OmniPad from './ui/OmniPad.js'   // V326: the OmniPad shell
+import OmniPad from './ui/OmniPad.js'
+import OmniPhone from './ui/OmniPhone.js'
+import OmniGlasses from './systems/OmniGlasses.js'   // V326: the OmniPad shell
 import './utils/OmniTypingShield.js'   // V238: first import on purpose, so it is the first key listener on the window (typing areas keep every key)
 import gsap              from 'gsap'
 import * as THREE        from 'three'
@@ -233,16 +242,27 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
                    if (decorOn('portalSpheres')) base.addModule(new PortalSpheres(base.context))
                    base.addModule(new OmniPlatform(base.context))
                    const omniLobby = base.addModule(new OmniLobby(base.context, { visible: lobbyLanding })); SERVICES.lobby = omniLobby   // V325
-                   SERVICES.tooth = base.addModule(new OmniTooth(base.context, { emitters: lobbyEmitters(LOBBY_TARGETS).filter(e => !(omniContext.guestOnly && e.id.startsWith('elevator'))), active: () => ['lobby', 'workstation', 'ceo'].includes(SERVICES.context?.get()?.id),
+                   SERVICES.tooth = base.addModule(new OmniTooth(base.context, { emitters: lobbyEmitters(LOBBY_TARGETS).filter(e => !(omniContext.guestOnly && (e.id.startsWith('elevator') || e.id === 'citydoor'))), active: () => ['lobby', 'workstation', 'ceo', 'omnicity'].includes(SERVICES.context?.get()?.id),
                      audio: () => { try { const C = window.AudioContext || window.webkitAudioContext; return C ? new C() : null } catch (_) { return null } },
                      vibrate: (p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (_) { /* no vibration */ } } }))   // V327
                    window.addEventListener('omni:lobby-target', (e) => SERVICES.tooth && SERVICES.tooth.setLocked(e.detail && e.detail.id))
                    SERVICES.reception = base.addModule(new OmniReceptionist(base.context, { store: localStore(), now: () => Date.now(), tooth: () => SERVICES.tooth, lobby: () => SERVICES.lobby, face: () => SERVICES.lobby, ring: (o) => openGateForm(o) }))   // V328, V329 (the key ring)
                    SERVICES.fade = new OmniFade(window)   // V332
                    SERVICES.ceo = base.addModule(new OmniCeo(base.context, { name: () => SERVICES.reception?.get().name || '', met: () => !!SERVICES.journey?.has('ceo'), face: () => SERVICES.floor }))
-                   SERVICES.journey = base.addModule(new OmniJourney(base.context, { store: localStore(undefined, JOURNEY_KEY), context: () => omniContext, fade: () => SERVICES.fade, level: () => SERVICES.tooth?.level || 0, floor: () => SERVICES.floor, ceo: () => SERVICES.ceo }))
+                   SERVICES.journey = base.addModule(new OmniJourney(base.context, { store: localStore(undefined, JOURNEY_KEY), context: () => omniContext, fade: () => SERVICES.fade, level: () => SERVICES.tooth?.level || 0, floor: () => SERVICES.placeNow?.(), atrium: () => SERVICES.atrium, ceo: () => SERVICES.ceo }))
+                   SERVICES.placeNow = () => (SERVICES.city?.visible ? SERVICES.city : SERVICES.atrium?.visible ? SERVICES.atrium : (SERVICES.floor?.visible && SERVICES.floor.id ? SERVICES.floor : SERVICES.lobby))   // V333: the module that draws the place you are in
+                   SERVICES.labAccess = base.addModule(new OmniLabAccess(base.context, { store: localStore(undefined, LABS_KEY) }))
+                   window.addEventListener('omni:disconnect-request', () => { const r = SERVICES.journey?.disconnect(); if (r && r.ok === false) window.dispatchEvent(new CustomEvent('omni:walk-refused', { detail: { error: r.error } })) })
+                   SERVICES.dome = base.addModule(new OmniDome(base.context, { store: localStore(undefined, DOME_KEY) }))
+                   SERVICES.domeView = base.addModule(new OmniDomeView(base.context))
+                   SERVICES.manager = base.addModule(new OmniCeo(base.context, { model: ManagerModel, place: 'workstation', event: 'omni:manager-action', name: () => SERVICES.reception?.get().name || '' }))
+                   SERVICES.attendant = base.addModule(new OmniCeo(base.context, { model: AttendantModel, place: 'workstation', event: 'omni:attendant-action', name: () => SERVICES.reception?.get().name || '' }))
+                   window.addEventListener('omni:manager-action', (e) => { const a = e.detail && e.detail.action; if (a === 'walk:desk') SERVICES.atrium?.go('mydesk'); else if (a === 'carry:on' || a === 'carry:off') SERVICES.dome?.setCarryOn(a === 'carry:on') })
+                   SERVICES.city = base.addModule(new OmniCity(base.context))
+                   SERVICES.glasses = base.addModule(new OmniGlasses(base.context))
+                   SERVICES.atrium = base.addModule(new OmniAtrium(base.context, { next: (id) => SERVICES.journey?.next(id) }))
                    SERVICES.floor = base.addModule(new OmniUpperFloor(base.context, { next: (id) => SERVICES.journey?.next(id) }))
-                   omniContext.gate = (id) => ((id === 'workstation' || id === 'ceo') && (SERVICES.tooth?.level || 0) < 2 ? 'The floors above need a Member badge: upgrade at Reception or on the ID tab' : true)
+                   omniContext.gate = (id) => ((id === 'workstation' || id === 'ceo') && (SERVICES.tooth?.level || 0) < 2 ? 'The floors above need a Member badge: upgrade at Reception or on the ID tab' : id === 'omnicity' && (SERVICES.tooth?.level || 0) < 1 ? 'The street needs a Guest badge: get one from the receptionist' : true)
                    SERVICES.feed = base.addModule(new OmniFeed(base.context, { store: localStore(undefined, FEED_KEY), now: () => Date.now() }))   // V331
                    SERVICES.notebook = base.addModule(new OmniNotebook(base.context, { store: localStore(undefined, NOTEBOOK_KEY), now: () => Date.now(), reception: () => SERVICES.reception }))   // V330
                    SERVICES.post = base.addModule(new OmniPost(base.context, { base, active: () => ['lobby', 'workstation', 'ceo'].includes(SERVICES.context?.get()?.id) }))   // V329, V332 (the floors too)
@@ -1601,6 +1621,7 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
     document.documentElement.classList.add('omni-guest-only')
   }
   new OmniPad().mount()   // V326: shown only in the lobby
+  SERVICES.phone = new OmniPhone(); SERVICES.phone.mount()   // V340: shown only in OmniCity, instead of the pad
   window.addEventListener('omni:context-changed', (e) => {
     const d = e.detail
     if (!d || d.id !== 'lobby' || d.source === 'landing') return

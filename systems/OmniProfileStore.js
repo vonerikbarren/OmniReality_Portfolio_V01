@@ -7,6 +7,8 @@
  */
 export const KEY = 'omni:profile-v1'
 export const JOURNEY_KEY = 'omni:journey-v1'   // V332: which steps of the way up you have done
+export const DOME_KEY = 'omni:dome-v1'   // V334: your OmniDome layout (kept on this device for now)
+export const LABS_KEY = 'omni:labaccess-v1'   // V336: your LabAccess steps
 export const FEED_KEY = 'omni:feed-v1'   // V331: your own feed cards
 export const NOTEBOOK_KEY = 'omni:notebook-v1'   // V330: the Bomber's Notebook is kept beside the profile, under its own key
 

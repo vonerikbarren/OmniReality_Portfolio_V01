@@ -21,7 +21,7 @@ export const HASH_PREFIX = '#/'
 export const DEFAULT_CONTEXTS = Object.freeze([
   { id: 'verse',        name: 'OmniVerse',     kind: 'verse',  parent: null,           built: false },
   { id: 'home',         name: 'Home planet',   kind: 'planet', parent: 'verse',        built: false },
-  { id: 'omnicity',     name: 'OmniCity',      kind: 'city',   parent: 'home',         built: false },
+  { id: 'omnicity',     name: 'OmniCity',      kind: 'city',   parent: 'home',         built: true },
   { id: 'omnistarcorp', name: 'OmniStarCorp',  kind: 'corp',   parent: 'omnicity',     built: false },
   { id: 'lobby',        name: 'Lobby',         kind: 'lobby',  parent: 'omnistarcorp', built: true },
   { id: 'omnimus',      name: 'Omnimus',       kind: 'lab',    parent: 'omnistarcorp', built: true },
