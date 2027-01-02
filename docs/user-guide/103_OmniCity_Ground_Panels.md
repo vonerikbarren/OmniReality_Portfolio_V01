@@ -1,13 +1,12 @@
 # Ground panels and the board game
 
-Applies to: V341 · Status: tiles, stepping, dice, landing messages and sparks work; shops and doors do not open yet.
+Applies to: V341 · Status: tiles, stepping, landing messages and sparks work; shops and doors do not open yet.
 
 Where sidewalks would be, OmniCity has glowing tiles called OmniCityGroundPanels. They sit 7 units apart along every road and across the square and join into one board, and you always stand on one. Most are plain: they look like ordinary road or cement and do nothing. Only the ones that do something (about one in six) glow and have a gem over them.
 
 ## Moving
 - On the OmniPhone's Moves app (page 104), in the city, press **North, West, East or South** to step one panel. North is toward OmniServices.
-- **Roll the dice** walks 1 to 6 panels, keeping your heading and turning only where the road does. Stepping is refused while you are still moving.
-- Commands: `Omni City step dir(north)`, `Omni City roll`, `Omni City where`, `Omni City forget` (clears visited panels and sparks).
+- Commands: `Omni City step dir(north)`, `Omni City where`, `Omni City forget` (clears visited panels and sparks).
 
 ## Landing
 The tile you stop on does something by its colour. The phone's status line says what.

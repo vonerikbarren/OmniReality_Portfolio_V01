@@ -1,6 +1,6 @@
 # OmniOS User Guide
 
-Applies to: V342 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
+Applies to: V347 · Status: pages 01 and 07 rechecked against the V317 code on 2026-12-16; pages 23 to 87 are listed here for the first time in V318 (they were in the guide folder but missing from the in-app Docs); pages 02 to 22 date from V191 to V207 and are being rechecked · Real devices: not verified.
 
 How to use OmniOS (the product from OmniStar, the company), written for a first-time user. Each page takes under 5 minutes.
 
@@ -203,4 +203,9 @@ Where older text and the code disagree, this guide follows the code.
 | 103 | [Ground panels and the board game](103_OmniCity_Ground_Panels.md) | The glowing tiles along the roads: step, roll the dice, what each type does, sparks, and how Take Me There lands on a tile. |
 | 104 | [OmniPhone and OmniGlasses](104_OmniPhone_and_OmniGlasses.md) | What you carry in the city instead of the pad: the five apps, the map, and the glasses that name things on the street. |
 | 105 | [Feed boards, the OmniSchool, and people in the tower](105_Feed_Boards_OmniSchool_and_People_in_the_Tower.md) | The four lobby boards, the OmniSchool on the east side of the square, and the people and meeting spheres on every floor of the tower. |
+| 106 | [Trails, Z panels, scenes and music](106_Trails_Z_Panels_Scenes_and_Music.md) | The white breathing trails on the tower floors, cycling stacked dome panels, saving and opening scenes (omniDesktop), and the quiet background music. |
 | 88 | [Places: Back and Forward](88_Places_Back_and_Forward.md) | The app remembers where you have stopped in the space, and the Back and Forward buttons fly you through those places, like a browser's history |
+| 107 | [Node summon, the big tree and the OmniDataSky](107_Node_Summon_the_Tree_and_the_OmniDataSky.md) | How nodes are summoned, the tree in the square, the sky city of data realities and the glowing gateway panels that lead up to it. |
+| 108 | [The lab tunnel, the quick menu tools and Retire](108_Lab_Tunnel_Quick_Menu_and_Retire.md) | The tunnel from the square to OmniLabs, the Hands, Sticky and Retire tools on the floating menu, and the DevBeat tempo finder. |
+| 109 | [Workspaces, snapshots and access badges](109_Workspaces_Snapshots_and_Access_Badges.md) | Whole desktops with a primary, snapshots and merge (like git), the Z panel modes, and the Access tab on every Hand. |
+| 110 | [The desktop orb, edit mode and undo](110_The_Desktop_Orb_Edit_Mode_and_Undo.md) | The orb that floats in front of you at your desk and opens a ring of buttons, edit mode for moving panels and restyling the orb, and undo and redo. |

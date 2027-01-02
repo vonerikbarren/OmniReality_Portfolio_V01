@@ -33,6 +33,7 @@ export default class OmniAtrium {
       const d = this._down; this._down = null
       if (!d || !this.visible || e.target !== d.el || e.target !== this.ctx.renderer?.domElement) return
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 450) return
+      if (e.omniClaimed) return   // V347: the desktop orb took this tap
       const id = this.pick(e.clientX, e.clientY); if (id) this.go(id)
     }
   }
@@ -300,6 +301,24 @@ export default class OmniAtrium {
     if (this._reduced()) { cam.position.set(ls.position.x, ls.position.y, ls.position.z - 5); this._inSphere = true; this._labCarrier = ls; this._beginFlight(ls, 'out', true); return { ok: true, duration: 0 } }
     this._seq = { phase: 'walk', t: 0, dur: 1, eased }; this._glide = { id: 'labsdoor', t: null, pts, secs, age: 0, off, then: enter }
     void o; return { ok: true, duration: 14 }
+  }
+  /** V345: arrive at the start of the OmniLabs corridor on foot (the way out of the city tunnel), as if the sphere had just landed you. */
+  arriveLabs () {
+    if (!this.visible || !this.group) return { ok: false, error: 'the tower is not showing' }
+    const cam = this.ctx.camera, o = SERVICES.orbit, L = LB.LABS
+    this._seq = null; this._inSphere = false; this._prev = null; this._glide = null; this._area = 'labs'; this._flown = null
+    if (o && o.disable) o.disable()
+    cam.position.set(0, L.y, L.z0 + 14); cam.lookAt(0, L.y, L.z0 + 56); if (o && o.controls) o.controls.target.set(0, L.y, L.z0 + 56)
+    this._flightEmitters(true); if (o && o.enable) o.enable(); this.lock('labsent')
+    window.dispatchEvent(new CustomEvent('omni:atrium-area', { detail: { area: 'labs' } })); return { ok: true }
+  }
+  /** V345: step out of the OmniLabs corridor straight back to the tower (used by Retire), no sphere ride. */
+  leaveLabsNow () {
+    if (this._area !== 'labs') return { ok: true }
+    const cam = this.ctx.camera, o = SERVICES.orbit, y3 = A.floorY(3) + 12, R = A.ATRIUM.radius
+    this._seq = null; this._inSphere = false; this._prev = null; this._glide = null; this._area = 'tower'; this._flown = null
+    cam.position.set(0, y3, R - 12); cam.lookAt(0, y3, 0); if (o && o.controls) o.controls.target.set(0, y3, 0); this._flightEmitters(false)
+    window.dispatchEvent(new CustomEvent('omni:atrium-area', { detail: { area: 'tower' } })); return { ok: true }
   }
   _beginFlight (sph, dir, instant = false) {
     const cam = this.ctx.camera, eased = (x) => x * x * (3 - 2 * x), L = LB.LABS, y3 = A.floorY(3) + 12

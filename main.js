@@ -14,7 +14,7 @@ import OmniWalk from './systems/OmniWalk.js'   // V326: Take Me There, walking, 
 import OmniTooth from './systems/OmniTooth.js'   // V327: the pad's receiver (OmniTooth, working name)
 import { lobbyEmitters } from './utils/OmniToothModel.js'
 import OmniReceptionist from './systems/OmniReceptionist.js'   // V328: the conversation, the Guest badge, the local profile
-import { localStore, NOTEBOOK_KEY, FEED_KEY, JOURNEY_KEY, DOME_KEY, LABS_KEY } from './systems/OmniProfileStore.js'
+import { localStore, NOTEBOOK_KEY, FEED_KEY, JOURNEY_KEY, DOME_KEY, LABS_KEY, SCENES_KEY, MUSIC_KEY } from './systems/OmniProfileStore.js'
 import OmniUpperFloor from './modules/OmniUpperFloor.js'   // V332: the floors above the lobby
 import OmniLabAccess from './systems/OmniLabAccess.js'
 import OmniDome from './systems/OmniDome.js'
@@ -23,6 +23,16 @@ import * as ManagerModel from './utils/OmniManagerModel.js'
 import * as AttendantModel from './utils/OmniAttendantModel.js'
 import OmniCity from './modules/OmniCity.js'
 import OmniOffice from './modules/OmniOffice.js'
+import OmniTrails from './modules/OmniTrails.js'
+import OmniSummon from './systems/OmniSummon.js'
+import OmniDataSky from './modules/OmniDataSky.js'
+import OmniQuickActions from './systems/OmniQuickActions.js'
+import OmniWorkspaces from './systems/OmniWorkspaces.js'
+import OmniAccessBadges from './ui/OmniAccessBadges.js'
+import OmniDesktop from './systems/OmniDesktop.js'
+import OmniDesktopOrb from './modules/OmniDesktopOrb.js'
+import OmniScenes from './systems/OmniScenes.js'
+import OmniBgMusic from './systems/OmniBgMusic.js'
 import OmniAtrium from './modules/OmniAtrium.js'   // V333: the tower above the lobby
 import OmniFade from './systems/OmniFade.js'
 import OmniCeo from './systems/OmniCeo.js'
@@ -202,6 +212,7 @@ import DevOmniStoreSettingsPanel from './ui/DevOmniStoreSettingsPanel.js'    // 
 import DevClaudeCheckPanel from './ui/DevClaudeCheckPanel.js'                // V184 DEV ONLY (Developer slot 7): what Claude wants checked + a way to answer back
 import { openGateForm } from './ui/OmniGateForm.js'                    // V276: the OmniPassKeyRing form (glass panel, mid-fall)
 import { loadGateSettings } from './utils/OmniGateSettings.js'          // V276
+import DevBeatPanel from './ui/DevBeatPanel.js'   // V345 DEV ONLY (Developer slot 9): finds a song's BPM and first beat
 import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js'  // V190 DEV ONLY (Developer slot 8): boot / intro colours, texture, star + shooting-star settings
 
 
@@ -256,11 +267,21 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
                    window.addEventListener('omni:disconnect-request', () => { const r = SERVICES.journey?.disconnect(); if (r && r.ok === false) window.dispatchEvent(new CustomEvent('omni:walk-refused', { detail: { error: r.error } })) })
                    SERVICES.dome = base.addModule(new OmniDome(base.context, { store: localStore(undefined, DOME_KEY) }))
                    SERVICES.domeView = base.addModule(new OmniDomeView(base.context))
+                   SERVICES.bgmusic = base.addModule(new OmniBgMusic(base.context, { store: localStore(undefined, MUSIC_KEY), services: SERVICES }))
+                   SERVICES.scenes = base.addModule(new OmniScenes(base.context, { store: localStore(undefined, SCENES_KEY), services: SERVICES }))
                    SERVICES.manager = base.addModule(new OmniCeo(base.context, { model: ManagerModel, place: 'workstation', event: 'omni:manager-action', name: () => SERVICES.reception?.get().name || '' }))
                    SERVICES.attendant = base.addModule(new OmniCeo(base.context, { model: AttendantModel, place: 'workstation', event: 'omni:attendant-action', name: () => SERVICES.reception?.get().name || '' }))
                    window.addEventListener('omni:manager-action', (e) => { const a = e.detail && e.detail.action; if (a === 'walk:desk') SERVICES.atrium?.go('mydesk'); else if (a === 'carry:on' || a === 'carry:off') SERVICES.dome?.setCarryOn(a === 'carry:on') })
                    SERVICES.city = base.addModule(new OmniCity(base.context))
                    SERVICES.office = base.addModule(new OmniOffice(base.context))
+                   SERVICES.trails = base.addModule(new OmniTrails(base.context))
+                   SERVICES.summon = base.addModule(new OmniSummon(base.context, { services: SERVICES }))
+                   SERVICES.datasky = base.addModule(new OmniDataSky(base.context))
+                   SERVICES.quick = base.addModule(new OmniQuickActions(base.context, { services: SERVICES }))
+                   SERVICES.desktop = base.addModule(new OmniDesktop(base.context, { store: localStore(undefined, 'omni:orb-v1'), services: SERVICES }))   // V347: edit mode, undo, orb style
+                   SERVICES.orb = base.addModule(new OmniDesktopOrb(base.context))   // V347: the desktop orb (the start menu)
+                   SERVICES.access = base.addModule(new OmniAccessBadges(base.context, { services: SERVICES }))   // V346: the Access tab on every Hand
+                   SERVICES.workspaces = base.addModule(new OmniWorkspaces(base.context, { store: localStore(undefined, 'omni:workspaces-v1'), services: SERVICES }))
                    SERVICES.glasses = base.addModule(new OmniGlasses(base.context))
                    SERVICES.atrium = base.addModule(new OmniAtrium(base.context, { next: (id) => SERVICES.journey?.next(id) }))
                    SERVICES.floor = base.addModule(new OmniUpperFloor(base.context, { next: (id) => SERVICES.journey?.next(id) }))
@@ -715,6 +736,7 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
   base.addModule(new OmniStoreSettingsPanel())
   base.addModule(new DevOmniStoreSettingsPanel())
   base.addModule(new DevClaudeCheckPanel())   // V184: DEV ONLY; added once (addModule calls init()); no ribbon / dock button
+  base.addModule(new DevBeatPanel())   // V345: DEV ONLY; added once; Developer slot 9
   base.addModule(new DevOmniStarIntroSettingsPanel())   // V190: DEV ONLY; added once; Developer slot 8
 
   // ── Spaces: real save-a-coordinate / teleport-there system ──
@@ -780,6 +802,8 @@ import DevOmniStarIntroSettingsPanel from './ui/DevOmniStarIntroSettingsPanel.js
         7: { label: 'DevClaudeCheck', onClick: () => window.dispatchEvent(new CustomEvent('omni:nav-select', { detail: { item: '⟐DevClaudeCheck' } })) },
         // V190: DEV ONLY (intro / boot screen: background colour + texture, star colour + opacity, shooting-star colour, Preview intro).
         8: { label: 'DevOmniStarIntroSettings', onClick: () => window.dispatchEvent(new CustomEvent('omni:nav-select', { detail: { item: '⟐DevOmniStarIntroSettings' } })) },
+        // V345: DEV ONLY (find a song's tempo and first beat, copy the playlist line).
+        9: { label: 'DevBeat', onClick: () => window.dispatchEvent(new CustomEvent('omni:nav-select', { detail: { item: '⟐DevBeat' } })) },
       },
     },
     {

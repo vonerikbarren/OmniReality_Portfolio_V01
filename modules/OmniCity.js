@@ -14,6 +14,10 @@ import { pointAt, pathLength, makeRng } from '../utils/OmniAtriumModel.js'
 import * as PN from '../utils/OmniPanelsModel.js'
 import * as SK from '../utils/OmniCityTimeModel.js'
 import { floorEmitters } from '../utils/OmniFloorsModel.js'
+import * as TRE from '../utils/OmniCityTreeModel.js'
+import * as TRL from '../utils/OmniTrailsModel.js'
+import * as SKY from '../utils/OmniDataSkyModel.js'
+import * as LT from '../utils/OmniLabTunnelModel.js'
 
 export default class OmniCity {
   constructor (context, options = {}) {
@@ -135,11 +139,32 @@ export default class OmniCity {
     }
     // OmniCityGroundPanels (OCGPs): only the panels that DO something glow (info, shop, door, event, story, view); the plain ones are just road or cement. Mode: special, all or off.
     { const all = PN.allPanels(), tg = this._keep(new THREE.BoxGeometry(6, 0.12, 6)), tm = this._mat({ color: 0xffffff }, 'none'), im = new THREE.InstancedMesh(tg, tm, all.length), col = new THREE.Color()
-      all.forEach((p, i) => { col.setHex(PN.LOOK[p.type].color); if (this.visited.has(p.key)) col.lerp(new THREE.Color(0xffffff), 0.45); im.setColorAt(i, col) })
+      all.forEach((p, i) => { col.setHex(PN.colorOf(p)); if (this.visited.has(p.key)) col.lerp(new THREE.Color(0xffffff), 0.45); im.setColorAt(i, col) })
       im.frustumCulled = false; im.raycast = () => {}; im.name = 'city-panels'; g.add(im); this._tiles = { mesh: im, index: new Map(all.map((p, i) => [p.key, i])) }
       const marked = all.filter(p => p.type !== 'empty'), gg = this._keep(new THREE.OctahedronGeometry(0.9, 0)), gm = this._mat({ color: 0xffffff }, 'none'), gi = new THREE.InstancedMesh(gg, gm, marked.length), d = new THREE.Object3D()
-      marked.forEach((p, i) => { d.position.set(p.x, PN.panelY(p) + 2.2, p.z); d.updateMatrix(); gi.setMatrixAt(i, d.matrix); col.setHex(PN.LOOK[p.type].color); gi.setColorAt(i, col) }); gi.frustumCulled = false; gi.raycast = () => {}; gi.name = 'city-panel-gems'; g.add(gi); this._gems = gi
+      marked.forEach((p, i) => { d.position.set(p.x, PN.panelY(p) + 2.2, p.z); d.updateMatrix(); gi.setMatrixAt(i, d.matrix); col.setHex(PN.colorOf(p)); gi.setColorAt(i, col) }); gi.frustumCulled = false; gi.raycast = () => {}; gi.name = 'city-panel-gems'; g.add(gi); this._gems = gi
       this._applyPanelMode() }
+    // the big tree in the middle of the square (V344): trunk, canopy, white roots that breathe, and a beam up to the Life Reality
+    { const tg = new THREE.Group(); tg.name = 'city-tree'
+      const trunk = new THREE.Mesh(this._keep(new THREE.CylinderGeometry(TRE.TREE.trunkR1, TRE.TREE.trunkR0, TRE.TREE.trunkH, 12)), this._mat({ color: 0x6b4a2b })); trunk.position.y = TRE.TREE.trunkH / 2; tg.add(trunk)
+      const greens = [0x2f8147, 0x3f9a55, 0x4aae63].map(c => this._mat({ color: c })), bg = this._keep(new THREE.IcosahedronGeometry(1, 1))
+      for (const b of TRE.canopy()) { const m = new THREE.Mesh(bg, greens[b.shade]); m.position.set(...b.pos); m.scale.setScalar(b.r); tg.add(m) }
+      for (const [a, z] of TRE.branches()) { const v = new THREE.Vector3(z[0] - a[0], z[1] - a[1], z[2] - a[2]), len = v.length(), br = new THREE.Mesh(this._keep(new THREE.CylinderGeometry(0.7, 1.3, len, 6)), this._mat({ color: 0x5a3e24 })); br.position.set((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, (a[2] + z[2]) / 2); br.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); tg.add(br) }
+      const pos = [], idx = []; for (const r of TRE.roots()) { const rb = TRL.ribbon(r.pts, 0.5), base = pos.length / 3; pos.push(...rb.positions); for (const k of rb.indices) idx.push(base + k) }
+      const rg = this._keep(new THREE.BufferGeometry()); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(idx)
+      const rm = this._mat({ color: 0xffffff, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }, 'none'), roots = new THREE.Mesh(rg, rm); roots.raycast = () => {}; roots.renderOrder = 2; tg.add(roots)
+      const bp = TRE.beam(), bg2 = this._keep(new THREE.BufferGeometry().setFromPoints(bp.map(q => new THREE.Vector3(...q)))), bm = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); this._mats.push(bm); const beam = new THREE.Line(bg2, bm); beam.raycast = () => {}; tg.add(beam)
+      tg.traverse(o => { if (o.isMesh && o !== roots) o.raycast = () => {} }); g.add(tg); this._treeFx = { rm, bm, t: 0 } }
+    // the lab tunnel (V345): a raised tube of white rings along the road at x=70, with breathing lines along it and a gold gate at the far end
+    { const tg = new THREE.Group(); tg.name = 'city-labtunnel'; const T = LT.TUNNEL
+      const ringG = this._keep(new THREE.TorusGeometry(T.r, 0.22, 6, 28)), ringM = this._mat({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }, 'none')
+      const zs = LT.ringZs(), im = new THREE.InstancedMesh(ringG, ringM, zs.length), d = new THREE.Object3D(); zs.forEach((z, i) => { d.position.set(T.x, T.y, z); d.updateMatrix(); im.setMatrixAt(i, d.matrix) }); im.raycast = () => {}; im.renderOrder = 2; tg.add(im)
+      const pts = []; for (let k = 0; k < T.lines; k++) { const a = (k / T.lines) * Math.PI * 2, x = T.x + Math.cos(a) * T.r, y = T.y + Math.sin(a) * T.r; pts.push(new THREE.Vector3(x, y, T.z0), new THREE.Vector3(x, y, T.z1)) }
+      const lm = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); this._mats.push(lm); const ln = new THREE.LineSegments(this._keep(new THREE.BufferGeometry().setFromPoints(pts)), lm); ln.raycast = () => {}; tg.add(ln)
+      const gm = this._mat({ color: 0xe8c04a, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }, 'none'), gate = new THREE.Mesh(this._keep(new THREE.CircleGeometry(T.r - 0.3, 28)), gm); gate.position.set(T.x, T.y, T.z1); gate.raycast = () => {}; tg.add(gate)
+      const s1 = this._sign('OMNILABS', 'THIS WAY', 12, 3.2); s1.position.set(T.x, T.y + T.r + 3, T.z0 - 0.5); s1.raycast = () => {}; tg.add(s1)
+      const s2 = this._sign('OMNILABS', 'GATE', 10, 2.6); s2.position.set(T.x, T.y + T.r + 2.4, T.z1 - 0.5); s2.raycast = () => {}; tg.add(s2)
+      g.add(tg); this._tunFx = { lm, gm, t: 0 } }
     // invisible markers for Take Me There
     for (const t of C.TARGETS) { const m = new THREE.Mesh(this._keep(new THREE.SphereGeometry(t.r, 8, 6)), this._mat({ visible: false })); m.position.set(...t.pos); m.userData.cityTarget = t.id; g.add(m); this._targetMeshes.set(t.id, m) }
     this.ctx.scene.add(g); this.visible = true; this._applyTime(true)
@@ -184,12 +209,20 @@ export default class OmniCity {
   go (id) {
     const t = C.targetById(id); if (!t || !this.visible) return { ok: false, error: 'there is no "' + String(id).slice(0, 20) + '" here' }
     this.lock(id); this.stop('a new glide'); this._hops = []; this._hop = null
-    const cam = this.ctx.camera, from = [cam.position.x, cam.position.y, cam.position.z], pts = C.planGlide(from, t.stand), secs = C.glideSeconds(pathLength(pts))
+    const cam = this.ctx.camera, from = [cam.position.x, cam.position.y, cam.position.z], pts = id === 'labgate' ? LT.planThrough(from) : C.planGlide(from, t.stand), secs = C.glideSeconds(pathLength(pts))
     const o = SERVICES.orbit && SERVICES.orbit.controls, nt = this._near(t.stand, t.look), off = [nt[0] - t.stand[0], nt[1] - t.stand[1], nt[2] - t.stand[2]]; void o
     if (this._reduced()) { this._arrive(id, t); return { ok: true, duration: 0 } }
     this._glide = { id, t, pts, secs, age: 0, off }
     window.dispatchEvent(new CustomEvent('omni:walk-start', { detail: { id, label: t.label, duration: secs } })); return { ok: true, duration: secs }
   }
+  /** V344: from a gateway panel, fly up to the sky structure it leads to. */
+  goUp () {
+    const p = this.panel; if (!this.visible) return { ok: false, error: 'you are not in OmniCity' }
+    if (!p || p.type !== 'gate') return { ok: false, error: 'stand on a gateway panel first (they glow white or in a domain colour)' }
+    const r = this.go('sky-' + p.to); return r.ok ? { ...r, to: p.to, label: (SKY.structureById(p.to) || {}).label } : r
+  }
+  /** V344: back down to the square from the sky. */
+  goDown () { return this.go('square') }
   stop (why = 'stopped') { if (!this._glide) return false; const id = this._glide.id; this._glide = null; window.dispatchEvent(new CustomEvent('omni:walk-done', { detail: { ok: false, id, reason: why } })); return true }
   _arrive (id, t) {
     const cam = this.ctx.camera, orbit = SERVICES.orbit; if (orbit && orbit.disable) orbit.disable()
@@ -197,13 +230,25 @@ export default class OmniCity {
     this._prev = null; this._hops = []; this._hop = null
     this.panel = t.panel ? PN.panelAt(t.panel[0], t.panel[1]) : null
     window.dispatchEvent(new CustomEvent('omni:walk-done', { detail: { ok: true, id } })); if (this.panel) this._land(this.panel)
+    if (id === 'labgate' && this._toLabs) { this._toLabs = false; this._enterLabs() }
+  }
+  /** V345: fly through the lab tunnel and come out in the OmniLabs corridor. Needs a Member badge and LabAccess. */
+  goLabs () {
+    if (!this.visible) return { ok: false, error: 'you are not in OmniCity' }
+    const why = LT.refusal(SERVICES.tooth ? SERVICES.tooth.level : 0, !!(SERVICES.labAccess && SERVICES.labAccess.has())); if (why) return { ok: false, error: why }
+    const r = this.go('labgate'); if (r.ok) this._toLabs = true; return r
+  }
+  _enterLabs () {
+    const X = SERVICES.context, A = () => SERVICES.atrium; if (!X) return
+    const r = X.go('workstation'); if (!r || !r.ok) { window.dispatchEvent(new CustomEvent('omni:labs-tunnel', { detail: { ok: false, error: r && r.error } })); return }
+    let n = 0; const tick = () => { const a = A(); if (a && a.visible && a.group) { const res = a.arriveLabs(); window.dispatchEvent(new CustomEvent('omni:labs-tunnel', { detail: { ok: !!(res && res.ok) } })); return } if (++n < 60) setTimeout(tick, 100) }; setTimeout(tick, 300)
   }
   // -- board game: step along the panels, roll the dice, landing on a tile does what its type says
   _eyeAt (p) { return C.CITY.eye + (PN.panelY(p) > 0.5 ? 0.9 : 0) }
   _save () { try { localStorage.setItem('omni:city-v1', JSON.stringify({ visited: [...this.visited].slice(0, 9000), sparks: this.sparks })) } catch (_) {} }
   _load () { try { const d = JSON.parse(localStorage.getItem('omni:city-v1') || 'null'); if (d && Array.isArray(d.visited)) { d.visited.forEach(k => { if (typeof k === 'string' && k.length < 20) this.visited.add(k) }); this.sparks = Math.max(0, Math.floor(Number(d.sparks) || 0)) } } catch (_) {} }
   get () { return { time: { mode: this.timeMode, hour: this.hour(), words: SK.clockWords(this.hour()), phase: SK.phaseWord(this.hour()) }, panelMode: this.panelMode, panel: this.panel ? { key: this.panel.key, type: this.panel.type, label: this.panel.label } : null, heading: this.heading, sparks: this.sparks, visited: this.visited.size, total: PN.allPanels().length, moving: !!(this._hop || this._hops.length || this._glide) } }
-  resetPanels () { this.visited.clear(); this.sparks = 0; this._save(); if (this._tiles) { const col = new THREE.Color(); PN.allPanels().forEach((p, i) => { col.setHex(PN.LOOK[p.type].color); this._tiles.mesh.setColorAt(i, col) }); this._tiles.mesh.instanceColor.needsUpdate = true } }
+  resetPanels () { this.visited.clear(); this.sparks = 0; this._save(); if (this._tiles) { const col = new THREE.Color(); PN.allPanels().forEach((p, i) => { col.setHex(PN.colorOf(p)); this._tiles.mesh.setColorAt(i, col) }); this._tiles.mesh.instanceColor.needsUpdate = true } }
   _busy () { return !!(this._hop || this._hops.length || this._glide) }
   step (dir) {
     if (!this.visible) return { ok: false, error: 'you are not in OmniCity' }
@@ -213,16 +258,9 @@ export default class OmniCity {
     const n = PN.neighbor(this.panel, dir); if (!n) return { ok: false, error: 'there is no panel to the ' + dir }
     this.heading = dir; this._hops = [n]; return { ok: true, steps: 1 }
   }
-  roll (rng = Math.random) {
-    if (!this.visible) return { ok: false, error: 'you are not in OmniCity' }
-    if (this._busy()) return { ok: false, error: 'wait until you stop moving' }
-    if (!this.panel) return { ok: false, error: 'you are in the air: Take Me There to a place first' }
-    const dice = PN.diceFrom(rng()), r = PN.rollPath(this.panel, this.heading, dice, rng); if (!r.path.length) return { ok: false, error: 'no way forward', dice }
-    this.heading = r.heading; this._hops = r.path.slice(); window.dispatchEvent(new CustomEvent('omni:city-roll', { detail: { dice, steps: r.path.length } })); return { ok: true, dice, steps: r.path.length }
-  }
   _land (p) {
     const first = !this.visited.has(p.key), L = PN.landing(p, this.visited); this.visited.add(p.key)
-    if (first && this._tiles) { const i = this._tiles.index.get(p.key), col = new THREE.Color(PN.LOOK[p.type].color).lerp(new THREE.Color(0xffffff), 0.45); this._tiles.mesh.setColorAt(i, col); this._tiles.mesh.instanceColor.needsUpdate = true }
+    if (first && this._tiles) { const i = this._tiles.index.get(p.key), col = new THREE.Color(PN.colorOf(p)).lerp(new THREE.Color(0xffffff), 0.45); this._tiles.mesh.setColorAt(i, col); this._tiles.mesh.instanceColor.needsUpdate = true }
     this.sparks += L.spark; this._save()
     window.dispatchEvent(new CustomEvent('omni:panel-landed', { detail: { ...L, key: p.key, sparks: this.sparks } }))
     if (L.door === 'corpdoor' && SERVICES.journey && !SERVICES.journey.busy) SERVICES.journey.ride('lobby')
@@ -231,6 +269,8 @@ export default class OmniCity {
     if (!this.visible) return
     const dt = Math.min(0.1, Math.max(0, Number.isFinite(delta) ? delta : 0)), cam = this.ctx.camera, orbit = SERVICES.orbit && SERVICES.orbit.controls
     if (this._sky) this._sky.position.copy(cam.position)
+    if (this._tunFx) { const f = this._tunFx; f.t += dt; const b = TRL.breath(f.t, 0.9); f.lm.opacity = 0.2 + 0.5 * b; f.gm.opacity = 0.2 + 0.3 * b }
+    if (this._treeFx) { const f = this._treeFx; f.t += dt; const b = TRL.breath(f.t, 0.7); f.rm.opacity = 0.3 + 0.6 * b; f.bm.opacity = 0.15 + 0.5 * b }
     this._tickIn -= dt; if (this._tickIn <= 0) { this._tickIn = 2; this._applyTime(false) }
     this._relightIn -= dt; if (this._relightIn <= 0) { this._relightIn = 30 + Math.random() * 30; this._relight() }
     if (!this._glide && (this._hop || this._hops.length)) {
@@ -253,7 +293,7 @@ export default class OmniCity {
   }
   leave () {
     if (!this.group) return; this.stop('you left'); this.unlock(); this.ctx.scene.remove(this.group); this.group = null; this.visible = false
-    this._geos.forEach(g => g.dispose()); this._mats.forEach(m => m.dispose()); this._tex.forEach(t => t.dispose()); this._geos = []; this._mats = []; this._tex = []; this._tiles = null; this._gems = null; this._tint = []; this._skyMeshes = null; this._facTexes = []; this._facCanvas = null; this._cells = null; this._hops = []; this._hop = null; this._targetMeshes.clear(); this._sky = null; this._list = null
+    this._geos.forEach(g => g.dispose()); this._mats.forEach(m => m.dispose()); this._tex.forEach(t => t.dispose()); this._geos = []; this._mats = []; this._tex = []; this._tiles = null; this._treeFx = null; this._tunFx = null; this._toLabs = false; this._gems = null; this._tint = []; this._skyMeshes = null; this._facTexes = []; this._facCanvas = null; this._cells = null; this._hops = []; this._hop = null; this._targetMeshes.clear(); this._sky = null; this._list = null
     const tooth = SERVICES.tooth; if (tooth && tooth.resetEmitters) tooth.resetEmitters()
   }
   destroy () {

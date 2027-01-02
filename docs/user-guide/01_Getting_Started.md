@@ -1,6 +1,6 @@
 # 1. Getting Started
 
-Applies to: V342 · Status: the Enter, landing tour, ribbon tabs and saving sections were rechecked against the V317 code on 2026-12-16; the rest of this page is unchanged from V188 and is being rechecked page by page · Real devices: not verified.
+Applies to: V347 · Status: the Enter, landing tour, ribbon tabs and saving sections were rechecked against the V317 code on 2026-12-16; the rest of this page is unchanged from V188 and is being rechecked page by page · Real devices: not verified.
 
 [Guide index](README.md) · Next: [The Four Hands](02_The_Four_Hands.md)
 

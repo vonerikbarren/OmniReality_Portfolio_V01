@@ -1,13 +1,15 @@
 /**
  * ui/OmniPhone.js (V340) - the OmniPhone: what you carry outside instead of the OmniPad. Shown only in OmniCity.
- * Closed it is one bar. Open it shows a row of apps: Moves (step and dice), Places (Take Me There), Map, Sparks, Glasses.
- * Acts through SERVICES.city and SERVICES.glasses; reads omni:panel-landed, omni:city-roll, omni:walk-*, omni:glasses-changed, omni:context-changed.
+ * Closed it is one bar. Open it shows a row of apps: Moves (step), Places (Take Me There), Map, Sparks, Glasses.
+ * Acts through SERVICES.city and SERVICES.glasses; reads omni:panel-landed, omni:walk-*, omni:glasses-changed, omni:context-changed.
  * Built with createElement and textContent only.
  */
 import { SERVICES } from '../utils/OmniExtraKinds.js'
 import * as C from '../utils/OmniCityModel.js'
 import * as PN from '../utils/OmniPanelsModel.js'
 import * as PM from '../utils/OmniPhoneModel.js'
+import * as SKY from '../utils/OmniDataSkyModel.js'
+import { makeMusicControls } from './OmniMusicControls.js'
 
 const CSS = `
 #omni-phone { position: fixed; right: 8px; bottom: 150px; z-index: 41; display: none; width: min(288px, calc(100vw - 16px)); font: 13px "Courier New", monospace; color: #e9ecf6; }
@@ -25,11 +27,11 @@ const CSS = `
 #omni-phone .ph-pane { display: none; flex-direction: column; gap: 6px; }
 #omni-phone .ph-pane.is-here { display: flex; }
 #omni-phone .ph-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-#omni-phone .ph-steps .ph-roll { grid-column: 1 / -1; font-weight: 700; }
 #omni-phone .ph-status { min-height: 1.3em; font-size: 12px; color: #c9d2f5; margin-top: 6px; }
 #omni-phone canvas { width: 100%; aspect-ratio: 1; border-radius: 10px; background: #101426; touch-action: manipulation; }
 #omni-phone .ph-opt[aria-pressed="true"] { background: #5a79d6; color: #fff; }
 #omni-phone .ph-note { font-size: 12px; color: #aab4de; }
+#omni-phone .ph-goup { background: #e8c04a; color: #1d2230; }
 `
 export default class OmniPhone {
   constructor (win = window) { this.win = win; this.doc = win.document; this.root = null; this.app = 'moves'; this._h = []; this._timer = null; this.open = false }
@@ -46,8 +48,9 @@ export default class OmniPhone {
     // Moves
     this.steps = el('div', 'ph-steps')
     for (const [dir, label] of [['north', 'North'], ['west', 'West'], ['east', 'East'], ['south', 'South']]) { const b = el('button', 'ph-step', label); b.type = 'button'; b.dataset.dir = dir; b.addEventListener('click', () => { const C0 = SERVICES.city, r = C0 ? C0.step(dir) : { ok: false, error: 'the city is not running' }; if (!r.ok) this.say(r.error) }); this.steps.appendChild(b) }
-    this.roll = el('button', 'ph-roll', 'Roll the dice'); this.roll.type = 'button'; this.roll.addEventListener('click', () => { const C0 = SERVICES.city, r = C0 ? C0.roll() : { ok: false, error: 'the city is not running' }; if (!r.ok) this.say(r.error) }); this.steps.appendChild(this.roll)
-    this.panes.moves.append(this.steps, el('div', 'ph-note', 'North is toward OmniServices. The dice walk 1 to 6 panels.'))
+    this.upBtn = el('button', 'ph-goup', 'Go up'); this.upBtn.type = 'button'; this.upBtn.hidden = true; this.upBtn.addEventListener('click', () => { const C0 = SERVICES.city, r = C0 ? C0.goUp() : { ok: false, error: 'the city is not running' }; this.say(r.ok ? 'Going up to ' + (r.label || 'the sky') : r.error) })   // V344: the gateway panels lead up to the OmniDataSky
+    this.downBtn = el('button', 'ph-godown', 'Back down to the square'); this.downBtn.type = 'button'; this.downBtn.hidden = true; this.downBtn.addEventListener('click', () => { const C0 = SERVICES.city, r = C0 ? C0.goDown() : { ok: false, error: 'the city is not running' }; this.say(r.ok ? 'Going down to the square' : r.error) })
+    this.panes.moves.append(this.steps, this.upBtn, this.downBtn, el('div', 'ph-note', 'North is toward OmniServices. Glowing gateway panels lead up to the OmniDataSky.'))
     // Places
     this.places = el('div', 'ph-pane-list'); this.places.style.cssText = 'display:flex;flex-direction:column;gap:6px'
     for (const t of C.TARGETS) { const b = el('button', 'ph-place', t.label); b.type = 'button'; b.dataset.target = t.id; b.addEventListener('click', () => this._go(t.id)); this.places.appendChild(b) }
@@ -64,13 +67,14 @@ export default class OmniPhone {
     this.panes.options.append(...optRow('Time of day', [['auto', 'Real clock'], ['day', 'Day'], ['dusk', 'Dusk'], ['dawn', 'Dawn'], ['night', 'Night']], this.timeBtns, (id) => { const C0 = SERVICES.city, r = C0 ? C0.setTimeMode(id) : { ok: false, error: 'the city is not running' }; this.say(r.ok ? 'Time: ' + id : r.error); this._paint() }), this.timeNote,
       ...optRow('Ground panels (the glowing tiles)', [['special', 'Only special'], ['all', 'Show all'], ['off', 'Hide']], this.panelBtns, (id) => { const C0 = SERVICES.city, r = C0 ? C0.setPanelMode(id) : { ok: false, error: 'the city is not running' }; this.say(r.ok ? 'Ground panels: ' + id : r.error); this._paint() }),
       el('div', 'ph-note', 'Pocket: items from event panels will be kept here once they are built.'))
+    this.music = makeMusicControls(document, SERVICES, 'ph-music'); this.panes.options.append(this.music.root)   // V343
     this.status = el('div', 'ph-status', ''); this.status.setAttribute('role', 'status'); this.status.setAttribute('aria-live', 'polite')
     body.append(this.apps, ...PM.APPS.map(a => this.panes[a.id]), this.status)
     card.append(this.bar, body); root.appendChild(card); parent.appendChild(root); this.root = root
     this.bar.addEventListener('click', () => this.setOpen(!this.open))
     const on = (n, f) => { this.win.addEventListener(n, f); this._h.push([n, f]) }
-    on('omni:panel-landed', (e) => { const x = e.detail || {}; this.say((x.first ? 'New panel. ' : '') + (x.text || x.label || '')); this._paint() })
-    on('omni:city-roll', (e) => this.say('Rolled a ' + ((e.detail || {}).dice) + '.'))
+    on('omni:music-changed', () => { if (this.music) this.music.paint() })
+    on('omni:panel-landed', (e) => { const x = e.detail || {}; this.say((x.first ? 'New panel. ' : '') + (x.text || x.label || '')); this._paint() })   // V344: _paint also shows Go up on a gateway
     on('omni:walk-start', (e) => { this.say('Going to ' + ((e.detail || {}).label || '...')); if (this.open && this.app !== 'map') this.setOpen(false) })
     on('omni:walk-done', (e) => { const x = e.detail || {}; if (!x.ok) this.say('Stopped.') })
     on('omni:glasses-changed', () => this._paint())
@@ -88,6 +92,7 @@ export default class OmniPhone {
     const C0 = SERVICES.city, G = SERVICES.glasses
     if (this.app === 'sparks' && C0) { const g = C0.get(); this.sparkLine.textContent = PM.sparksLine(g.sparks, g.visited, g.total) }
     if (C0 && this.app === 'options') { const g = C0.get(); for (const [id, b] of Object.entries(this.timeBtns)) b.setAttribute('aria-pressed', g.time.mode === id ? 'true' : 'false'); for (const [id, b] of Object.entries(this.panelBtns)) b.setAttribute('aria-pressed', g.panelMode === id ? 'true' : 'false'); this.timeNote.textContent = 'It is ' + g.time.words + ' in OmniCity (' + g.time.phase + ').' }
+    if (this.upBtn && C0) { const p = C0.panel, gate = !!(p && p.type === 'gate'), st = gate ? SKY.structureById(p.to) : null; this.upBtn.hidden = !gate; if (st) this.upBtn.textContent = 'Go up to ' + st.label; const cam = SERVICES.lineup && SERVICES.lineup.context ? SERVICES.lineup.context.camera : null; this.downBtn.hidden = !(cam && cam.position.y > 120) }
     if (this.glassBtn) this.glassBtn.textContent = 'OmniGlasses: ' + (G && G.on ? 'on (tap to turn off)' : 'off (tap to turn on)')
     if (this.app === 'map' && C0) this._drawMap()
   }
@@ -101,7 +106,7 @@ export default class OmniPhone {
     rect({ x: 0, z: 0, w: K.plazaHalf * 2, d: K.plazaHalf * 2 }, '#6b6650'); rect(K.services, '#cfc7b0'); rect(K.east, '#cfc7b0'); rect(K.south, '#39404f')
     { const p = PM.mapXY(K.corp.x, K.corp.z, S); g.fillStyle = '#d8b45a'; g.beginPath(); g.arc(p[0], p[1], K.corp.r * S / (K.half * 2), 0, Math.PI * 2); g.fill() }
     if (C0) { g.fillStyle = '#7fe0a8'; for (const k of C0.visited) { const [x, z] = k.split(',').map(Number); if (!Number.isFinite(x)) continue; const p = PM.mapXY(x, z, S); g.fillRect(p[0] - 1, p[1] - 1, 2, 2) } }
-    g.fillStyle = '#f6e3a4'; g.strokeStyle = '#7a5f1a'; g.lineWidth = 1; for (const t of C.TARGETS) { const sp = PM.mapSpot(t), p = PM.mapXY(sp[0], sp[1], S); g.beginPath(); g.arc(p[0], p[1], 5, 0, Math.PI * 2); g.fill(); g.stroke() }
+    g.fillStyle = '#f6e3a4'; g.strokeStyle = '#7a5f1a'; g.lineWidth = 1; for (const t of C.TARGETS.filter(x => x.group !== 'sky')) { const sp = PM.mapSpot(t), p = PM.mapXY(sp[0], sp[1], S); g.beginPath(); g.arc(p[0], p[1], 5, 0, Math.PI * 2); g.fill(); g.stroke() }
     if (cam) { const p = PM.mapXY(cam.position.x, cam.position.z, S), e = cam.matrixWorld.elements, ang = Math.atan2(-e[10], -e[8]); g.save(); g.translate(p[0], p[1]); g.rotate(ang); g.fillStyle = '#ff5a6e'; g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, 6); g.lineTo(-6, -6); g.closePath(); g.fill(); g.restore() }
   }
   destroy () { for (const [n, f] of this._h) this.win.removeEventListener(n, f); this._h = []; if (this._timer) this.win.clearInterval(this._timer); if (this.root) this.root.remove(); if (this.style) this.style.remove(); this.root = null }

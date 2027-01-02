@@ -106,3 +106,23 @@ export function setNote (d, addr, text, title) {
 }
 /** The first empty slot in the front layer of a row that exists (row 0 by default), or null. */
 export function firstFree (d, r = 0) { if (!d.rows[r]) return null; for (let c = 0; c < d.cols; c++) { const a = addrOf(r, c, 0); if (!d.panels[a]) return a } return null }
+
+/** V343: the stack of panels one behind another in a slot column: the layers that have a panel, front first ([0, 1, 2]). */
+export function stackOf (d, r, c) { const out = []; for (let l = 0; l < LIMITS.layers; l++) if (d.panels[addrOf(r, c, l)]) out.push(l); return out }
+/** The column that faces you now (the dome turns; this is the one in front). */
+export const frontCol = (d) => ((d.yaw % d.cols) + d.cols) % d.cols
+/** Bring the next panel of one stack to the front (dir 1) or the last one back to it (dir -1): the panels swap places, the slots stay the same. */
+export function cycleStack (d, r, c, dir = 1) {
+  const ls = stackOf(d, r, c); if (ls.length < 2) return bad('there is only one panel in that stack')
+  const step = dir < 0 ? -1 : 1, n = copy(d), items = ls.map(l => d.panels[addrOf(r, c, l)])
+  const rot = step > 0 ? [...items.slice(1), items[0]] : [items[items.length - 1], ...items.slice(0, -1)]
+  ls.forEach((l, i) => { n.panels[addrOf(r, c, l)] = rot[i] }); return done(n)
+}
+/** Cycle the stack that faces you, in every row that has more than one panel there. `changed` says how many rows moved. */
+export function cycleFront (d, dir = 1) {
+  const c = frontCol(d); let cur = d, changed = 0
+  for (const r of Object.keys(d.rows).map(Number)) { const x = cycleStack(cur, r, c, dir); if (x.ok) { cur = x.dome; changed++ } }
+  return changed ? { ok: true, dome: cur, changed, col: c } : bad('nothing is stacked in front of you: add a panel behind one first')
+}
+/** Where a new panel goes behind the front one in the column that faces you (row 0): the first free layer, or null. */
+export function firstFreeBehind (d, r = 0, c = frontCol(d)) { if (!d.rows[r] || !d.panels[addrOf(r, c, 0)]) return null; for (let l = 1; l < LIMITS.layers; l++) { const a = addrOf(r, c, l); if (!d.panels[a]) return a } return null }

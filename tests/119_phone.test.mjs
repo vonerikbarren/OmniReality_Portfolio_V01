@@ -10,7 +10,7 @@ test('phone: the map puts the city on the square and clamps', () => {
   assert.deepEqual(M.mapXY(-5000, 5000, 300), [0, 300]); const [cx, cy] = M.mapXY(C.CITY.corp.x, C.CITY.corp.z, 300); assert.ok(cx < 150 && Math.abs(cy - 150) < 0.01, 'the corp is on the left')
 })
 test('phone: tapping the map picks the nearest named place, or nothing', () => {
-  for (const t of C.TARGETS) { const sp = M.mapSpot(t), [x, y] = M.mapXY(sp[0], sp[1], 300); assert.equal(M.mapPick(x + 2, y - 2, 300), t.id) }
+  for (const t of C.TARGETS.filter(x => x.group !== 'sky')) { const sp = M.mapSpot(t), [x, y] = M.mapXY(sp[0], sp[1], 300); assert.equal(M.mapPick(x + 2, y - 2, 300), t.id) }
   assert.equal(M.mapPick(2, 290, 300), null)
 })
 test('phone: words for distance and sparks', () => { assert.equal(M.fmtDist(12.4), '12 m'); assert.equal(M.fmtDist(1500), '1.5 km'); assert.equal(M.fmtDist(NaN), '?'); assert.equal(M.sparksLine(1, 5, 100), '1 spark, 5 of 100 panels (5%)'); assert.equal(M.sparksLine(0, 0, 0), '0 sparks, 0 of 0 panels (0%)') })

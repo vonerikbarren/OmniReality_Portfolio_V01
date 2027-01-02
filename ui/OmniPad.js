@@ -23,6 +23,7 @@ import { isPlace, FLOORS } from '../utils/OmniFloorsModel.js'
 import { LIMITS as FD_LIMITS, KIND_LOOK, CHANNELS as FD_CHANNELS } from '../utils/OmniFeedModel.js'
 import { LIMITS as NB_LIMITS, KINDS as NB_KINDS, stamp } from '../utils/OmniNotebookModel.js'
 import * as LB from '../utils/OmniLabsModel.js'
+import { makeMusicControls } from './OmniMusicControls.js'
 const LAB_PAD = LB.PAD_IDS
 
 const GLYPH = { dot: '\u00B7', ring: '\u25CB', diamond: '\u25C7', solid: '\u25CF', cross: '\u2715' }
@@ -54,7 +55,6 @@ const CSS = `
 #omni-pad .pad-go small { display: block; font-weight: 400; opacity: 0.8; font-size: 11px; }
 #omni-pad .pad-list { display: flex; flex-direction: column; gap: 6px; }
 #omni-pad .pad-steps { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
-#omni-pad .pad-steps .pad-roll { grid-column: 1 / -1; font-weight: 700; }
 #omni-pad .pad-status { min-height: 1.3em; font-size: 12px; color: #3a4153; }
 #omni-pad .pad-stop { display: none; }
 #omni-pad.is-walking .pad-stop { display: block; }
@@ -85,6 +85,12 @@ const CSS = `
 #omni-pad .pad-item.is-picked { border-color: #b8860b; background: #fff7dc; }
 #omni-pad .pad-dome-face[aria-pressed="true"] { background: #1d2230; color: #f7f8fa; }
 #omni-pad .pad-dome-panel { font-size: 12px; }
+#omni-pad .pad-summon-mode { flex: 1; font-size: 12px; }
+#omni-pad .pad-summon-mode[aria-pressed="true"] { background: #1d2230; color: #f7f8fa; }
+#omni-pad .pad-sceneopen[aria-pressed="true"] { background: #1d2230; color: #f7f8fa; }
+#omni-pad .pad-sceneopen { flex: 1; font-size: 12px; }
+#omni-pad .pad-zmode[aria-pressed="true"], #omni-pad .pad-ws-open[aria-pressed="true"] { background: #1d2230; color: #f7f8fa; }
+#omni-pad .pad-ws-open { text-align: left; font-size: 12px; } #omni-pad .pad-ws-merge, #omni-pad .pad-ws-primary, #omni-pad .pad-ws-del, #omni-pad .pad-ws-restore, #omni-pad .pad-ws-merge-yes, #omni-pad .pad-ws-merge-no { font-size: 11px; }
 #omni-pad textarea.pad-field { resize: vertical; }
 #omni-pad .pad-feed-chan[aria-pressed="true"] { background: #1d2230; color: #f7f8fa; }
 #omni-pad .pad-h { font-size: 10px; letter-spacing: 0.1em; color: #5b6272; margin-top: 4px; }
@@ -123,7 +129,6 @@ export default class OmniPad {
     this.status = el('div', 'pad-status', '')
     this.steps = el('div', 'pad-steps'); this.steps.hidden = true   // V339: board-game moves in OmniCity
     for (const [d, label] of [['north', 'North'], ['west', 'West'], ['east', 'East'], ['south', 'South']]) { const b = el('button', 'pad-step', label); b.type = 'button'; b.dataset.dir = d; b.addEventListener('click', () => { const C = SERVICES.city, r = C ? C.step(d) : { ok: false, error: 'the city is not running' }; if (!r.ok) this.status.textContent = r.error }); this.steps.appendChild(b) }
-    this.rollBtn = el('button', 'pad-roll', 'Roll the dice'); this.rollBtn.type = 'button'; this.rollBtn.addEventListener('click', () => { const C = SERVICES.city, r = C ? C.roll() : { ok: false, error: 'the city is not running' }; if (!r.ok) this.status.textContent = r.error }); this.steps.appendChild(this.rollBtn)
     this.panes.go.append(this.go, this.list, this.steps, this.skip, this.status)
 
     // Talk
@@ -147,7 +152,10 @@ export default class OmniPad {
     this.file = el('input'); this.file.type = 'file'; this.file.accept = '.json,application/json'; this.file.hidden = true
     this.idStatus = el('div', 'pad-note', '')
     this.ringBtn = el('button', 'pad-ring', 'Member key ring'); this.ringBtn.type = 'button'
-    this.panes.id.append(this.badgeLine, scene, this.faces, this.idNote, this.ringBtn, row, this.file, this.idStatus)
+    this.music = makeMusicControls(this.doc, SERVICES, 'pad-music')   // V343: background music volume, mute, next
+    this.sumBtns = {}; const sumRow = el('div', 'pad-row'); for (const [m, label] of [['full', 'Summon: full'], ['simple', 'Summon: simple'], ['off', 'Summon: off']]) { const b = el('button', 'pad-summon-mode', label); b.type = 'button'; b.dataset.mode = m; b.addEventListener('click', () => { const S = SERVICES.summon; if (S) { S.setMode(m); this._paintSummon() } }); this.sumBtns[m] = b; sumRow.appendChild(b) }   // V344
+    this.sumNote = el('div', 'pad-note pad-summon-note', 'When a node is made its wireframe draws in, data streams fly to it, and it materializes. Simple is a quick fade; Off shows it at once.')
+    this.panes.id.append(this.badgeLine, scene, this.faces, this.idNote, this.ringBtn, row, this.file, this.idStatus, this.music.root, el('div', 'pad-h', 'NODE SUMMON'), sumRow, this.sumNote)
 
     // Notes (the Profiler: the Bomber's Notebook)
     this.noteBox = el('input', 'pad-field pad-note-in'); this.noteBox.type = 'text'; this.noteBox.maxLength = NB_LIMITS.noteChars; this.noteBox.placeholder = 'Write a note'; this.noteBox.setAttribute('aria-label', 'Write a note'); this.noteBox.autocomplete = 'off'
@@ -179,6 +187,7 @@ export default class OmniPad {
     const dbtn = (cls, t) => { const b = el('button', cls, t); b.type = 'button'; return b }
     this.dLeft = dbtn('pad-dome-left', 'Spin left'); this.dRight = dbtn('pad-dome-right', 'Spin right'); this.dRowUp = dbtn('pad-dome-rowup', 'Row above'); this.dRowDown = dbtn('pad-dome-rowdown', 'Row below'); this.dCarry = dbtn('pad-dome-carry', 'Carry my dome: off'); this.dSit = dbtn('pad-dome-sit', 'Go to my desk')
     const dr1 = el('div', 'pad-row'); dr1.append(this.dLeft, this.dRight); const dr2 = el('div', 'pad-row'); dr2.append(this.dRowUp, this.dRowDown)
+    this.dZBack = dbtn('pad-dome-zback', 'Z panel: back'); this.dZNext = dbtn('pad-dome-znext', 'Z panel: next'); this.dZAdd = dbtn('pad-dome-zadd', 'New note behind'); this.dZNote = el('div', 'pad-note pad-dome-znote', 'The Z buttons step through what the mode under WORKSPACES says: layers (the panels stacked behind), states (this workspace\'s snapshots) or workspaces. Layers need you to sit at your desk.'); const dr3 = el('div', 'pad-row'); dr3.append(this.dZBack, this.dZNext)   // V343
     this.domeWhere = el('div', 'pad-note pad-dome-where', ''); this.domeList = el('div', 'pad-list pad-dome-list')
     this.domeTut = el('div', 'pad-note pad-dome-tut', '')
     // V341: panel editor: pick a panel in the list, choose which side shows it, write a note
@@ -190,7 +199,17 @@ export default class OmniPad {
     this.dAddNote.addEventListener('click', () => { const D = SERVICES.dome; if (!D) return; const r = D.addNote('', 'My note', 'in'); if (r.ok) { this._domeSelect(r.addr); this.dEditStatus.textContent = 'New note panel ' + r.addr + '. Spin the dome to find it.' } else this.dEditStatus.textContent = r.error })
     this.dSave.addEventListener('click', () => { const D = SERVICES.dome; if (!D || !this.dSel) { this.dEditStatus.textContent = 'Pick a panel first'; return } const r = D.setNote(this.dSel, this.dText.value, this.dTitle.value); this.dEditStatus.textContent = r.ok ? 'Saved.' : r.error })
     this.dGrant = dbtn('pad-dome-grant', 'Testing: give me LabAccess now'); this.dGrant.addEventListener('click', () => { const L = SERVICES.labAccess; if (L) { L.grant(); this.dEditStatus.textContent = 'LabAccess (Guest) granted for testing.' } })
-    this.panes.dome.append(this.domeWhere, this.domeTut, dr1, dr2, this.dCarry, this.dSit, el('div', 'pad-h', 'PANELS'), this.domeList, this.dAddNote, this.dSelLabel, this.dFaces, this.dTitle, this.dText, this.dSave, this.dEditStatus, this.dGrant)
+    // V343: the workstation is a scene manager: saved contexts of your Omnimus (omniDesktop is the default one)
+    // V346: workspaces (whole desktops), snapshots, merge, and what the Z buttons step through
+    this.wsZ = el('div', 'pad-row'); this.wsZb = {}; for (const [m, t] of [['layers', 'Layers'], ['states', 'States'], ['workspaces', 'Workspaces']]) { const b = dbtn('pad-zmode', t); b.dataset.mode = m; b.addEventListener('click', () => { const W = SERVICES.workspaces; if (!W) return; const r = W.setZMode(m); this.wsStatus.textContent = r.ok ? 'The Z buttons now step through ' + m : r.error }); this.wsZ.appendChild(b); this.wsZb[m] = b }
+    this.wsList = el('div', 'pad-list pad-ws-list'); this.wsName = el('input', 'pad-field pad-ws-name'); this.wsName.type = 'text'; this.wsName.maxLength = 24; this.wsName.placeholder = 'Workspace name'; this.wsName.setAttribute('aria-label', 'Workspace name')
+    this.wsNew = dbtn('pad-ws-new', 'New workspace'); this.wsNew.addEventListener('click', () => { const W = SERVICES.workspaces; if (!W) return; const r = W.create(this.wsName.value); this.wsStatus.textContent = r.ok ? 'Made and opened ' + r.title : r.error; if (r.ok) this.wsName.value = '' })
+    this.wsSnap = dbtn('pad-ws-snap', 'Take a snapshot'); this.wsSnap.addEventListener('click', () => { const W = SERVICES.workspaces; if (!W) return; const r = W.snapshot(this.wsName.value || 'snapshot'); this.wsStatus.textContent = r.ok ? 'Snapshot ' + r.n + ' saved' : r.error })
+    this.wsSnaps = el('div', 'pad-list pad-ws-snaps'); this.wsStatus = el('div', 'pad-note pad-ws-status', 'A workspace is a whole desktop. Merging is confirmed first and can be undone by going back to its snapshot.'); this._wsAsk = null
+    this.scList = el('div', 'pad-list pad-scene-list'); this.scName = el('input', 'pad-field pad-scene-name'); this.scName.type = 'text'; this.scName.maxLength = 24; this.scName.placeholder = 'Scene name'; this.scName.setAttribute('aria-label', 'Scene name')
+    this.scSave = dbtn('pad-scene-save', 'Save this as a scene'); this.scStatus = el('div', 'pad-note pad-scene-status', '')
+    this.scSave.addEventListener('click', () => { const S = SERVICES.scenes; if (!S) return; const r = S.save(this.scName.value); this.scStatus.textContent = r.ok ? (r.isNew ? 'Saved new scene ' : 'Saved over scene ') + r.title : r.error; if (r.ok) this.scName.value = '' })
+    this.panes.dome.append(this.domeWhere, this.domeTut, dr1, dr2, dr3, this.dZAdd, this.dZNote, this.dCarry, this.dSit, el('div', 'pad-h', 'PANELS'), this.domeList, this.dAddNote, this.dSelLabel, this.dFaces, this.dTitle, this.dText, this.dSave, this.dEditStatus, el('div', 'pad-h', 'WORKSPACES'), this.wsZ, this.wsList, this.wsName, this.wsNew, this.wsSnap, this.wsSnaps, this.wsStatus, el('div', 'pad-h', 'SCENES'), this.scList, this.scName, this.scSave, this.scStatus, this.dGrant)
     this.connect = el('button', 'pad-connect', 'Connect'); this.connect.type = 'button'; this.connect.hidden = true
     body.append(tabs, this.panes.go, this.panes.talk, this.panes.id, this.panes.notes, this.panes.people, this.panes.feed, this.panes.dome, this.connect)
     card.append(this.bar, body); root.appendChild(card); parent.appendChild(root); this.root = root
@@ -229,19 +248,20 @@ export default class OmniPad {
     on('omni:tooth-refused', (e) => { this.status.textContent = (e.detail && e.detail.error) || 'Refused'; this.showTab('go'); this.open() })
     on('omni:talk', (e) => this._talk((e.detail && e.detail.view) || null))
     on('omni:feed-changed', (e) => this._feed(e.detail || {}))
-    on('omni:dome-changed', () => this._dome()); on('omni:dome-sit', () => this._dome())
+    on('omni:music-changed', () => this.music.paint()); on('omni:scenes-changed', () => this._scenes()); on('omni:workspaces-changed', () => this._workspaces()); on('omni:dome-changed', () => this._dome()); on('omni:dome-sit', () => this._dome())
     on('omni:labaccess-changed', (e) => { this._dome(); const d = e.detail || {}; if (d.granted) { this.status.textContent = 'LabAccess (Guest) granted: the OmniLabs door on floor 3 is yours now.'; this.showTab('go'); this.open() } })
     on('omni:atrium-area', (e) => { const labs = e.detail && e.detail.area === 'labs'; this.setDestinations(labs ? LAB_PAD.map(id => [id, LB.targetById(id).label]) : FLOORS.workstation.destinations) })
     on('omni:city-door', () => { this.status.textContent = 'OmniCity is being built: the street is coming in the next build. You will step out here.'; this.showTab('go'); this.open() })
     on('omni:lab-door', (e) => { const d = e.detail || {}; this.status.textContent = 'Lab ' + (d.label || '') + ' is closed for now: each lab will teach one skill you need in Omnimus (above the OmniHand level, not built yet).'; this.showTab('go'); this.open() })
     this.dLeft.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.spin(-1) }); this.dRight.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.spin(1) })
+    const D0 = () => SERVICES.dome, zDo = (fn) => { const D = SERVICES.dome; if (!D) return; const r = fn(D); this.dEditStatus.textContent = r.ok ? 'Z panels moved.' : r.error }
+    this.dZBack.addEventListener('click', () => zDo(() => SERVICES.workspaces ? SERVICES.workspaces.zStep(-1) : D0().cycle(-1))); this.dZNext.addEventListener('click', () => zDo(() => SERVICES.workspaces ? SERVICES.workspaces.zStep(1) : D0().cycle(1))); this.dZAdd.addEventListener('click', () => zDo(D => { const r = D.addBehind('', 'Behind note', 'in'); if (r.ok) this._domeSelect(r.addr); return r }))
     this.dCarry.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.setCarryOn(!D.get().carry) }); this.dSit.addEventListener('click', () => { this._goTo('mydesk') })
     this.dRowUp.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.growRow(1) }); this.dRowDown.addEventListener('click', () => { const D = SERVICES.dome; if (D) D.growRow(-1) })
     on('omni:notebook-changed', (e) => this._book(e.detail || {}))
     on('omni:badge-changed', () => { if (SERVICES.tooth) this._tooth(SERVICES.tooth.get()) })
     on('omni:meeting', (e) => { const d = e.detail || {}, p = d.people || []; this.status.textContent = 'Meeting sphere, floor ' + d.floor + ': ' + (p.length ? p.join(', ') + (p.length === 1 ? ' is' : ' are') + ' here.' : 'nobody is here right now.') })
     on('omni:panel-landed', (e) => { const d = e.detail || {}; this.status.textContent = (d.first ? 'New panel. ' : '') + (d.text || d.label || '') })
-    on('omni:city-roll', (e) => { const d = e.detail || {}; this.status.textContent = 'Rolled a ' + d.dice + '.' })
     on('omni:context-changed', (e) => { const id = e.detail && e.detail.id; this._places(id); this.setShown(isPlace(id) && id !== 'omnicity') })
     on('omni:journey-changed', () => this._skipShown())
     on('omni:ride', (e) => { this.status.textContent = 'Going to ' + ((e.detail && e.detail.to) || '') + '...'; this.showTab('go'); this.open() })
@@ -286,14 +306,45 @@ export default class OmniPad {
     this.goSub.textContent = FLOORS[id] ? FLOORS[id].targets[0].label : 'Reception'; this.talkStart.textContent = id === 'ceo' ? 'Talk to the CEO' : id === 'workstation' ? 'Talk to the floor manager' : id === 'omnicity' ? 'Nobody to talk to out here yet' : 'Talk to the receptionist'; this._skipShown()
   }
   /** Paint the Dome tab. */
+  _paintSummon () { const S = SERVICES.summon; if (!S || !this.sumBtns) return; const m = S.get().mode; for (const [k, b] of Object.entries(this.sumBtns)) b.setAttribute('aria-pressed', k === m ? 'true' : 'false') }
+  /** V346: paint the workspaces: the Z mode, each workspace with open / primary / merge / remove, and this one's snapshots. */
+  _workspaces () {
+    const W = SERVICES.workspaces; if (!W || !this.wsList) return
+    const g = W.get(), d = this.doc, mk = (cls, text, fn) => { const b = d.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.addEventListener('click', fn); return b }
+    for (const [m, b] of Object.entries(this.wsZb)) b.setAttribute('aria-pressed', m === g.zmode ? 'true' : 'false')
+    this.wsList.replaceChildren()
+    for (const w of g.spaces) {
+      const row = d.createElement('div'); row.className = 'pad-row'
+      const o = mk('pad-ws-open', w.line.replace(/^[* ] /, ''), () => { const r = W.open(w.id); this.wsStatus.textContent = r.ok ? 'Opened ' + r.title : r.error }); o.dataset.ws = w.id; o.setAttribute('aria-pressed', w.id === g.current ? 'true' : 'false'); o.style.flex = '1'; row.appendChild(o)
+      if (w.id !== g.current) row.appendChild(mk('pad-ws-merge', 'Merge in', () => { const p = W.plan(w.id); if (!p.ok) { this.wsStatus.textContent = p.error; return } this._wsAsk = w.id; this.wsStatus.textContent = p.text; this._workspaces() }))
+      if (!w.demo && !w.primary) row.appendChild(mk('pad-ws-primary', 'Primary', () => { const r = W.setPrimary(w.id); this.wsStatus.textContent = r.ok ? w.id + ' is now the primary' : r.error }))
+      if (!w.demo && !w.primary) row.appendChild(mk('pad-ws-del', 'Del', () => { const r = W.remove(w.id); this.wsStatus.textContent = r.ok ? 'Removed ' + w.id : r.error }))
+      this.wsList.appendChild(row)
+      if (this._wsAsk === w.id && w.id !== g.current) { const yes = mk('pad-ws-merge-yes', 'Yes, merge ' + w.id + ' into ' + g.current, () => { const r = W.merge(w.id, g.current, true); this._wsAsk = null; this.wsStatus.textContent = r.ok ? r.plan.text : r.error; this._workspaces() }); this.wsList.appendChild(yes); this.wsList.appendChild(mk('pad-ws-merge-no', 'Cancel', () => { this._wsAsk = null; this.wsStatus.textContent = 'Merge cancelled'; this._workspaces() })) }
+    }
+    this.wsSnaps.replaceChildren(); const cur = g.spaces.find(w => w.id === g.current)
+    if (cur && cur.snaps.length) for (const sn of cur.snaps.slice().reverse()) this.wsSnaps.appendChild(mk('pad-ws-restore', 'Go back to #' + sn.n + ' ' + sn.label, () => { const r = W.restore(sn.n); this.wsStatus.textContent = r.ok ? 'Went back to snapshot ' + r.restored + (r.returned ? '; ' + r.returned + ' is back' : '') : r.error }))
+  }
+  _scenes () {
+    const S = SERVICES.scenes; if (!S || !this.scList) return
+    const g = S.get(); this.scList.replaceChildren()
+    for (const sc of g.scenes) {
+      const row = this.doc.createElement('div'); row.className = 'pad-row'
+      const b = this.doc.createElement('button'); b.type = 'button'; b.className = 'pad-sceneopen'; b.dataset.scene = sc.id; b.setAttribute('aria-pressed', sc.id === g.current ? 'true' : 'false'); b.textContent = sc.line
+      b.addEventListener('click', () => { const r = S.open(sc.id); this.scStatus.textContent = r.ok ? 'Opened ' + r.title : r.error }); row.appendChild(b)
+      if (!sc.builtin) { const x = this.doc.createElement('button'); x.type = 'button'; x.className = 'pad-scene-del'; x.dataset.sceneDel = sc.id; x.textContent = 'Del'; x.addEventListener('click', () => { const r = S.remove(sc.id); this.scStatus.textContent = r.ok ? 'Removed ' + sc.title : r.error }); row.appendChild(x) }
+      this.scList.appendChild(row)
+    }
+  }
   _dome () {
     const D = SERVICES.dome; if (!this.domeWhere || !D) return
     const d = D.get(), rows = Object.keys(d.rows).map(Number).sort((x, y) => y - x)
     this.domeWhere.textContent = (D.sitting ? 'Sitting at your desk. ' : 'Go to your desk to wear the dome. ') + d.cols + ' columns, rows ' + rows[rows.length - 1] + ' to ' + rows[0] + ', facing column ' + d.yaw + '.'
     { const LA = SERVICES.labAccess; if (LA && this.domeTut) { const g = LA.get(); this.domeTut.textContent = g.access !== 'none' ? 'LabAccess (Guest): yes' : 'LabAccess tutorial: ' + Object.keys(g.text).map(k => (g.steps.includes(k) ? '[x] ' : '[ ] ') + g.text[k]).join(', ') } }
+    { const on = !!D.sitting; for (const b of [this.dZBack, this.dZNext, this.dZAdd]) b.disabled = !on; this.dZNote.textContent = on ? 'Z panels are stacked one behind another. Back and Next bring another one to the front of the column facing you.' : 'Z panels are the panels stacked one behind another. Sit at your desk (the dome is active there) to cycle them.' }
     this.dCarry.textContent = 'Carry my dome: ' + (d.carry ? 'on' : 'off')
     this.domeList.replaceChildren(); for (const p of D.panels()) { const r = this.doc.createElement('button'); r.type = 'button'; r.className = 'pad-dome-panel'; r.dataset.addr = p.addr; r.textContent = p.addr + '  ' + p.title + ' (' + (p.kind === 'note' ? 'note' : p.view) + ', ' + ({ in: 'inside', out: 'outside', both: 'both sides' }[p.face] || 'inside') + ')'; r.addEventListener('click', () => this._domeSelect(p.addr)); this.domeList.appendChild(r) }
-    if (this.dSel && !d.panels[this.dSel]) this.dSel = null; this._domeSelPaint()
+    if (this.dSel && !d.panels[this.dSel]) this.dSel = null; this._domeSelPaint(); this._scenes(); this._workspaces(); this._paintSummon()
   }
   _domeSelect (addr) { this.dSel = addr; this._domeSelPaint(true) }
   _domeFace (f) { const D = SERVICES.dome; if (!D || !this.dSel) { this.dEditStatus.textContent = 'Pick a panel first'; return } const r = D.setFace(this.dSel, f); this.dEditStatus.textContent = r.ok ? 'Contents show ' + { in: 'inside', out: 'outside', both: 'on both sides' }[f] + '.' : r.error }

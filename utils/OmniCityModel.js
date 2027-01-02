@@ -8,7 +8,9 @@
  * The OCGPs (the ground panels that replace sidewalks) come in V339: the blocks are laid out with room for them.
  * x grows east (right), z grows south (toward the viewer at the south edge), y is up.
  */
+import * as LT from './OmniLabTunnelModel.js'
 import { makeRng } from './OmniAtriumModel.js'
+import { skyTargets } from './OmniDataSkyModel.js'
 
 export const CITY = Object.freeze({
   half: 750, pitch: 70, road: 14, block: 56, plazaHalf: 80, eye: 2.5, riverW: 40, seed: 2027,
@@ -104,7 +106,10 @@ export const TARGETS = Object.freeze([
   T('southplot', 'South plot (reserved)', 'reserved', [0, 6, CITY.south.z], 9, [0, CITY.eye, 133], [0, 12, CITY.south.z], [0, 133]),
   T('bridgenorth', 'North river bridge', 'view', [0, 3, riverZ(0)], 8, [0, CITY.eye + 1, -378], [0, 0, riverZ(0)], [0, -378]),
   T('bridgeeast', 'East river bridge', 'view', [riverX(0), 3, 0], 8, [378, CITY.eye + 1, 0], [riverX(0), 0, 0], [378, 0]),
-  T('overlook', 'Overlook (high above)', 'view', [0, 300, 0], 12, [0, 330, 420], [0, 0, 0], null)
+  T('overlook', 'Overlook (high above)', 'view', [0, 300, 0], 12, [0, 330, 420], [0, 0, 0], null),
+  T('labtunnel', 'OmniLabs tunnel (mouth)', 'door', [...LT.MOUTH.pos], 9, [...LT.MOUTH.stand], [...LT.MOUTH.look], null),   // V345
+  T('labgate', 'OmniLabs tunnel (gate)', 'door', [...LT.GATE.pos], 9, [...LT.GATE.stand], [...LT.GATE.look], null),
+  ...skyTargets().map(t => T(t.id, t.label, t.group, t.pos, t.r, t.stand, t.look, null))   // V344: the OmniDataSky structures
 ])
 export const targetById = (id) => TARGETS.find(t => t.id === id) || null
 export const PAD_IDS = Object.freeze(TARGETS.map(t => t.id))
@@ -117,7 +122,7 @@ export function constrain (prev, next, list) {
   if (y < 1.5) { y = 1.5; hit = hit || 'ground' } else if (y > 1200) { y = 1200; hit = hit || 'sky' }
   const c = CITY.corp, dx = x - c.x, dz = z - c.z, dd = Math.hypot(dx, dz), R = c.r + 1.5
   if (y < c.h + 2 && dd < R) { const k = dd === 0 ? 1 : R / dd; x = c.x + (dd === 0 ? R : dx * k); z = c.z + (dd === 0 ? 0 : dz * k); hit = hit || 'corp' }
-  const boxes = [{ x: CITY.services.x, z: CITY.services.z, w: CITY.services.w, d: CITY.services.d, h: CITY.services.h }, { x: CITY.east.x, z: CITY.east.z, w: CITY.east.w, d: CITY.east.d, h: CITY.east.h || 60 }, ...(list || [])]
+  const boxes = [{ x: 0, z: 0, w: 9, d: 9, h: 26 }, { x: CITY.services.x, z: CITY.services.z, w: CITY.services.w, d: CITY.services.d, h: CITY.services.h }, { x: CITY.east.x, z: CITY.east.z, w: CITY.east.w, d: CITY.east.d, h: CITY.east.h || 60 }, ...(list || [])]
   for (const b of boxes) {
     if (y >= b.h + 1.5) continue
     const hw = b.w / 2 + 1.2, hd = b.d / 2 + 1.2, ox = x - b.x, oz = z - b.z

@@ -36,7 +36,7 @@ export default class OmniGlasses {
     let shown = 0
     for (const { p, dist } of PM.glassPanels(cam.position.x, cam.position.z)) {
       const s = this._project(p.x, PN.panelY(p) + 3.2, p.z); if (!s) continue
-      const look = PN.LOOK[p.type], col = '#' + look.color.toString(16).padStart(6, '0'), seen = city.visited.has(p.key), a = Math.max(0.25, 1 - dist / PM.GLASS.radius)
+      const look = { color: PN.colorOf(p) }, col = '#' + look.color.toString(16).padStart(6, '0'), seen = city.visited.has(p.key), a = Math.max(0.25, 1 - dist / PM.GLASS.radius)
       const named = p.id && !p.id.includes(':') && p.type !== 'empty', txt = (named ? p.label : look.name) + (seen ? ' \u2713' : ''), w2 = g.measureText(txt).width + 14
       g.globalAlpha = a; g.fillStyle = 'rgba(10,14,28,0.7)'; g.fillRect(s[0] - w2 / 2, s[1] - 9, w2, 18); g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(s[0] - w2 / 2, s[1] - 9, w2, 18); g.fillStyle = col; g.fillText(txt, s[0], s[1]); shown++
     }

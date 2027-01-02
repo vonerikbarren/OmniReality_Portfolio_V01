@@ -43,5 +43,14 @@ export default class OmniDome {
     if (!a) return { ok: false, error: 'no free slot in the front row: clear a panel first' }
     const r = this.setPanel(a, { space: 'note', view: 'notes', title, kind: 'note', face, text }); return r.ok ? { ok: true, addr: a, dome: this.dome } : r
   }
+  /** V343: put a whole saved dome back (a scene is opened). */
+  load (dome) { return this._apply({ ok: true, dome: D.normalize(dome) }) }
+  /** V343: bring the next (dir 1) or previous (dir -1) panel of the stack in front of you to the front. */
+  cycle (dir = 1) { return this._apply(D.cycleFront(this.dome, dir)) }
+  /** V343: a new note panel one layer behind the front panel of the column that faces you. { ok, addr } */
+  addBehind (text = '', title = 'Behind note', face = 'in') {
+    const a = D.firstFreeBehind(this.dome, 0); if (!a) return { ok: false, error: 'no free layer behind the panel in front of you (it needs a panel in front, and at most ' + D.LIMITS.layers + ' layers)' }
+    const r = this.setPanel(a, { space: 'note', view: 'notes', title, kind: 'note', face, text }); return r.ok ? { ok: true, addr: a, dome: this.dome } : r
+  }
   reset () { this.dome = D.defaultDome(); if (this.o.store) this.o.store.clear(); this._emit('omni:dome-changed', { dome: this.dome, reset: true }); return { ok: true, dome: this.dome } }
 }

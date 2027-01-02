@@ -5,7 +5,7 @@ Applies to: V341 · Status: the phone's five apps and the glasses work in OmniCi
 Outside, the pad is put away and you carry the **OmniPhone**. It sits at the bottom right as one bar; tap it to open. It is only in OmniCity.
 
 ## The six apps
-- **Moves**: North, West, East, South to step one panel, and Roll the dice (page 103).
+- **Moves**: North, West, East, South to step one panel (page 103; the dice were removed in V343).
 - **Places**: Take Me There to the square, the OmniStarCorp door, OmniServices, the two reserved plots, the two bridges and the overlook, plus Stop.
 - **Map**: the whole city from above: the rivers, the roads, OmniStarCorp in gold, the square, OmniServices, the reserved plots, a green dot for each panel you have visited, and a red arrow for you. Tap a gold place to go there.
 - **Sparks**: how many sparks you have found and how much of the board you have visited, with a button to forget them.

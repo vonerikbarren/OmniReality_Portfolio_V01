@@ -51,6 +51,9 @@ const DOCK_H = 52 // px — matches Dock.js's own DOCK_H; kept as a local copy, 
 const TOOLS = [
   { id: 'keyboard', label: 'Keyboard', glyph: '⌨', event: 'omni:cryptx-keyboard-toggle', tip: 'Opens the CryptX keyboard (the keyboard tool this launcher always had).' },
   { id: 'omnikeys', label: 'OmniKeys', glyph: '⟐⌨', event: 'omni:nav-select', detail: { item: '⟐OmniKeys' }, tip: 'Opens the OmniKeys panel (the other keyboard: QWERTY grid, symbols, command mode).' },
+  { id: 'hands', label: 'Hands', glyph: '\u25A6', event: 'omni:hands-toggle', tip: 'Shows or hides the four corner Hands (the squares in the corners). Saved.' },
+  { id: 'sticky', label: 'Sticky', glyph: '\u25A4', event: 'omni:sticky-quick', tip: 'Drops a sticky note in front of you, or on the node you have selected.' },
+  { id: 'retire', label: 'Retire', glyph: '\u23FB', event: 'omni:retire', tip: 'Saves where you are, then takes you back to your desk in the work office.' },
   { id: 'omnidraw', label: 'OmniDraw', glyph: '✎', event: 'omni:nav-select', detail: { item: '⟐OmniDraw' }, tip: 'Opens the OmniDraw mode picker (Static, Dynamic, Behavior, Cell, Chat, Log).' },
 ]
 

@@ -23,7 +23,7 @@ export const mapSpot = (t) => (t.id === 'overlook' ? [t.stand[0], t.stand[2]] : 
 /** The Take Me There place nearest to a tap on the map, within `maxPx` pixels (only places on the ground or the overlook), or null. */
 export function mapPick (px, py, size, maxPx = 24) {
   let best = null, bd = maxPx * maxPx
-  for (const t of C.TARGETS) { const sp = mapSpot(t), [mx, my] = mapXY(sp[0], sp[1], size), d = (mx - px) ** 2 + (my - py) ** 2; if (d < bd) { bd = d; best = t.id } }
+  for (const t of C.TARGETS.filter(x => x.group !== 'sky')) { const sp = mapSpot(t), [mx, my] = mapXY(sp[0], sp[1], size), d = (mx - px) ** 2 + (my - py) ** 2; if (d < bd) { bd = d; best = t.id } }
   return best
 }
 export const fmtDist = (d) => !Number.isFinite(d) ? '?' : d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km'

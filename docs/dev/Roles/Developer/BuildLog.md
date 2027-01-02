@@ -4086,3 +4086,38 @@ The default Reality video wallpaper is now a clock for a cue track: show / hide 
 - OmniSchool: the east plot is now the OmniEducationCenter (`CITY.east` 100x100x60, target `school` replaces `eastplot`, door panel 133,0, solid in `constrain`).
 - Office: pure `utils/OmniOfficeModel.js` (15 people, 3 per floor: dome sitters, floor walkers, floor travelers; five meeting spheres) and `modules/OmniOffice.js` (sprites, tags, bubbles, spheres; `SERVICES.office`). Take Me There `meet` goes to the sphere on the floor you are on; `omni:meeting` tells the pad who is there.
 - Tests: `121_office_feed_school`; smoke V342 block (29 checks). Headless only; not checked on a phone.
+
+## V343 (2026-01-01): trails, Z panels, scenes, background music, no dice
+- Dice removed: `OmniCity.roll`, `Omni City roll`, `diceFrom`/`rollPath` in the panels model, the pad and phone buttons. Stepping stays. The game tiles are still there; they become gateways to the OmniDataSky in V344.
+- Trails: pure `utils/OmniTrailsModel.js` (ring, curved paths from the pod positions, ribbons, breathing) and `modules/OmniTrails.js` (`SERVICES.trails`, additive white ribbons per floor, saved on/off at `omni:trails-v1`).
+- Z panels: `OmniDomeModel.stackOf/cycleStack/cycleFront/firstFreeBehind`, `OmniDome.cycle/addBehind/load`, pad buttons (live only when sitting), `Omni Dome cycle|behind`. Z = the layers behind the front pane.
+- Scenes: pure `utils/OmniScenesModel.js` (omniDesktop built in, 12 own scenes, save/remove/reset/choose) and `systems/OmniScenes.js` (`SERVICES.scenes`, key `omni:scenes-v1`, store limit 120000 chars; services passed in so it tests without three). A scene holds context id, dome, and camera pose (Omnimus only). Pad: SCENES section on the Dome tab (`.pad-sceneopen`, because `.pad-scene` is the ID tab figure).
+- Music: pure `utils/OmniBgMusicModel.js`, `systems/OmniBgMusic.js` (`SERVICES.bgmusic`, two-voice crossfade, starts on first gesture, per-song places and gain, key `omni:bgmusic-v1`), `ui/OmniMusicControls.js` (pad ID tab, phone Options), `assets/music/playlist.json` (empty) and a README. `Omni Music ...` commands.
+- Tests: `122_trails`, `123_dome_zcycle`, `124_scenes`, `125_bgmusic`; smoke V343 block (69 checks). Headless only; real sound is not checked (no songs yet).
+
+## V344 - node summon, big tree, OmniDataSky, gateways
+- Summon: pure `utils/OmniSummonModel.js` + `systems/OmniSummon.js` (`SERVICES.summon`, key `omni:summon-v1`). Three phases (wire, stream, materialise) with additive line/points/ring only, no custom shader; cost unmeasured. Queue 8 active / 40 waiting. `Omni Summon set|where|demo`, pad NODE SUMMON row. `summon(obj,{id,seconds,onDone})`.
+- Tree: `utils/OmniCityTreeModel.js`, built in `OmniCity.enter`; trunk is a collision box in `OmniCityModel.constrain`.
+- OmniDataSky: `utils/OmniDataSkyModel.js` (domains, 9 structures, links) and `modules/OmniDataSky.js` (`SERVICES.datasky`, built lazily, structures summoned within 260 units).
+- Gateways: panel type `gate` replaces shop/event/story; `OmniCity.goUp/goDown`, `Omni City up|down`, phone Go up / Back down buttons. Sky targets `sky-<id>` are in Places (phone Places now lists 17).
+- Tests: `126_summon_model`, `127_tree_sky`, `118`/`119` updated; smoke V344 block. Headless only; no real sound, no real phone.
+
+## V345 - lab tunnel, quick menu tools, Retire, DevBeat
+- Lab tunnel: pure `utils/OmniLabTunnelModel.js` (x=70 road, rings z 84-390, mouth and gate stands, `planThrough`, `refusal`); built in `OmniCity.enter` (`city-labtunnel`: instanced rings, breathing lines, gold gate, two signs); targets `labtunnel` and `labgate` (phone Places now 19); `OmniCity.goLabs/_enterLabs` (context go workstation, then `OmniAtrium.arriveLabs`), `Omni City lab`, event `omni:labs-tunnel`.
+- Quick menu: `utils/OmniQuickModel.js`, `systems/OmniQuickActions.js` (`SERVICES.quick`): Hands toggle (class `omni-hands-off` on the page, key `omni:hands-hidden-v1`), Sticky (in front of the camera or on the selected node), Retire (saves scene lastSession, goes to workstation, `OmniAtrium.leaveLabsNow` then `go('mydesk')`). Commands `Omni Hands show|hide`, `Omni Retire now`. Launcher has 6 tools.
+- DevBeat: pure `utils/DevBeatModel.js` (onset curve, tempo scan 70-200, half/double, first beat) + `ui/DevBeatPanel.js` (Developer slot 9). Exact on synthetic clicks; real music not tried yet.
+- Tests: `128_lab_tunnel`, `129_dev_beat`; smoke V345 block (37 checks). Headless only.
+
+## V346 - workspaces, snapshots, merge, Z modes, Access tab
+- `utils/OmniWorkspacesModel.js` (pure): spaces hold a scenes state; main + 3 demos (`demo-desk|tower|city`); snapshots (20 max, numbered, the merged-away space is stored inside the snapshot); `plan/merge` (needs confirm===true; same scene id -> target wins, other renamed `<id>-<from>`; a demo is copied; main cannot be merged away); `restore` (snapshots 'before going back' first); `resolve('ws/scene')`; Z modes layers|states|workspaces with `zChoices/zStep`.
+- `systems/OmniWorkspaces.js` (`SERVICES.workspaces`, key `omni:workspaces-v1`): the current workspace's scenes are loaded into `SERVICES.scenes` (`exportState/loadState` added); scenes-changed writes back; a demo reverts the change. `zStep(dir)` drives the pad Z buttons.
+- Commands `Omni Workspace list|where|new|open|primary|remove|snapshot|restore|merge|zmode|z`. Pad Dome tab: WORKSPACES section (`.pad-zmode`, `.pad-ws-*`).
+- Access: pure `utils/OmniAccessModel.js`, `ui/OmniAccessBadges.js` (`SERVICES.access`): an Access tab (`.hand-access-tab`) on each `.omni-hand`, card `.hand-access-card` with six badges.
+- Tests: `130_workspaces`, `131_access`; smoke V346 block (48 checks). Headless only.
+
+## V347 - desktop orb, edit mode, undo
+- Pure `utils/OmniDesktopModel.js`: orb style (6 colours, size .2-.9), `orbSpot`, the eight-item `MENU`, `LOCKED`/`EDITABLE` lists, history (`record/undo/redo`, 50 steps), `moveOrSwap` on dome panels.
+- `systems/OmniDesktop.js` (`SERVICES.desktop`, key `omni:orb-v1` for the style): records every `omni:dome-changed` (also scene opens), undo/redo put the dome back through `dome.load` without recording; move and orb style need edit mode. Commands `Omni Desktop where|rules|edit|undo|redo|move|menu|menuclose|orbstyle` (the `Omni Orb` keyword already belongs to the hands' orbs).
+- `modules/OmniDesktopOrb.js` (`SERVICES.orb`) draws the orb while sitting (`omni:dome-sit`), follows where the camera looks until the ring opens, taps are handled in the capture phase and marked `e.omniClaimed`; `OmniAtrium._onUp` skips claimed taps (before this, a tap on the orb also triggered Take Me There and stood you up). `ui/OmniOrbMenu.js` is the ring of page buttons.
+- Programs and Internet are announcements only (V348).
+- Tests: `132_desktop`, smoke V347 block (51 checks). Headless only. Note: two older smoke checks pass unconditionally (`dome: anchored...`, `voxel nodes... skipped`): not from this build.

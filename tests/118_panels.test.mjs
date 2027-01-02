@@ -2,13 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import * as P from '../utils/OmniPanelsModel.js'
+import * as SKY from '../utils/OmniDataSkyModel.js'
 import * as C from '../utils/OmniCityModel.js'
 
 test('panels: seeded, every one valid, on the lattice, same every time', () => {
   const a = P.allPanels(); assert.ok(a.length > 3000 && a.length < 20000); assert.equal(P.allPanels(), a)
   const keys = new Set()
   for (const p of a) { assert.ok(!keys.has(p.key)); keys.add(p.key); assert.ok(P.TYPES.includes(p.type)); assert.equal(Math.abs(p.x % P.STEP), 0); assert.equal(Math.abs(p.z % P.STEP), 0); assert.ok(p.text && p.label && p.id) }
-  for (const t of P.TYPES) assert.ok(a.some(p => p.type === t), t)
+  for (const t of ['empty', 'info', 'door', 'view', 'gate']) assert.ok(a.some(p => p.type === t), t)
+  for (const t of ['shop', 'event', 'story']) assert.ok(!a.some(p => p.type === t), t + ' is retired')
 })
 test('panels: none inside OmniStarCorp, OmniServices, the reserved plots or open water', () => {
   for (const p of P.allPanels()) { assert.ok(!C.onReserved(p.x, p.z, 0, 0, 1), 'reserved ' + p.key); if (C.inRiver(p.x, p.z, 0)) assert.ok(P.panelY(p) > 0.5, 'water ' + p.key) }
@@ -30,14 +32,13 @@ test('panels: nearest, neighbours and steps', () => {
   const s = P.panelAt(-112, 0); assert.equal(P.neighbor(s, 'east').key, '-105,0'); assert.equal(P.neighbor(s, 'north'), null); assert.deepEqual(P.openDirs(s).sort(), ['east', 'west'])
   assert.equal(P.neighbor(s, 'up'), null)
 })
-test('panels: dice and rolled walks', () => {
-  assert.equal(P.diceFrom(0), 1); assert.equal(P.diceFrom(0.999), 6); assert.equal(P.diceFrom(NaN), 1); assert.equal(P.diceFrom(7), 6)
-  const s = P.panelAt(-112, 0), r = P.rollPath(s, 'east', 4, () => 0); assert.equal(r.path.length, 4); assert.equal(r.path[3].key, '-84,0')
-  const d = P.rollPath(P.panelAt(-126, 0), 'west', 3, () => 0); assert.ok(d.path.length === 3 && d.heading === 'east', 'a dead end turns round: ' + d.heading)
-  for (let i = 0; i < 50; i++) { let n = 0; const r2 = P.rollPath(s, 'east', 6, () => ((n = (n * 7 + 3) % 10) / 10)); let prev = s; for (const p of r2.path) { assert.equal(Math.abs(p.x - prev.x) + Math.abs(p.z - prev.z), P.STEP); prev = p } }
-})
-test('panels: landing gives sparks once on event panels', () => {
-  const ev = P.allPanels().find(p => p.type === 'event'); assert.equal(P.landing(ev, new Set()).spark, 1); assert.equal(P.landing(ev, new Set([ev.key])).spark, 0)
+test('panels: gateways lead up to a sky structure, take their domain colour, and landing says so', () => {
+  const g = P.allPanels().filter(p => p.type === 'gate'); assert.ok(g.length >= 15, 'gateways: ' + g.length)
+  for (const p of g) { const st = SKY.structureById(p.to); assert.ok(st, p.to); assert.equal(p.domain, st.domain); assert.equal(P.colorOf(p), SKY.DOMAINS[p.domain].color); assert.ok(C.targetById('sky-' + p.to), 'a Take Me There target for ' + p.to) }
+  const fixed = ['-119,0', '0,-140', '126,0', '0,-14', '0,126', '77,35', '-77,-35', '-35,77', '35,-77']; for (const k of fixed) assert.equal(P.panelAt(...k.split(',').map(Number)).type, 'gate', k)
+  assert.ok(new Set(g.map(p => p.domain)).size >= 5, 'several domains'); const l = P.landing(g[0], new Set()); assert.equal(l.gate.to, g[0].to); assert.equal(l.spark, 0); assert.equal(P.landing(P.panelAt(0, 21), new Set()).gate, null)
+  assert.equal(P.panelAt(0, 0), null, 'the big tree stands on the middle of the square'); for (const p of P.allPanels()) assert.ok(Math.hypot(p.x, p.z) >= 9)
+  assert.equal(P.colorOf({ type: 'info' }), P.LOOK.info.color); assert.equal(P.colorOf(null), P.LOOK.empty.color)
 })
 test('panels: model is pure and the module obeys the house rules', () => {
   const src = fs.readFileSync(new URL('../utils/OmniPanelsModel.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''); assert.ok(!/document\.|window\.|localStorage|Math\.random|Date\.now|performance|THREE/.test(src))
